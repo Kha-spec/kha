@@ -1,2191 +1,1418 @@
-// app.js - Logic hiển thị và tương tác người dùng Kh_DTS Fashion Store
-// Tích hợp: Chi tiết sản phẩm (Gallery + Tồn kho), Giỏ hàng Voucher & Chốt đơn VietQR tự động
+// app.js - Kh_DTS Kids Fashion Studio (LitiBaby Theme + Direct-Fit Try-On 1-6T + 3D Hanging Rack)
+(function (global) {
+    'use strict';
 
-let storeData = null;
-let currentCategory = 'all';
-let cart = [];
-let currentDetailProduct = null;
-let currentDetailSelectedSize = null;
+    let storeData = null;
+    let cart = [];
+    let currentShippingMethod = 'haihau';
+    let appliedVoucher = null;
+    let lastCreatedOrder = null;
 
-// Trạng thái vận chuyển & Voucher trong giỏ hàng
-let currentShippingMethod = 'haihau'; // 'haihau' (15k) | 'nationwide' (25k)
-let appliedVoucher = null;
-let lastCreatedOrder = null;
+    // Engines
+    let studioParallax = null;
+    let modalFlip3D = null;
+    let pdpFlip3D = null;
+    let rackPhysics = null;
 
-// Khởi chạy khi tải trang
-document.addEventListener('DOMContentLoaded', () => {
-    initApp();
-});
+    // Studio State (Video 1 Direct-Fit)
+    let studioAge = 'all';       // 'all' | '1-2' | '3-4' | '5-6'
+    let studioCategory = 'all';  // 'all' | 'tops' | 'bottoms' | 'outerwear' | 'shoes' | 'accessory'
+    let studioGender = 'all';    // 'all' | 'boy' | 'girl'
+    let studioModelGender = 'boy'; // 'boy' | 'girl' (stage model rendered)
+    let studioFilteredProducts = [];
+    let studioActiveIndex = 0;
+    let studioSelectedColorIndex = 0;
+    let studioSelectedSize = '100';
 
-// Lắng nghe sự kiện đồng bộ từ Admin (khi mở 2 tab song song)
-window.addEventListener('storage', (e) => {
-    if (e.key === 'kh_dts_store_v2') {
-        console.log('[Kh_DTS] Đồng bộ dữ liệu mới nhất từ CMS Admin...');
-        initApp();
-    }
-});
+    // Direct-Fit Multi-Layer Outfit Slots per Gender
+    const DEFAULT_OUTFITS = {
+        boy: {
+            top: { productId: 1, colorIdx: 0 },
+            bottom: { productId: 4, colorIdx: 0 },
+            outerwear: null,
+            shoes: { productId: 7, colorIdx: 0 },
+            hat: null,
+            bag: null
+        },
+        girl: {
+            top: { productId: 2, colorIdx: 0 },
+            bottom: { productId: 5, colorIdx: 0 },
+            outerwear: null,
+            shoes: { productId: 7, colorIdx: 1 },
+            hat: null,
+            bag: null
+        }
+    };
 
-function initApp() {
-    if (typeof StoreService !== 'undefined') {
+    const liveOutfit = {
+        boy: { ...DEFAULT_OUTFITS.boy },
+        girl: { ...DEFAULT_OUTFITS.girl }
+    };
+
+    // Hanging Rack State (Video 2)
+    let rackActiveProductId = 1;
+    let rackActiveColorIndex = 0;
+
+    // Inspector State (Video 2 Modal)
+    let inspectorProduct = null;
+    let inspectorColorIndex = 0;
+    let inspectorSelectedSize = '100';
+
+    // LitiBaby BOY / GIRL Grid Filter State
+    let boySectionFilter = 'all';
+    let girlSectionFilter = 'all';
+
+    // Shop / PDP State
+    let currentShopCategory = 'all';
+    let currentPdpProduct = null;
+    let currentPdpColorIndex = 0;
+    let currentPdpSelectedSize = '100';
+    let currentPdpQuantity = 1;
+
+    // Per-card selected color map on grids
+    const cardColorSelection = {};
+
+    document.addEventListener('DOMContentLoaded', initApp);
+    window.addEventListener('storage', (e) => {
+        if (e.key === (global.StoreService && global.StoreService.STORAGE_KEY)) initApp();
+    });
+
+    function initApp() {
+        if (typeof StoreService === 'undefined') return;
         storeData = StoreService.loadData();
-    } else {
-        console.warn('StoreService chưa tải, kiểm tra file data.js');
-        return;
+        loadCartFromSession();
+
+        renderSiteSettings();
+        renderHeroNewsWidget();
+        initStudio();
+        renderHangingRack();
+        renderProducts();
+        renderPromos();
+        setupMobileMenu();
+        updateCartUI();
+
+        window.removeEventListener('hashchange', handleRoute);
+        window.addEventListener('hashchange', handleRoute);
+        handleRoute();
     }
 
-    renderSiteSettings();
-    renderCategories();
-    renderPromos();
-    renderLookbook();
-    renderProducts();
-    setupMobileMenu();
-    updateCartUI();
+    function loadCartFromSession() {
+        try { const raw = sessionStorage.getItem('kh_dts_kids_cart'); if (raw) cart = JSON.parse(raw) || []; } catch (e) { cart = []; }
+    }
+    function saveCartToSession() {
+        try { sessionStorage.setItem('kh_dts_kids_cart', JSON.stringify(cart)); } catch (e) {}
+    }
+    function formatCurrency(amount) { return new Intl.NumberFormat('vi-VN').format(amount || 0) + ' đ'; }
+    function showToast(msg) {
+        const toast = document.getElementById('toastNotification');
+        const msgEl = document.getElementById('toastMessage');
+        if (!toast || !msgEl) return;
+        msgEl.textContent = msg;
+        toast.classList.remove('hidden');
+        clearTimeout(toast._timer);
+        toast._timer = setTimeout(() => toast.classList.add('hidden'), 2600);
+    }
+    function getGenderBadge(gender) {
+        if (gender === 'boy') return 'Bé Trai';
+        if (gender === 'girl') return 'Bé Gái';
+        return 'Bé Trai & Gái';
+    }
+    function getAgeText(ageGroup) {
+        if (ageGroup === '1-2') return '1–2 Tuổi';
+        if (ageGroup === '3-4') return '3–4 Tuổi';
+        if (ageGroup === '5-6') return '5–6 Tuổi';
+        return '1–6 Tuổi';
+    }
+    function getAgeShortTag(ageGroup) {
+        if (ageGroup === '1-2') return '1–2T';
+        if (ageGroup === '3-4') return '3–4T';
+        if (ageGroup === '5-6') return '5–6T';
+        return '1–6T';
+    }
 
-    // Khởi chạy Điều hướng E-Commerce Router
-    window.removeEventListener('hashchange', handleRoute);
-    window.addEventListener('hashchange', handleRoute);
-    handleRoute();
-}
+    // =========================================================================
+    // 1. CÀI ĐẶT CHUNG & TIN TỨC WIDGET & NAVIGATION
+    // =========================================================================
+    function renderSiteSettings() {
+        const s = storeData.settings || {};
+        const topBar = document.getElementById('topAnnouncementBar');
+        const topText = document.getElementById('topAnnouncementText');
+        if (topBar && topText) {
+            if (s.topBanner && s.topBanner.enabled) { topBar.classList.remove('hidden'); topText.textContent = s.topBanner.text; }
+            else topBar.classList.add('hidden');
+        }
+        document.querySelectorAll('.hotline-text').forEach(el => { el.textContent = s.hotline || '0988.246.368'; });
+        if (document.getElementById('storeAddressText') && s.address) document.getElementById('storeAddressText').textContent = s.address;
+        if (document.getElementById('storeHoursText') && s.openHours) document.getElementById('storeHoursText').textContent = s.openHours;
+        if (document.getElementById('footerAddressText') && s.address) document.getElementById('footerAddressText').textContent = s.address;
 
-// 1. Render Cài đặt & Thông tin chung của Website
-function renderSiteSettings() {
-    const s = storeData.settings;
-    if (!s) return;
-
-    // Top Announcement Bar
-    const topBar = document.getElementById('topAnnouncementBar');
-    const topText = document.getElementById('topAnnouncementText');
-    if (topBar && topText) {
-        if (s.topBanner && s.topBanner.enabled) {
-            topBar.classList.remove('hidden');
-            topText.textContent = s.topBanner.text;
-        } else {
-            topBar.classList.add('hidden');
+        if (s.storeVisual) {
+            const img = document.getElementById('storeImgVisual');
+            if (img && s.storeVisual.image) img.src = s.storeVisual.image;
+        }
+        if (s.socialLinks) {
+            [['footerSocialTiktok', s.socialLinks.tiktok], ['footerSocialShopee', s.socialLinks.shopee], ['footerSocialFacebook', s.socialLinks.facebook], ['footerSocialZalo', s.socialLinks.zalo]].forEach(([id, url]) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                if (url && url.startsWith('http')) { el.href = url; el.target = '_blank'; }
+                else if (id === 'footerSocialZalo') { el.href = '#/'; el.removeAttribute('target'); el.onclick = (e) => { e.preventDefault(); openZaloModal(); }; }
+                else { el.href = '#/shop'; el.removeAttribute('target'); el.onclick = (e) => { e.preventDefault(); showToast('Bạn có thể thêm link kênh bán trong trang Quản Trị!'); }; }
+            });
         }
     }
 
-    // Logo & Hotline
-    const hotline = s.hotline || '545654254245';
-    document.querySelectorAll('.hotline-text').forEach(el => {
-        el.textContent = hotline;
-    });
-    document.querySelectorAll('.hotline-href').forEach(el => {
-        el.setAttribute('href', `tel:${hotline}`);
-    });
-    const storeHotlineLink = document.getElementById('storeHotlineLink');
-    if (storeHotlineLink) {
-        storeHotlineLink.setAttribute('href', `tel:${hotline}`);
-        storeHotlineLink.textContent = hotline;
-    }
-
-    // Hero Section
-    if (s.hero) {
-        const heroBg = document.getElementById('heroBgImg');
-        const heroBadge = document.getElementById('heroBadgeText');
-        const heroT1 = document.getElementById('heroTitleLine1');
-        const heroT2 = document.getElementById('heroTitleLine2');
-        const heroDesc = document.getElementById('heroDescText');
-        const heroBtnShop = document.getElementById('heroBtnShop');
-        const heroBtnStore = document.getElementById('heroBtnStore');
-
-        if (heroBg && s.hero.bgImage) heroBg.src = s.hero.bgImage;
-        if (heroBadge) heroBadge.textContent = s.hero.badge || 'NEW SEASON COLLECTION 2026';
-        if (heroT1) heroT1.textContent = s.hero.titleLine1 || 'STREETWEAR.';
-        if (heroT2) heroT2.textContent = s.hero.titleLine2 || 'BE YOURSELF.';
-        if (heroDesc) heroDesc.textContent = s.hero.description || '';
-        if (heroBtnShop && s.hero.btnShopText) heroBtnShop.textContent = s.hero.btnShopText;
-        if (heroBtnStore && s.hero.btnStoreText) heroBtnStore.textContent = s.hero.btnStoreText;
-    }
-
-    // Physical Store Section
-    const addr = document.getElementById('storeAddressText');
-    const hours = document.getElementById('storeHoursText');
-    const footerAddr = document.getElementById('footerAddressText');
-    if (addr && s.address) addr.textContent = s.address;
-    if (hours && s.openHours) hours.textContent = s.openHours;
-    if (footerAddr && s.address) footerAddr.textContent = s.address;
-
-    if (s.storeVisual) {
-        const storeImg = document.getElementById('storeImgVisual');
-        const storeBadge = document.getElementById('storeBadgeVisual');
-        const storeTitle = document.getElementById('storeTitleVisual');
-        const storeSub = document.getElementById('storeSubtitleVisual');
-        if (storeImg && s.storeVisual.image) storeImg.src = s.storeVisual.image;
-        if (storeBadge) storeBadge.textContent = s.storeVisual.badge || 'FLAGSHIP STORE';
-        if (storeTitle) storeTitle.textContent = s.storeVisual.title || 'KH_DTS YÊN ĐỊNH';
-        if (storeSub) storeSub.textContent = s.storeVisual.subtitle || '';
-    }
-
-    // Social Links
-    if (s.socialLinks) {
-        const tk = document.getElementById('footerSocialTiktok');
-        const sp = document.getElementById('footerSocialShopee');
-        const fb = document.getElementById('footerSocialFacebook');
-        const zl = document.getElementById('footerSocialZalo');
-        if (tk && s.socialLinks.tiktok) tk.href = s.socialLinks.tiktok;
-        if (sp && s.socialLinks.shopee) sp.href = s.socialLinks.shopee;
-        if (fb && s.socialLinks.facebook) fb.href = s.socialLinks.facebook;
-        if (zl && s.socialLinks.zalo) zl.href = s.socialLinks.zalo;
-    }
-}
-
-// 2. Render Danh mục (Shop By Category)
-function renderCategories() {
-    const container = document.getElementById('categoryCardsContainer');
-    if (!container || !storeData.categories) return;
-
-    container.innerHTML = storeData.categories.map(cat => `
-        <div onclick="filterCategory('${cat.id}')" class="group relative h-96 overflow-hidden bg-card border border-bordercol cursor-pointer transition-all duration-300 hover:border-gray-400">
-            <img src="${cat.image}" 
-                 alt="${cat.name}" 
-                 class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 filter grayscale contrast-110">
-            <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent"></div>
-            <div class="absolute bottom-6 left-6 right-6 text-center">
-                <h3 class="font-display text-2xl font-bold uppercase tracking-wider mb-1">${cat.name}</h3>
-                <p class="text-xs text-gray-400 mb-3">${cat.sub || ''}</p>
-                <span class="inline-block px-5 py-2 text-[11px] font-bold tracking-widest uppercase bg-white text-black group-hover:bg-gray-200 transition-colors">
-                    XEM DANH MỤC
-                </span>
-            </div>
-        </div>
-    `).join('');
-}
-
-// 3. Render 3 Thẻ Promo nhanh
-function renderPromos() {
-    const container = document.getElementById('promoCardsContainer');
-    if (!container || !storeData.settings || !storeData.settings.promos) return;
-
-    const hotline = storeData.settings.hotline || '545654254245';
-
-    container.innerHTML = storeData.settings.promos.map(item => {
-        let actionAttr = '';
-        if (item.action === 'tel') {
-            actionAttr = `href="tel:${hotline}"`;
-        } else if (item.action === 'platformModal') {
-            actionAttr = `href="javascript:void(0)" onclick="openPlatformModal()"`;
-        } else {
-            actionAttr = `href="javascript:void(0)" onclick="filterCategory('all')"`;
-        }
-
-        return `
-            <div class="bg-card border border-bordercol p-8 flex flex-col justify-between">
-                <div>
-                    <span class="text-xs font-bold tracking-widest text-subtext uppercase">${item.tag}</span>
-                    <h3 class="font-display text-2xl font-bold uppercase tracking-tight mt-2 mb-3">${item.title}</h3>
-                    <p class="text-xs text-gray-400 leading-relaxed">${item.desc}</p>
-                </div>
-                <a ${actionAttr} class="mt-6 text-xs font-bold uppercase tracking-widest text-white underline hover:text-gray-300 text-left block">
-                    ${item.btnText}
-                </a>
-            </div>
-        `;
-    }).join('');
-}
-
-// 4. Render Lookbook ảnh cộng đồng
-function renderLookbook() {
-    const grid = document.getElementById('lookbookGrid');
-    if (!grid || !storeData.settings || !storeData.settings.lookbooks) return;
-
-    grid.innerHTML = storeData.settings.lookbooks.map(imgUrl => `
-        <div class="aspect-square bg-card border border-bordercol overflow-hidden group">
-            <img src="${imgUrl}" class="w-full h-full object-cover filter grayscale group-hover:scale-110 transition-transform duration-500">
-        </div>
-    `).join('');
-}
-
-// 5. Render Danh sách sản phẩm (Trending Now)
-function renderProducts() {
-    const grid = document.getElementById('productGrid');
-    if (!grid || !storeData.products) return;
-
-    const activeProducts = storeData.products.filter(p => p.inStock !== false);
-    const filtered = currentCategory === 'all' 
-        ? activeProducts 
-        : activeProducts.filter(p => p.category === currentCategory);
-
-    if (filtered.length === 0) {
-        grid.innerHTML = `
-            <div class="col-span-full py-16 text-center text-gray-500 text-sm">
-                <i class="fa-solid fa-box-open text-4xl mb-3 block"></i>
-                Hiện chưa có sản phẩm nào trong danh mục này.
-            </div>
-        `;
-        return;
-    }
-
-    grid.innerHTML = filtered.map(product => {
-        const catName = product.category === 'tshirt' 
-            ? 'Áo Thun' 
-            : product.category === 'hoodie' 
-                ? 'Hoodie' 
-                : 'Phụ Kiện';
-
-        const sizes = product.sizes && product.sizes.length > 0 ? product.sizes : ['Freesize'];
-        const selectedSize = product.selectedSize || sizes[0];
-
-        // Kiểm tra tổng tồn kho
-        let totalStock = 0;
-        if (product.inventory) {
-            Object.values(product.inventory).forEach(num => totalStock += Number(num) || 0);
-        } else {
-            totalStock = 10;
-        }
-
-        return `
-            <div class="product-card bg-card border border-bordercol flex flex-col justify-between group">
-                <div>
-                    <!-- Ảnh sản phẩm: Click để mở modal xem chi tiết -->
-                    <div onclick="openProductDetail(${product.id})" class="img-zoom-container relative aspect-[4/5] bg-darker overflow-hidden cursor-pointer">
-                        <img src="${product.image}" alt="${product.name}" class="w-full h-full object-cover filter contrast-110">
-                        ${product.tag ? `
-                            <span class="absolute top-2.5 left-2.5 text-[9px] font-extrabold tracking-widest px-2 py-0.5 bg-white text-black uppercase">
-                                ${product.tag}
-                            </span>
-                        ` : ''}
-                        ${totalStock <= 0 ? `
-                            <div class="absolute inset-0 bg-black/75 flex items-center justify-center">
-                                <span class="text-xs font-black uppercase tracking-wider text-rose-400 bg-black/80 px-3 py-1 border border-rose-500/50">Hết Hàng</span>
-                            </div>
-                        ` : ''}
-                        <button onclick="event.stopPropagation(); addToCart(${product.id})" class="absolute bottom-2.5 right-2.5 w-8 h-8 rounded-full bg-black/80 hover:bg-white text-white hover:text-black border border-bordercol flex items-center justify-center transition-all opacity-90 group-hover:opacity-100" title="Thêm vào giỏ nhanh">
-                            <i class="fa-solid fa-plus text-xs"></i>
-                        </button>
-                    </div>
-
-                    <!-- Thông tin sản phẩm -->
-                    <div class="p-3.5">
-                        <div class="text-[10px] uppercase font-bold text-subtext tracking-wider mb-1">
-                            ${catName}
-                        </div>
-                        <h3 onclick="openProductDetail(${product.id})" class="text-xs sm:text-sm font-bold text-white line-clamp-2 leading-snug h-9 mb-2 cursor-pointer hover:underline">
-                            ${product.name}
-                        </h3>
-
-                        <!-- Giá bán -->
-                        <div class="flex items-baseline gap-2 mb-3">
-                            <span class="text-sm sm:text-base font-extrabold text-white font-display">
-                                ${formatCurrency(product.price)}
-                            </span>
-                            ${product.originalPrice ? `
-                                <span class="text-[11px] text-gray-500 line-through">
-                                    ${formatCurrency(product.originalPrice)}
-                                </span>
-                            ` : ''}
-                        </div>
-
-                        <!-- Chọn Size nhanh trên thẻ -->
-                        <div class="flex items-center gap-1.5 mb-3 flex-wrap">
-                            ${sizes.map(size => {
-                                const stock = (product.inventory && product.inventory[size] !== undefined) ? product.inventory[size] : 10;
-                                const isOut = stock <= 0;
-                                return `
-                                    <button onclick="selectProductSize(${product.id}, '${size}')" 
-                                            id="size-btn-${product.id}-${size}"
-                                            ${isOut ? 'disabled title="Hết size này"' : ''}
-                                            class="size-btn text-[10px] font-bold px-2 py-1 border border-bordercol rounded-none ${size === selectedSize && !isOut ? 'selected' : isOut ? 'opacity-35 line-through cursor-not-allowed text-gray-600' : 'text-gray-400 hover:text-white'}">
-                                        ${size}
-                                    </button>
-                                `;
-                            }).join('')}
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Bộ 2 nút hành động: THÊM VÀO GIỎ HÀNG & MUA NGAY -->
-                <div class="p-3.5 pt-0 space-y-2">
-                    <button onclick="event.stopPropagation(); addToCart(${product.id})" class="w-full py-2.5 bg-darker hover:bg-white hover:text-black border border-white/40 hover:border-white text-white font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-sm rounded-none">
-                        <i class="fa-solid fa-cart-plus text-xs text-emerald-400 group-hover:text-black"></i>
-                        <span>THÊM VÀO GIỎ HÀNG</span>
-                    </button>
-                    <button onclick="openProductDetail(${product.id})" class="w-full py-2.5 bg-white text-black font-extrabold text-xs uppercase tracking-wider hover:bg-gray-200 transition-colors flex items-center justify-center gap-1.5 shadow rounded-none">
-                        <span>XEM ĐỒ & MUA NGAY</span>
-                        <i class="fa-solid fa-arrow-right text-[10px]"></i>
-                    </button>
-                </div>
-            </div>
-        `;
-    }).join('');
-}
-
-// 6. Xử lý Modal Xem Chi Tiết Sản Phẩm (PDP / Quick View Modal)
-function openProductDetail(productId) {
-    const p = storeData.products.find(item => item.id === Number(productId));
-    if (!p) return;
-
-    currentDetailProduct = p;
-    const sizes = p.sizes && p.sizes.length > 0 ? p.sizes : ['Freesize'];
-    currentDetailSelectedSize = p.selectedSize || sizes[0];
-
-    // Cập nhật thông tin text
-    document.getElementById('detailTitle').textContent = p.name;
-    document.getElementById('detailPrice').textContent = formatCurrency(p.price);
-    document.getElementById('detailCategoryBadge').textContent = p.category === 'tshirt' ? 'ÁO THUN OVERSIZE' : p.category === 'hoodie' ? 'HOODIE & NỈ BÔNG' : 'PHỤ KIỆN';
-
-    const tagBadge = document.getElementById('detailTagBadge');
-    if (p.tag) {
-        tagBadge.textContent = p.tag;
-        tagBadge.classList.remove('hidden');
-    } else {
-        tagBadge.classList.add('hidden');
-    }
-
-    const origEl = document.getElementById('detailOriginalPrice');
-    const percentEl = document.getElementById('detailDiscountPercent');
-    if (p.originalPrice && p.originalPrice > p.price) {
-        origEl.textContent = formatCurrency(p.originalPrice);
-        origEl.classList.remove('hidden');
-        const pct = Math.round(((p.originalPrice - p.price) / p.originalPrice) * 100);
-        percentEl.textContent = `-${pct}%`;
-        percentEl.classList.remove('hidden');
-    } else {
-        origEl.classList.add('hidden');
-        percentEl.classList.add('hidden');
-    }
-
-    document.getElementById('detailModelInfo').textContent = p.modelInfo || 'Mẫu nam 1m73 - 62kg mặc Size L chuẩn form Oversize che khuyết điểm tôn dáng.';
-    document.getElementById('detailDesc').textContent = p.desc || 'Chất vải cao cấp dày dặn, form dáng thời trang streetwear chuẩn phong cách Gen Z.';
-
-    // Thư viện ảnh (Gallery)
-    const gallery = p.gallery && p.gallery.length > 0 ? p.gallery : [p.image];
-    const mainImg = document.getElementById('detailMainImg');
-    mainImg.src = gallery[0];
-
-    const thumbsGrid = document.getElementById('detailThumbnailsGrid');
-    thumbsGrid.innerHTML = gallery.map((imgUrl, idx) => `
-        <div onclick="switchDetailGalleryImg('${imgUrl}')" class="aspect-square bg-darker border ${idx === 0 ? 'border-white' : 'border-bordercol'} hover:border-white cursor-pointer overflow-hidden rounded">
-            <img src="${imgUrl}" alt="Thumbnail ${idx}" class="w-full h-full object-cover">
-        </div>
-    `).join('');
-
-    // Kích cỡ & Tồn kho
-    renderDetailSizes(p);
-
-    // Bảng số đo
-    renderDetailMeasurements(p);
-
-    // Ẩn bảng size box ban đầu
-    const chartBox = document.getElementById('detailSizeChartBox');
-    if (chartBox) chartBox.classList.add('hidden');
-
-    // Mở modal
-    document.getElementById('productDetailModal').classList.remove('hidden');
-}
-
-function closeProductDetailModal() {
-    document.getElementById('productDetailModal').classList.add('hidden');
-    currentDetailProduct = null;
-}
-
-function switchDetailGalleryImg(url) {
-    const mainImg = document.getElementById('detailMainImg');
-    if (mainImg) mainImg.src = url;
-}
-
-function renderDetailSizes(product) {
-    const container = document.getElementById('detailSizesContainer');
-    if (!container) return;
-
-    const sizes = product.sizes && product.sizes.length > 0 ? product.sizes : ['Freesize'];
-    const inv = product.inventory || {};
-
-    container.innerHTML = sizes.map(size => {
-        const stock = inv[size] !== undefined ? Number(inv[size]) : 10;
-        const isOut = stock <= 0;
-        const isSelected = size === currentDetailSelectedSize && !isOut;
-
-        return `
-            <button type="button" 
-                    onclick="selectDetailSize('${size}', ${stock})"
-                    ${isOut ? 'disabled' : ''}
-                    class="px-3.5 py-2 border text-xs font-bold rounded transition-all flex items-center gap-1.5 ${
-                        isSelected 
-                            ? 'bg-white text-black border-white' 
-                            : isOut 
-                                ? 'bg-darker border-bordercol text-gray-600 line-through cursor-not-allowed opacity-50' 
-                                : 'bg-darker border-bordercol text-gray-300 hover:border-gray-400'
-                    }">
-                <span>${size}</span>
-                <span class="text-[10px] font-normal opacity-75">(${isOut ? 'Hết' : 'Còn ' + stock})</span>
-            </button>
-        `;
-    }).join('');
-}
-
-function selectDetailSize(size, stock) {
-    if (stock <= 0) return;
-    currentDetailSelectedSize = size;
-    if (currentDetailProduct) {
-        renderDetailSizes(currentDetailProduct);
-    }
-}
-
-function toggleDetailSizeChart() {
-    const box = document.getElementById('detailSizeChartBox');
-    if (box) box.classList.toggle('hidden');
-}
-
-function renderDetailMeasurements(product) {
-    const tbody = document.getElementById('detailSizeChartBody');
-    if (!tbody) return;
-
-    const defaultTable = [
-        { size: "M", length: "70cm", chest: "110cm", shoulder: "52cm" },
-        { size: "L", length: "73cm", chest: "116cm", shoulder: "54cm" },
-        { size: "XL", length: "76cm", chest: "122cm", shoulder: "56cm" }
-    ];
-
-    const rows = (product.measurements && product.measurements.table) || defaultTable;
-    tbody.innerHTML = rows.map(r => `
-        <tr class="border-b border-bordercol/50">
-            <td class="py-1.5 font-bold text-white">${r.size}</td>
-            <td class="py-1.5">${r.length}</td>
-            <td class="py-1.5">${r.chest}</td>
-            <td class="py-1.5">${r.shoulder}</td>
-        </tr>
-    `).join('');
-}
-
-function addCurrentDetailToCart() {
-    if (!currentDetailProduct) return;
-    addToCart(currentDetailProduct.id, currentDetailSelectedSize);
-    closeProductDetailModal();
-    openCartDrawer();
-}
-
-function buyCurrentDetailNow() {
-    if (!currentDetailProduct) return;
-    // Thêm món vào giỏ và mở thẳng Checkout Modal
-    addToCart(currentDetailProduct.id, currentDetailSelectedSize);
-    closeProductDetailModal();
-    openDirectCheckoutModal();
-}
-
-// 7. Quản lý Giỏ hàng Nâng cao (Tích hợp Voucher & Tính phí ship)
-function addToCart(productId, specificSize = null) {
-    const product = storeData.products.find(p => p.id === Number(productId));
-    if (!product) return;
-
-    const size = specificSize || product.selectedSize || (product.sizes ? product.sizes[0] : 'L');
-    
-    // Kiểm tra số lượng tồn kho của size
-    const stock = (product.inventory && product.inventory[size] !== undefined) ? Number(product.inventory[size]) : 10;
-    if (stock <= 0) {
-        alert(`Rất tiếc! Mẫu áo "${product.name}" (Size ${size}) hiện đang tạm hết hàng.`);
-        return;
-    }
-
-    const existingIndex = cart.findIndex(item => item.id === product.id && item.size === size);
-
-    if (existingIndex > -1) {
-        if (cart[existingIndex].quantity >= stock) {
-            alert(`Kho hiện chỉ còn tối đa ${stock} sản phẩm size ${size}!`);
+    function renderHeroNewsWidget() {
+        const box = document.getElementById('heroNewsWidgetList');
+        if (!box) return;
+        const articles = (storeData.articles || []).slice(0, 4);
+        if (articles.length === 0) {
+            box.innerHTML = '<div class="text-xs text-muted py-4 text-center">Chưa có bài viết mới.</div>';
             return;
         }
-        cart[existingIndex].quantity += 1;
-    } else {
-        cart.push({
-            id: product.id,
-            name: product.name,
-            price: product.price,
-            image: product.image,
-            size: size,
-            quantity: 1
-        });
+        box.innerHTML = articles.map(a => `
+            <a href="#/blog/${a.id}" class="flex items-start gap-2.5 p-2 rounded-xl hover:bg-[#FAF6F0] transition-colors group">
+                ${a.image ? `<img src="${a.image}" alt="${a.title}" class="w-12 h-12 rounded-lg object-cover flex-shrink-0 border border-borderwarm">` : '<span class="w-12 h-12 rounded-lg bg-[#F7F0E6] flex items-center justify-center text-[#B8966E] flex-shrink-0"><i class="fa-solid fa-newspaper"></i></span>'}
+                <div class="min-w-0 flex-1">
+                    <div class="text-xs font-bold text-ink group-hover:text-[#B8966E] line-clamp-2 leading-snug">${a.title}</div>
+                    <div class="text-[10px] text-muted mt-0.5 font-semibold">${a.categoryLabel || a.categoryName || 'Cẩm nang'} • ${a.date}</div>
+                </div>
+            </a>
+        `).join('');
     }
 
-    updateCartUI();
-    showToast(`Đã thêm "${product.name}" (${size}) vào giỏ hàng!`);
-    openCartDrawer(); // Tự động trượt mở giỏ hàng ngay lập tức để khách thấy đồ đã vào giỏ
-}
-
-function updateCartUI() {
-    const countEl = document.getElementById('cartCount');
-    const totalCount = cart.reduce((sum, item) => sum + item.quantity, 0);
-    if (countEl) countEl.textContent = totalCount;
-
-    const listEl = document.getElementById('cartItemsList');
-    if (!listEl) return;
-
-    if (cart.length === 0) {
-        listEl.innerHTML = `
-            <div class="text-center py-10 text-gray-500 text-xs">
-                <i class="fa-solid fa-basket-shopping text-3xl mb-2 block"></i>
-                Chưa có sản phẩm nào trong giỏ hàng.
-            </div>
-        `;
-        renderTotals(0, 0, 0, 0);
-        return;
+    function setupMobileMenu() {
+        const btn = document.getElementById('mobileMenuBtn');
+        const menu = document.getElementById('mobileMenu');
+        if (!btn || !menu) return;
+        btn.onclick = () => menu.classList.toggle('hidden');
+        menu.querySelectorAll('.mobile-link').forEach(link => { link.onclick = () => menu.classList.add('hidden'); });
     }
 
-    listEl.innerHTML = cart.map((item, index) => `
-        <div class="flex items-center gap-3 p-3 bg-card border border-bordercol">
-            <img src="${item.image}" alt="${item.name}" class="w-12 h-14 object-cover rounded">
-            <div class="flex-1 min-w-0">
-                <h4 class="text-xs font-bold text-white line-clamp-1">${item.name}</h4>
-                <div class="text-[11px] text-gray-400 mt-0.5">Size: <strong class="text-white">${item.size}</strong></div>
-                <div class="text-xs font-extrabold text-white mt-1">${formatCurrency(item.price * item.quantity)}</div>
-            </div>
-            <div class="flex items-center gap-1 border border-bordercol bg-darker rounded px-1.5 py-0.5">
-                <button onclick="changeCartItemQuantity(${index}, -1)" class="text-gray-400 hover:text-white text-xs px-1">-</button>
-                <span class="text-xs font-bold text-white px-1.5">${item.quantity}</span>
-                <button onclick="changeCartItemQuantity(${index}, 1)" class="text-gray-400 hover:text-white text-xs px-1">+</button>
-            </div>
-            <button onclick="removeFromCart(${index})" class="text-gray-500 hover:text-red-400 p-1.5 text-xs">
-                <i class="fa-solid fa-trash-can"></i>
-            </button>
-        </div>
-    `).join('');
-
-    calculateCartTotals();
-}
-
-function changeCartItemQuantity(index, delta) {
-    if (!cart[index]) return;
-    cart[index].quantity += delta;
-    if (cart[index].quantity <= 0) {
-        cart.splice(index, 1);
-    }
-    updateCartUI();
-}
-
-function removeFromCart(index) {
-    cart.splice(index, 1);
-    updateCartUI();
-}
-
-function updateCartShipping(method) {
-    currentShippingMethod = method;
-    calculateCartTotals();
-}
-
-// Tính toán toàn bộ chi phí
-function calculateCartTotals() {
-    let subtotal = 0;
-    let totalItems = 0;
-    cart.forEach(item => {
-        subtotal += item.price * item.quantity;
-        totalItems += item.quantity;
-    });
-
-    // Chính sách ship: Freeship từ 2 sản phẩm trở lên
-    let baseShippingFee = currentShippingMethod === 'haihau' ? 15000 : 25000;
-    let shippingFee = totalItems >= 2 ? 0 : baseShippingFee;
-
-    // Cập nhật text hiển thị phí ship
-    const haihauFeeText = document.getElementById('shippingFeeHaiHauText');
-    const nationwideFeeText = document.getElementById('shippingFeeNationwideText');
-    if (haihauFeeText) {
-        haihauFeeText.textContent = totalItems >= 2 ? 'MIỄN PHÍ' : '15.000đ';
-        haihauFeeText.className = totalItems >= 2 ? 'font-bold text-emerald-400' : 'font-bold text-gray-300';
-    }
-    if (nationwideFeeText) {
-        nationwideFeeText.textContent = totalItems >= 2 ? 'MIỄN PHÍ' : '25.000đ';
-        nationwideFeeText.className = totalItems >= 2 ? 'font-bold text-emerald-400' : 'font-bold text-gray-300';
-    }
-
-    // Áp dụng voucher nếu có
-    let discount = 0;
-    if (appliedVoucher) {
-        const check = StoreService.applyVoucher(appliedVoucher.code, subtotal, shippingFee);
-        if (check.valid) {
-            discount = check.discount;
+    function scrollToSection(id) {
+        if (window.location.hash && window.location.hash !== '#/' && window.location.hash !== '#') {
+            window.location.hash = '#/';
+            setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }), 120);
         } else {
-            appliedVoucher = null; // Huỷ voucher nếu không còn đạt điều kiện
-            const msg = document.getElementById('cartVoucherMsg');
-            if (msg) {
-                msg.textContent = check.message;
-                msg.className = 'text-[11px] font-semibold text-rose-400 block';
+            document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+        }
+    }
+
+    function handleHeaderSearch(e) {
+        if (e) e.preventDefault();
+        const q = document.getElementById('headerSearchInput')?.value.trim() || '';
+        const shopSearch = document.getElementById('shopSearchInput');
+        if (shopSearch) shopSearch.value = q;
+        window.location.hash = '#/shop';
+        setTimeout(() => applyShopFilters(), 80);
+    }
+
+    function filterAgeEverywhere(ageGroup) {
+        setStudioAgeFilter(ageGroup);
+        setBoySectionFilter(`age:${ageGroup}`);
+        setGirlSectionFilter(`age:${ageGroup}`);
+        const shopAgeEl = document.getElementById('shopAgeFilter');
+        if (shopAgeEl) shopAgeEl.value = ageGroup;
+        scrollToSection('studio3dSection');
+        showToast(`Đã lọc bộ sưu tập riêng cho bé ${getAgeText(ageGroup)}`);
+    }
+
+    function quickJumpCategory(cat) {
+        window.location.hash = '#/';
+        setStudioCategory(cat);
+        setTimeout(() => document.getElementById('studio3dSection')?.scrollIntoView({ behavior: 'smooth' }), 80);
+    }
+
+    // =========================================================================
+    // 2. VIDEO 1: DIRECT-FIT LAYERED STUDIO (HEAD-TO-TOE + AGE SCALE)
+    // =========================================================================
+    function initStudio() {
+        if (!studioParallax && typeof StudioParallaxEngine !== 'undefined') {
+            studioParallax = new StudioParallaxEngine('studio3dSection', 'studioUnifiedLayer');
+        }
+        applyStudioFilters(false);
+        renderLiveOutfitLayers();
+    }
+
+    function setStudioAgeFilter(age) {
+        studioAge = age || 'all';
+        document.querySelectorAll('.studio-age-btn').forEach(btn => {
+            const active = btn.getAttribute('data-studio-age') === studioAge;
+            btn.className = active
+                ? 'studio-age-btn px-3 py-1 rounded-full text-[11px] font-extrabold whitespace-nowrap transition-all bg-[#B8966E] text-white shadow'
+                : 'studio-age-btn px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition-all text-ink/80 hover:text-ink';
+        });
+        const badge = document.getElementById('studioAgeBadgeLabel');
+        if (badge) {
+            badge.textContent = studioAge === 'all' ? '1–6 Tuổi • Đủ 3 Form Riêng' : `Riêng Bé ${getAgeText(studioAge)}`;
+        }
+        applyStudioFilters(true);
+        renderLiveOutfitLayers();
+    }
+
+    function setStudioCategory(cat) {
+        studioCategory = cat || 'all';
+        if (studioCategory === 'all') {
+            studioGender = 'all';
+            document.querySelectorAll('.studio-gender-btn').forEach(btn => {
+                btn.className = 'studio-gender-btn px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap transition-all text-ink/80 hover:text-ink border-l border-ink/15 ml-0.5';
+            });
+        }
+        document.querySelectorAll('.studio-cat-btn').forEach(btn => {
+            const active = btn.getAttribute('data-studio-cat') === studioCategory;
+            btn.className = active
+                ? 'studio-cat-btn px-3.5 py-1.5 rounded-full text-[11px] font-extrabold whitespace-nowrap transition-all bg-[#B8966E] text-white shadow'
+                : 'studio-cat-btn px-3.5 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap transition-all text-ink/80 hover:text-ink';
+        });
+        applyStudioFilters(false);
+    }
+
+    function setStudioGenderFilter(gender) {
+        studioGender = (studioGender === gender) ? 'all' : gender;
+        if (gender === 'boy' || gender === 'girl') {
+            studioModelGender = gender;
+        }
+        document.querySelectorAll('.studio-gender-btn').forEach(btn => {
+            const isMatch = btn.getAttribute('data-studio-gender') === studioGender;
+            btn.className = isMatch
+                ? 'studio-gender-btn px-3 py-1.5 rounded-full text-[11px] font-extrabold whitespace-nowrap transition-all bg-[#EB1751] text-white shadow border-l border-ink/15 ml-0.5'
+                : 'studio-gender-btn px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap transition-all text-ink/80 hover:text-ink border-l border-ink/15 ml-0.5';
+        });
+        applyStudioFilters(false);
+        renderLiveOutfitLayers();
+    }
+
+    function applyStudioFilters(autoWearFirst = false) {
+        const all = (storeData.products || []).filter(p => p.inStock !== false);
+        let list = all;
+        if (studioAge !== 'all') list = list.filter(p => p.ageGroup === studioAge);
+        if (studioCategory !== 'all') list = list.filter(p => p.category === studioCategory);
+        if (studioGender !== 'all') list = list.filter(p => p.gender === studioGender || p.gender === 'unisex');
+        if (list.length === 0) list = all;
+
+        studioFilteredProducts = list;
+        studioActiveIndex = 0;
+        studioSelectedColorIndex = 0;
+        syncStudioActiveItem(autoWearFirst);
+    }
+
+    function getOutfitTargetGender(p) {
+        if (p && p.fitType === 'outerwear') return 'boy'; // Hoodie full-scene model is real boy studio
+        if (p && p.gender === 'boy') return 'boy';
+        if (p && p.gender === 'girl') return 'girl';
+        return studioModelGender;
+    }
+
+    function applyItemToLiveTryOn(p, colorIdx = 0) {
+        if (!p) return;
+        const g = getOutfitTargetGender(p);
+        studioModelGender = g;
+        const outfit = liveOutfit[g];
+        const fitType = p.fitType || (p.category === 'outerwear' ? 'outerwear' : p.category === 'bottoms' ? 'bottom' : p.category === 'shoes' ? 'shoes' : 'top');
+
+        if (fitType === 'top') {
+            outfit.top = { productId: p.id, colorIdx };
+            outfit.outerwear = null;
+        } else if (fitType === 'outerwear') {
+            outfit.outerwear = { productId: p.id, colorIdx };
+        } else if (fitType === 'bottom') {
+            outfit.bottom = { productId: p.id, colorIdx };
+        } else if (fitType === 'shoes') {
+            outfit.shoes = { productId: p.id, colorIdx };
+        } else if (fitType === 'hat') {
+            outfit.hat = { productId: p.id, colorIdx };
+        } else if (fitType === 'bag') {
+            outfit.bag = { productId: p.id, colorIdx };
+        }
+        renderLiveOutfitLayers();
+    }
+
+    function resetLiveTryOnOutfit() {
+        liveOutfit.boy = { ...DEFAULT_OUTFITS.boy };
+        liveOutfit.girl = { ...DEFAULT_OUTFITS.girl };
+        renderLiveOutfitLayers();
+        showToast(`Đã đưa bộ đồ ${studioModelGender === 'girl' ? 'Bé Gái' : 'Bé Trai'} về mặc định.`);
+    }
+
+    function setSlotImage(el, src, extraStyleFn) {
+        if (!el) return;
+        if (!src) {
+            el.classList.add('hidden');
+            el.removeAttribute('src');
+            return;
+        }
+        el.classList.remove('hidden');
+        if (el.getAttribute('src') !== src) el.src = src;
+        if (extraStyleFn) extraStyleFn(el);
+    }
+
+    function renderLiveOutfitLayers() {
+        const g = studioModelGender === 'girl' ? 'girl' : 'boy';
+        const outfit = liveOutfit[g];
+
+        // Giữ nguyên tỉ lệ 1:1 khớp tuyệt đối trên cơ thể bé thật
+        const scaler = document.getElementById('tryonOutfitScaler');
+        if (scaler) {
+            scaler.style.transformOrigin = '50% 85%';
+            scaler.style.transform = 'scale(1)';
+        }
+
+        // Lớp 0: Ảnh Người Thật Toàn Thân mặc đúng Áo / Hoodie đang chọn
+        const outerP = outfit.outerwear ? StoreService.getProductById(outfit.outerwear.productId) : null;
+        const topP = outfit.top ? StoreService.getProductById(outfit.top.productId) : null;
+        const wornTop = outerP || topP;
+        const wornTopColor = outerP ? outfit.outerwear.colorIdx : (outfit.top ? outfit.top.colorIdx : 0);
+        const isHoodie = Boolean(outerP && wornTop);
+
+        const bgEl = document.getElementById('studioStageBg');
+        if (bgEl) {
+            const fallbackStage = g === 'girl' ? 'assets/products/full-p2-pink.jpg' : 'assets/products/full-p1-sky.jpg';
+            const topFitUrl = wornTop ? StoreService.getProductFitImage(wornTop, wornTopColor) : '';
+            const bgSrc = (topFitUrl && topFitUrl.includes('full-p')) ? topFitUrl : fallbackStage;
+            if (bgEl.getAttribute('src') !== bgSrc) bgEl.src = bgSrc;
+        }
+
+        // Lớp Quần Short / Chân Váy thật đúng nếp gấp (chỉ hiện khi chọn màu khác màu mặc định)
+        const bottomP = outfit.bottom ? StoreService.getProductById(outfit.bottom.productId) : null;
+        const bottomColor = outfit.bottom ? outfit.bottom.colorIdx : 0;
+        const bottomFit = bottomP ? StoreService.getProductFitImage(bottomP, bottomColor) : '';
+        const validBottom = (bottomFit && (bottomFit.includes('worn-shorts') || bottomFit.includes('worn-skirt'))) ? bottomFit : null;
+        setSlotImage(document.getElementById('tryonSlotBottom'), validBottom);
+
+        // Lớp Đôi Giày thật trên chân bé (chỉ hiện lớp tint khi đổi sang Xanh Biển / Xanh Mint)
+        const shoesP = outfit.shoes ? StoreService.getProductById(outfit.shoes.productId) : null;
+        const shoesColor = outfit.shoes ? outfit.shoes.colorIdx : 0;
+        const shoesKey = shoesP ? StoreService.getProductFitImage(shoesP, shoesColor) : '';
+        const validShoes = (shoesKey === 'sky' || shoesKey === 'mint') ? `assets/products/worn-${g}-shoes-${shoesKey}.png` : null;
+        setSlotImage(document.getElementById('tryonSlotShoes'), validShoes);
+
+        // Lớp Balo đặt vững trên sàn gỗ cạnh bé với bóng đổ tiếp sàn thật
+        const bagP = outfit.bag ? StoreService.getProductById(outfit.bag.productId) : null;
+        const bagColor = outfit.bag ? outfit.bag.colorIdx : 0;
+        const bagKey = bagP ? StoreService.getProductFitImage(bagP, bagColor) : '';
+        const validBag = (bagKey === 'coral' || bagKey === 'mint' || bagKey === 'sky') ? `assets/products/worn-bag-${bagKey}.png` : null;
+        setSlotImage(document.getElementById('tryonSlotBag'), validBag);
+
+        // Lớp Mũ Lưỡi Trai xoay cân đối & ôm trán bé tự nhiên (không che lông mày, không chới với đỉnh tóc)
+        const hatP = outfit.hat ? StoreService.getProductById(outfit.hat.productId) : null;
+        const hatColor = outfit.hat ? outfit.hat.colorIdx : 0;
+        const hatUrl = (!isHoodie && hatP) ? StoreService.getProductFitImage(hatP, hatColor) : null;
+        setSlotImage(
+            document.getElementById('tryonSlotHat'),
+            hatUrl,
+            (el) => {
+                el.style.left = '50.0%';
+                el.style.top = g === 'girl' ? '21.2%' : '21.5%';
+                el.style.width = g === 'girl' ? '7.3%' : '7.8%';
             }
-        }
-    }
-
-    const finalTotal = Math.max(0, subtotal + shippingFee - discount);
-    renderTotals(subtotal, shippingFee, discount, finalTotal);
-}
-
-function renderTotals(subtotal, shippingFee, discount, finalTotal) {
-    // Trong Cart Drawer
-    const elSub = document.getElementById('cartSubtotalText');
-    const elShip = document.getElementById('cartShippingText');
-    const elDiscRow = document.getElementById('cartDiscountRow');
-    const elDisc = document.getElementById('cartDiscountText');
-    const elFinal = document.getElementById('cartFinalTotalText');
-
-    if (elSub) elSub.textContent = formatCurrency(subtotal);
-    if (elShip) elShip.textContent = shippingFee === 0 ? 'MIỄN PHÍ' : formatCurrency(shippingFee);
-    if (elDiscRow && elDisc) {
-        if (discount > 0) {
-            elDiscRow.classList.remove('hidden');
-            elDisc.textContent = `-${formatCurrency(discount)}`;
-        } else {
-            elDiscRow.classList.add('hidden');
-        }
-    }
-    if (elFinal) elFinal.textContent = formatCurrency(finalTotal);
-
-    // Đồng bộ sang Checkout Modal nếu đang mở
-    const oSub = document.getElementById('orderSubtotalText');
-    const oShip = document.getElementById('orderShippingText');
-    const oDiscRow = document.getElementById('orderDiscountRow');
-    const oDisc = document.getElementById('orderDiscountText');
-    const oFinal = document.getElementById('orderFinalTotalText');
-
-    if (oSub) oSub.textContent = formatCurrency(subtotal);
-    if (oShip) oShip.textContent = shippingFee === 0 ? 'MIỄN PHÍ' : formatCurrency(shippingFee);
-    if (oDiscRow && oDisc) {
-        if (discount > 0) {
-            oDiscRow.classList.remove('hidden');
-            oDisc.textContent = `-${formatCurrency(discount)}`;
-        } else {
-            oDiscRow.classList.add('hidden');
-        }
-    }
-    if (oFinal) oFinal.textContent = formatCurrency(finalTotal);
-}
-
-// Áp dụng Voucher
-function applyCartVoucher() {
-    const input = document.getElementById('cartVoucherInput');
-    const msg = document.getElementById('cartVoucherMsg');
-    if (!input || !msg) return;
-
-    const code = input.value.trim().toUpperCase();
-    if (!code) {
-        msg.textContent = 'Vui lòng nhập mã giảm giá!';
-        msg.className = 'text-[11px] font-semibold text-rose-400 block';
-        return;
-    }
-
-    let subtotal = 0;
-    cart.forEach(i => subtotal += i.price * i.quantity);
-    let shippingFee = (currentShippingMethod === 'haihau' ? 15000 : 25000);
-    if (cart.reduce((sum, item) => sum + item.quantity, 0) >= 2) shippingFee = 0;
-
-    const result = StoreService.applyVoucher(code, subtotal, shippingFee);
-    if (result.valid) {
-        appliedVoucher = result.voucher;
-        msg.textContent = result.message;
-        msg.className = 'text-[11px] font-semibold text-emerald-400 block';
-        calculateCartTotals();
-    } else {
-        appliedVoucher = null;
-        msg.textContent = result.message;
-        msg.className = 'text-[11px] font-semibold text-rose-400 block';
-        calculateCartTotals();
-    }
-}
-
-function quickApplyVoucher(code) {
-    const input = document.getElementById('cartVoucherInput');
-    if (input) {
-        input.value = code;
-        applyCartVoucher();
-    }
-}
-
-function openCartDrawer() {
-    document.getElementById('cartDrawer').classList.remove('hidden');
-}
-
-function closeCartDrawer() {
-    document.getElementById('cartDrawer').classList.add('hidden');
-}
-
-// 8. Chốt Đơn Trực Tiếp & Thanh Toán VietQR
-function openDirectCheckoutModal() {
-    if (cart.length === 0) {
-        alert('Giỏ hàng của bạn đang trống, hãy chọn áo trước nhé!');
-        return;
-    }
-    closeCartDrawer();
-    calculateCartTotals();
-
-    // Sinh mã đơn tạm thời để đưa vào mã VietQR
-    const dateStr = new Date().toISOString().slice(2, 10).replace(/-/g, '');
-    const tempOrderCode = `DTS-${dateStr}-${Math.floor(100 + Math.random() * 900)}`;
-
-    // Cập nhật thông tin VietQR
-    updateVietQRDisplay(tempOrderCode);
-
-    document.getElementById('directCheckoutModal').classList.remove('hidden');
-}
-
-function closeDirectCheckoutModal() {
-    document.getElementById('directCheckoutModal').classList.add('hidden');
-}
-
-function togglePaymentDisplay(method) {
-    const qrBox = document.getElementById('vietqrPreviewBox');
-    if (!qrBox) return;
-    if (method === 'vietqr') {
-        qrBox.classList.remove('hidden');
-    } else {
-        qrBox.classList.add('hidden');
-    }
-}
-
-function updateVietQRDisplay(orderCode) {
-    const bank = (storeData.settings && storeData.settings.bank) || {
-        bankId: "MB",
-        bankName: "MBBank",
-        accountNumber: "0389999999",
-        accountName: "NGUYEN VAN KHA"
-    };
-
-    let subtotal = 0;
-    cart.forEach(i => subtotal += i.price * i.quantity);
-    let shippingFee = (currentShippingMethod === 'haihau' ? 15000 : 25000);
-    if (cart.reduce((sum, item) => sum + item.quantity, 0) >= 2) shippingFee = 0;
-    let discount = appliedVoucher ? StoreService.applyVoucher(appliedVoucher.code, subtotal, shippingFee).discount || 0 : 0;
-    const finalAmount = Math.max(0, subtotal + shippingFee - discount);
-
-    document.getElementById('vietqrAmountText').textContent = formatCurrency(finalAmount);
-    document.getElementById('vietqrBankName').textContent = bank.bankName;
-    document.getElementById('vietqrAccountNo').textContent = bank.accountNumber;
-    document.getElementById('vietqrAccountName').textContent = bank.accountName;
-    document.getElementById('vietqrMemo').textContent = orderCode;
-
-    // Link API VietQR chuẩn Napas 24/7
-    const qrUrl = `https://img.vietqr.io/image/${bank.bankId}-${bank.accountNumber}-compact2.png?amount=${finalAmount}&addInfo=${encodeURIComponent(orderCode)}&accountName=${encodeURIComponent(bank.accountName)}`;
-    document.getElementById('vietqrImage').src = qrUrl;
-}
-
-// Xử lý gửi Form Đặt Hàng Trực Tiếp
-function submitDirectOrder(e) {
-    e.preventDefault();
-
-    if (cart.length === 0) {
-        alert('Giỏ hàng trống!');
-        return;
-    }
-
-    const name = document.getElementById('orderCustomerName').value.trim();
-    const phone = document.getElementById('orderCustomerPhone').value.trim();
-    const address = document.getElementById('orderCustomerAddress').value.trim();
-    const note = document.getElementById('orderCustomerNote').value.trim();
-    const paymentMethod = document.querySelector('input[name="orderPaymentMethod"]:checked').value;
-
-    let subtotal = 0;
-    cart.forEach(i => subtotal += i.price * i.quantity);
-    let shippingFee = (currentShippingMethod === 'haihau' ? 15000 : 25000);
-    if (cart.reduce((sum, item) => sum + item.quantity, 0) >= 2) shippingFee = 0;
-    let discount = appliedVoucher ? StoreService.applyVoucher(appliedVoucher.code, subtotal, shippingFee).discount || 0 : 0;
-    const total = Math.max(0, subtotal + shippingFee - discount);
-
-    const orderPayload = {
-        customer: {
-            name,
-            phone,
-            address,
-            note
-        },
-        items: [...cart],
-        shippingMethod: currentShippingMethod,
-        shippingFee,
-        discount,
-        voucherCode: appliedVoucher ? appliedVoucher.code : null,
-        subtotal,
-        total,
-        paymentMethod
-    };
-
-    // Tạo đơn hàng lưu vào hệ thống
-    const createdOrder = StoreService.addOrder(orderPayload);
-    lastCreatedOrder = createdOrder;
-
-    // Ghi nhận lead
-    StoreService.recordLead({
-        type: `Đơn Hàng Mới #${createdOrder.code}`,
-        productName: cart.map(i => `${i.name} (${i.size})`).join(', '),
-        size: cart.map(i => i.size).join(', '),
-        price: total,
-        platform: paymentMethod === 'vietqr' ? 'VietQR' : 'COD'
-    });
-
-    // Làm rỗng giỏ hàng
-    cart = [];
-    appliedVoucher = null;
-    updateCartUI();
-
-    closeDirectCheckoutModal();
-
-    // Mở màn hình Chúc mừng thành công
-    document.getElementById('successOrderCode').textContent = `#${createdOrder.code}`;
-    document.getElementById('successOrderTotal').textContent = formatCurrency(createdOrder.total);
-    document.getElementById('successPaymentMethod').textContent = paymentMethod === 'vietqr' ? 'Chuyển khoản VietQR' : 'Thanh toán tiền mặt khi nhận đồ (COD)';
-    document.getElementById('orderSuccessModal').classList.remove('hidden');
-}
-
-function closeSuccessModal() {
-    document.getElementById('orderSuccessModal').classList.add('hidden');
-}
-
-function confirmOrderWithZalo() {
-    if (!lastCreatedOrder) return;
-    const hotline = (storeData.settings && storeData.settings.hotline) || '545654254245';
-    const o = lastCreatedOrder;
-    let msg = `Chào Kh_DTS Store Hải Hậu! Mình vừa đặt đơn hàng #${o.code} trên website:\n`;
-    msg += `Khách hàng: ${o.customer.name} - SĐT: ${o.customer.phone}\n`;
-    msg += `Địa chỉ: ${o.customer.address}\n`;
-    msg += `Các món đặt:\n`;
-    o.items.forEach((item, idx) => {
-        msg += `+ ${idx + 1}. ${item.name} (Size ${item.size}) x ${item.quantity} = ${formatCurrency(item.price * item.quantity)}\n`;
-    });
-    msg += `Tổng thanh toán: ${formatCurrency(o.total)} (${o.paymentMethod.toUpperCase()})\nShop check đơn và giữ đồ ship cho mình nhé!`;
-
-    window.open(`https://zalo.me/${hotline}?text=${encodeURIComponent(msg)}`, '_blank');
-}
-
-// In hóa đơn bán lẻ trực tiếp (A5/K80 Clean Invoice)
-function printOrderInvoice() {
-    if (!lastCreatedOrder) return;
-    const o = lastCreatedOrder;
-    const s = storeData.settings || {};
-    const bank = s.bank || {};
-
-    const invoiceWindow = window.open('', '_blank');
-    const itemsHtml = o.items.map((it, idx) => `
-        <tr>
-            <td style="padding: 8px; border-bottom: 1px solid #ddd; text-align: center;">${idx + 1}</td>
-            <td style="padding: 8px; border-bottom: 1px solid #ddd;"><strong>${it.name}</strong><br><small>Size: ${it.size}</small></td>
-            <td style="padding: 8px; border-bottom: 1px solid #ddd; text-align: center;">${it.quantity}</td>
-            <td style="padding: 8px; border-bottom: 1px solid #ddd; text-align: right;">${formatCurrency(it.price)}</td>
-            <td style="padding: 8px; border-bottom: 1px solid #ddd; text-align: right;">${formatCurrency(it.price * it.quantity)}</td>
-        </tr>
-    `).join('');
-
-    const invoiceHtml = `
-        <!DOCTYPE html>
-        <html>
-        <head>
-            <meta charset="UTF-8">
-            <title>Hóa Đơn Bán Lẻ #${o.code} - Kh_DTS Fashion Store</title>
-            <style>
-                body { font-family: 'Segoe UI', Arial, sans-serif; margin: 20px; color: #222; }
-                .invoice-box { max-width: 650px; margin: auto; padding: 25px; border: 1px solid #eee; box-shadow: 0 0 10px rgba(0,0,0,0.15); }
-                .header { text-align: center; border-bottom: 2px solid #000; padding-bottom: 15px; margin-bottom: 20px; }
-                .header h1 { margin: 0; font-size: 24px; text-transform: uppercase; letter-spacing: 1px; }
-                .header p { margin: 4px 0; font-size: 13px; color: #555; }
-                .info-table { width: 100%; margin-bottom: 20px; font-size: 13px; }
-                .info-table td { padding: 4px 0; }
-                .items-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 13px; }
-                .items-table th { background: #f4f4f4; padding: 8px; text-align: left; border-bottom: 2px solid #ddd; }
-                .total-box { text-align: right; font-size: 14px; margin-top: 15px; }
-                .total-box div { margin: 4px 0; }
-                .footer { text-align: center; margin-top: 30px; font-size: 12px; color: #666; border-top: 1px dashed #ccc; padding-top: 15px; }
-                @media print {
-                    .no-print { display: none; }
-                    .invoice-box { border: none; box-shadow: none; padding: 0; }
-                }
-            </style>
-        </head>
-        <body>
-            <div class="invoice-box">
-                <div class="no-print" style="text-align: right; margin-bottom: 15px;">
-                    <button onclick="window.print()" style="padding: 8px 16px; background: #000; color: #fff; border: none; font-weight: bold; cursor: pointer;">IN HÓA ĐƠN NÀY</button>
-                </div>
-                <div class="header">
-                    <h1>Kh_DTS FASHION STORE</h1>
-                    <p>Địa chỉ: ${s.address || 'TT. Yên Định, Hải Hậu, Nam Định'}</p>
-                    <p>Hotline: ${s.hotline || '545654254245'} • Giờ mở cửa: 08:30 – 22:00</p>
-                    <h2 style="margin-top: 15px; font-size: 18px;">HÓA ĐƠN BÁN HÀNG</h2>
-                    <p>Mã đơn: <strong>#${o.code}</strong> • Ngày tạo: ${o.createdAt}</p>
-                </div>
-                <table class="info-table">
-                    <tr>
-                        <td><strong>Khách hàng:</strong> ${o.customer.name}</td>
-                        <td style="text-align: right;"><strong>Số điện thoại:</strong> ${o.customer.phone}</td>
-                    </tr>
-                    <tr>
-                        <td colspan="2"><strong>Địa chỉ giao hàng:</strong> ${o.customer.address}</td>
-                    </tr>
-                    ${o.customer.note ? `<tr><td colspan="2"><strong>Ghi chú:</strong> ${o.customer.note}</td></tr>` : ''}
-                </table>
-                <table class="items-table">
-                    <thead>
-                        <tr>
-                            <th style="width: 30px; text-align: center;">STT</th>
-                            <th>Tên Sản Phẩm</th>
-                            <th style="width: 50px; text-align: center;">SL</th>
-                            <th style="width: 90px; text-align: right;">Đơn Giá</th>
-                            <th style="width: 100px; text-align: right;">Thành Tiền</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        ${itemsHtml}
-                    </tbody>
-                </table>
-                <div class="total-box">
-                    <div>Tiền hàng: <strong>${formatCurrency(o.subtotal)}</strong></div>
-                    <div>Phí vận chuyển: <strong>${o.shippingFee === 0 ? 'Miễn phí' : formatCurrency(o.shippingFee)}</strong></div>
-                    ${o.discount > 0 ? `<div>Giảm giá Voucher: <strong style="color: green;">-${formatCurrency(o.discount)}</strong></div>` : ''}
-                    <div style="font-size: 17px; margin-top: 8px;">Tổng thanh toán: <strong style="color: #000;">${formatCurrency(o.total)}</strong></div>
-                    <div style="font-size: 13px; color: #555;">Phương thức: <strong>${o.paymentMethod.toUpperCase()}</strong> (${o.paymentStatus === 'paid' ? 'Đã Thanh Toán' : 'Thu Tiền Khi Nhận'})</div>
-                </div>
-                <div class="footer">
-                    <p>Cảm ơn bạn đã lựa chọn đồ của Kh_DTS!</p>
-                    <p>Hỗ trợ đổi size trong vòng 7 ngày nếu mặc không vừa • Hotline: ${s.hotline}</p>
-                </div>
-            </div>
-            <script>
-                window.onload = function() { window.print(); }
-            </script>
-        </body>
-        </html>
-    `;
-    invoiceWindow.document.write(invoiceHtml);
-    invoiceWindow.document.close();
-}
-
-// Format tiền VND chuẩn
-function formatCurrency(amount) {
-    if (!amount && amount !== 0) return '0đ';
-    return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount).replace('₫', 'đ');
-}
-
-// Lọc theo danh mục
-function filterCategory(category) {
-    currentCategory = category;
-    document.querySelectorAll('.cat-btn').forEach(btn => {
-        if (btn.getAttribute('data-category') === category) {
-            btn.classList.add('active', 'bg-white', 'text-black');
-            btn.classList.remove('bg-card', 'text-gray-300');
-        } else {
-            btn.classList.remove('active', 'bg-white', 'text-black');
-            btn.classList.add('bg-card', 'text-gray-300');
-        }
-    });
-    renderProducts();
-
-    const section = document.getElementById('products');
-    if (section && window.scrollY < section.offsetTop - 300) {
-        section.scrollIntoView({ behavior: 'smooth' });
-    }
-}
-
-function selectProductSize(productId, size) {
-    const product = storeData.products.find(p => p.id === productId);
-    if (!product) return;
-    product.selectedSize = size;
-
-    if (product.sizes) {
-        product.sizes.forEach(s => {
-            const btn = document.getElementById(`size-btn-${productId}-${s}`);
-            if (btn && !btn.disabled) {
-                if (s === size) {
-                    btn.classList.add('selected');
-                } else {
-                    btn.classList.remove('selected');
-                }
-            }
-        });
-    }
-}
-
-// Tính Size tự động (Check Size Form)
-function calculateSize() {
-    const height = parseFloat(document.getElementById('userHeight').value);
-    const weight = parseFloat(document.getElementById('userWeight').value);
-    const resultBox = document.getElementById('sizeResult');
-    const sizeText = document.getElementById('recommendedSizeText');
-    const adviceText = document.getElementById('sizeAdviceText');
-
-    if (!height || !weight) {
-        alert("Vui lòng nhập cả chiều cao và cân nặng để xem gợi ý size nhé!");
-        return;
-    }
-
-    let recommended = 'SIZE L';
-    let advice = 'Size L là size quốc dân chuẩn Streetwear, che khuyết điểm tốt và tôn dáng.';
-
-    if (height < 168 && weight < 58) {
-        recommended = 'SIZE M';
-        advice = 'Form áo Kh_DTS chuẩn Oversize, size M sẽ mặc thụng thoải mái và vừa vặn đẹp.';
-    } else if (height <= 177 && weight <= 72) {
-        recommended = 'SIZE L';
-        advice = 'Size L là size quốc dân chuẩn Streetwear, che khuyết điểm tốt và tôn dáng.';
-    } else {
-        recommended = 'SIZE XL';
-        advice = 'Size XL form rộng rãi phủ mông cá tính, thoải mái vận động cho dáng người cao to.';
-    }
-
-    sizeText.textContent = recommended;
-    adviceText.textContent = advice;
-    resultBox.classList.remove('hidden');
-}
-
-// Mobile Menu toggling
-function setupMobileMenu() {
-    const btn = document.getElementById('mobileMenuBtn');
-    const menu = document.getElementById('mobileMenu');
-    if (!btn || !menu) return;
-
-    btn.addEventListener('click', () => {
-        menu.classList.toggle('hidden');
-    });
-
-    document.querySelectorAll('.mobile-link').forEach(link => {
-        link.addEventListener('click', () => {
-            menu.classList.add('hidden');
-        });
-    });
-}
-
-function scrollToProducts() {
-    const el = document.getElementById('products');
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
-}
-
-function openPlatformModal() {
-    if (storeData && storeData.products && storeData.products.length > 0) {
-        openProductDetail(storeData.products[0].id);
-    }
-}
-
-function openZaloModal() {
-    const hotline = (storeData.settings && storeData.settings.hotline) || '545654254245';
-    window.open(`https://zalo.me/${hotline}?text=${encodeURIComponent('Chào Kh_DTS Store Hải Hậu! Mình cần tư vấn mẫu áo phù hợp.')}`, '_blank');
-}
-
-// Toast Notification
-function showToast(msg) {
-    const toast = document.createElement('div');
-    toast.className = 'fixed bottom-20 left-1/2 transform -translate-x-1/2 bg-white text-black text-xs font-bold px-4 py-2.5 rounded-full shadow-2xl z-50 animate-bounce flex items-center gap-2';
-    toast.innerHTML = `<i class="fa-solid fa-check text-emerald-600"></i> <span>${msg}</span>`;
-    document.body.appendChild(toast);
-    setTimeout(() => {
-        toast.remove();
-    }, 2500);
-}
-
-// ==============================================================================
-// 10. CLIENT-SIDE ROUTER ĐA TRANG (SPA VIEW ROUTER HASHCHANGE)
-// ==============================================================================
-let currentShopCategory = 'all';
-let currentPdpProduct = null;
-let currentPdpSelectedSize = null;
-let currentPdpQuantity = 1;
-let currentBlogCategory = 'all';
-
-function handleRoute() {
-    const rawHash = window.location.hash || '#/';
-    const cleanHash = rawHash.replace(/^#/, '');
-    const parts = cleanHash.split('/').filter(Boolean);
-    const mainRoute = parts[0] || '';
-
-    // Ẩn tất cả view trước
-    document.querySelectorAll('.page-view').forEach(v => {
-        v.classList.add('hidden');
-    });
-
-    // Cập nhật trạng thái active trên navbar
-    document.querySelectorAll('.nav-link').forEach(link => {
-        const href = link.getAttribute('href');
-        if ((rawHash === '#/' || rawHash === '' || rawHash === '#') && href === '#/') {
-            link.classList.add('text-white', 'border-b-2', 'border-white', 'pb-1');
-        } else if (href && href !== '#/' && rawHash.startsWith(href)) {
-            link.classList.add('text-white', 'border-b-2', 'border-white', 'pb-1');
-        } else {
-            link.classList.remove('text-white', 'border-b-2', 'border-white', 'pb-1');
-        }
-    });
-
-    // Khớp URL
-    if (!mainRoute || mainRoute === '' || mainRoute === 'home') {
-        const v = document.getElementById('view-home');
-        if (v) v.classList.remove('hidden');
-    } else if (mainRoute === 'shop') {
-        const v = document.getElementById('view-shop');
-        if (v) v.classList.remove('hidden');
-        const cat = parts[1] || 'all';
-        setShopCategory(cat, false);
-    } else if (mainRoute === 'product') {
-        const v = document.getElementById('view-product-detail');
-        if (v) v.classList.remove('hidden');
-        const pid = parts[1];
-        if (pid) {
-            renderProductDetailPage(pid);
-        } else {
-            window.location.hash = '#/shop';
-        }
-    } else if (mainRoute === 'blog') {
-        if (parts[1]) {
-            const v = document.getElementById('view-article-detail');
-            if (v) v.classList.remove('hidden');
-            renderArticleDetailPage(parts[1]);
-        } else {
-            const v = document.getElementById('view-blog');
-            if (v) v.classList.remove('hidden');
-            renderBlogPage('all');
-        }
-    } else if (mainRoute === 'cart') {
-        const v = document.getElementById('view-cart');
-        if (v) v.classList.remove('hidden');
-        updateFullCartUI();
-    } else if (mainRoute === 'checkout') {
-        const v = document.getElementById('view-checkout');
-        if (v) v.classList.remove('hidden');
-        renderFullCheckoutUI();
-    } else if (mainRoute === 'tracking') {
-        const v = document.getElementById('view-tracking');
-        if (v) v.classList.remove('hidden');
-    } else {
-        const v = document.getElementById('view-home');
-        if (v) v.classList.remove('hidden');
-    }
-
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-
-// ==============================================================================
-// 11. PHÂN HỆ CỬA HÀNG & DANH MỤC (SHOP / CATEGORY VIEW)
-// ==============================================================================
-function setShopCategory(cat, updateHash = true) {
-    currentShopCategory = cat;
-    document.querySelectorAll('.shop-cat-btn').forEach(btn => {
-        if (btn.getAttribute('data-category') === cat) {
-            btn.classList.add('border-white', 'bg-white', 'text-black');
-            btn.classList.remove('border-bordercol', 'bg-darker', 'text-gray-300');
-        } else {
-            btn.classList.remove('border-white', 'bg-white', 'text-black');
-            btn.classList.add('border-bordercol', 'bg-darker', 'text-gray-300');
-        }
-    });
-
-    const titleEl = document.getElementById('shopHeaderTitle');
-    const breadcrumbEl = document.getElementById('shopBreadcrumbTitle');
-    if (cat === 'tshirt') {
-        if (titleEl) titleEl.textContent = 'ÁO THUN OVERSIZE & WASHED TEE';
-        if (breadcrumbEl) breadcrumbEl.textContent = 'Áo Thun Oversize';
-    } else if (cat === 'hoodie') {
-        if (titleEl) titleEl.textContent = 'HOODIE & NỈ BÔNG CHÂN CUA';
-        if (breadcrumbEl) breadcrumbEl.textContent = 'Hoodie & Áo Nỉ';
-    } else if (cat === 'accessory') {
-        if (titleEl) titleEl.textContent = 'PHỤ KIỆN STREETWEAR';
-        if (breadcrumbEl) breadcrumbEl.textContent = 'Phụ Kiện Street';
-    } else {
-        if (titleEl) titleEl.textContent = 'TẤT CẢ SẢN PHẨM';
-        if (breadcrumbEl) breadcrumbEl.textContent = 'Tất cả sản phẩm';
-    }
-
-    if (updateHash && window.location.hash !== `#/shop/${cat}`) {
-        window.location.hash = cat === 'all' ? '#/shop' : `#/shop/${cat}`;
-    } else {
-        applyShopFilters();
-    }
-}
-
-function applyShopFilters() {
-    const grid = document.getElementById('shopProductGrid');
-    if (!grid || !storeData || !storeData.products) return;
-
-    const searchInput = document.getElementById('shopSearchInput');
-    const priceFilter = document.getElementById('shopPriceFilter');
-    const sizeFilter = document.getElementById('shopSizeFilter');
-    const sortOrder = document.getElementById('shopSortOrder');
-
-    const term = searchInput ? searchInput.value.trim().toLowerCase() : '';
-    const pFilter = priceFilter ? priceFilter.value : 'all';
-    const sFilter = sizeFilter ? sizeFilter.value : 'all';
-    const sOrder = sortOrder ? sortOrder.value : 'popular';
-
-    let filtered = storeData.products.filter(p => p.inStock !== false);
-
-    // Lọc danh mục
-    if (currentShopCategory !== 'all') {
-        filtered = filtered.filter(p => p.category === currentShopCategory);
-    }
-
-    // Lọc từ khóa
-    if (term) {
-        filtered = filtered.filter(p => 
-            p.name.toLowerCase().includes(term) || 
-            (p.desc && p.desc.toLowerCase().includes(term)) ||
-            (p.tag && p.tag.toLowerCase().includes(term))
         );
     }
 
-    // Lọc khoảng giá
-    if (pFilter === 'under180') {
-        filtered = filtered.filter(p => p.price < 180000);
-    } else if (pFilter === '180to240') {
-        filtered = filtered.filter(p => p.price >= 180000 && p.price <= 240000);
-    } else if (pFilter === 'over240') {
-        filtered = filtered.filter(p => p.price > 240000);
+    function syncStudioActiveItem(shouldWear = true) {
+        const p = studioFilteredProducts[studioActiveIndex];
+        if (!p) return;
+
+        studioSelectedSize = p.selectedSize || (p.sizes && p.sizes[0]) || '100';
+        if (shouldWear) applyItemToLiveTryOn(p, studioSelectedColorIndex);
+        renderStudioCarousel();
+        renderStudioBottomBar();
     }
 
-    // Lọc kích cỡ (Size)
-    if (sFilter !== 'all') {
-        filtered = filtered.filter(p => {
-            if (p.sizes && p.sizes.includes(sFilter)) {
-                if (p.inventory && p.inventory[sFilter] !== undefined) {
-                    return Number(p.inventory[sFilter]) > 0;
-                }
-                return true;
-            }
-            return false;
+    function renderStudioCarousel() {
+        const stage = document.getElementById('studioCarouselStage');
+        if (!stage) return;
+        const list = studioFilteredProducts;
+        if (list.length === 0) { stage.innerHTML = ''; return; }
+
+        const isMobile = window.innerWidth < 640;
+        stage.innerHTML = list.map((p, idx) => {
+            let offset = idx - studioActiveIndex;
+            const half = Math.floor(list.length / 2);
+            if (offset > half) offset -= list.length;
+            if (offset < -half) offset += list.length;
+            if (Math.abs(offset) > 2) return '';
+
+            let tx = 0, tz = 0, ry = 0, scale = 1, opacity = 1;
+            if (offset === 0) { tx = isMobile ? 105 : 275; tz = 60; ry = -10; scale = isMobile ? 0.84 : 1; opacity = 1; }
+            else if (offset === -1) { tx = isMobile ? -115 : -275; tz = -10; ry = 12; scale = isMobile ? 0.76 : 0.92; opacity = 0.96; }
+            else if (offset === 1) { tx = isMobile ? 245 : 530; tz = -150; ry = -22; scale = isMobile ? 0.62 : 0.74; opacity = 0.72; }
+            else if (offset === -2) { tx = isMobile ? -245 : -530; tz = -155; ry = 22; scale = isMobile ? 0.62 : 0.72; opacity = 0.7; }
+            else { tx = 680; tz = -250; ry = -28; scale = 0.58; opacity = 0.4; }
+
+            const colorIdx = (offset === 0) ? studioSelectedColorIndex : 0;
+            const imgSrc = StoreService.getProductImage(p, colorIdx);
+            const isActive = offset === 0;
+
+            return `
+                <div onclick="selectStudioProductIndex(${idx})"
+                     class="carousel-3d-card pointer-events-auto cursor-pointer w-36 sm:w-44 rounded-3xl p-2.5 bg-white border-2 transition-all ${isActive ? 'border-[#B8966E] shadow-[0_24px_50px_-12px_rgba(0,0,0,0.36)]' : 'border-white shadow-xl hover:border-[#B8966E]/50'}"
+                     style="transform: translate(-50%, -50%) translate3d(${tx}px, ${isActive ? -6 : 10}px, ${tz}px) rotateY(${ry}deg) scale(${scale}); opacity: ${opacity}; z-index: ${20 - Math.abs(offset)};">
+                    <div class="relative rounded-2xl overflow-hidden bg-[#FAF6F0] aspect-[4/4.1] mb-2 flex items-center justify-center border border-[#EAEAEA]">
+                        <img src="${imgSrc}" alt="${p.name}" class="w-full h-full object-contain p-1">
+                        <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-white/95 border border-[#EAEAEA] text-[9px] font-extrabold text-[#B8966E]">${getAgeShortTag(p.ageGroup)}</span>
+                        ${isActive ? `<span class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-[#EB1751] text-white text-[9px] font-extrabold uppercase tracking-wider shadow">ĐANG THỬ</span>` : ''}
+                    </div>
+                    <div class="text-xs font-extrabold text-ink line-clamp-1 title-safe">${p.name}</div>
+                    <div class="flex items-center justify-between mt-0.5">
+                        <span class="text-xs font-black text-[#EB1751]">${formatCurrency(p.price)}</span>
+                        <span class="text-[10px] text-muted font-bold">${(p.colors || []).length} màu</span>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function shiftStudioCarousel(delta) {
+        if (studioFilteredProducts.length === 0) return;
+        studioActiveIndex = (studioActiveIndex + delta + studioFilteredProducts.length) % studioFilteredProducts.length;
+        studioSelectedColorIndex = 0;
+        syncStudioActiveItem(true);
+    }
+
+    function selectStudioProductIndex(idx) {
+        studioActiveIndex = idx;
+        studioSelectedColorIndex = 0;
+        syncStudioActiveItem(true);
+    }
+
+    function renderStudioBottomBar() {
+        const p = studioFilteredProducts[studioActiveIndex];
+        if (!p) return;
+
+        const colors = p.colors || [{ name: 'Mặc định', hex: '#F4E8C9', image: p.image }];
+        const activeColor = colors[studioSelectedColorIndex] || colors[0];
+
+        const thumb = document.getElementById('studioDockThumb');
+        if (thumb) thumb.src = StoreService.getProductImage(p, studioSelectedColorIndex);
+        if (document.getElementById('studioActiveName')) document.getElementById('studioActiveName').textContent = p.name;
+        if (document.getElementById('studioActivePrice')) document.getElementById('studioActivePrice').textContent = formatCurrency(p.price);
+        if (document.getElementById('studioActiveColorLabel')) document.getElementById('studioActiveColorLabel').textContent = `${activeColor.name} • ${p.ageLabel || getAgeText(p.ageGroup)}`;
+
+        const sizeBox = document.getElementById('studioSizeSelector');
+        if (sizeBox) {
+            sizeBox.innerHTML = (p.sizes || ['100']).map(sz => {
+                const active = sz === studioSelectedSize;
+                return `<button onclick="selectStudioSize('${sz}')" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold border transition-all ${active ? 'bg-[#B8966E] text-white border-[#B8966E]' : 'bg-white text-ink border-[#EAEAEA] hover:border-[#B8966E]'}">${sz}</button>`;
+            }).join('');
+        }
+
+        const colorBox = document.getElementById('studioColorSelector');
+        if (colorBox) {
+            colorBox.innerHTML = colors.map((c, idx) => {
+                const active = idx === studioSelectedColorIndex;
+                return `<button onclick="selectStudioColor(${idx})" title="${c.name}" class="w-5 h-5 rounded-full border-2 transition-transform ${active ? 'border-[#B8966E] scale-125 shadow' : 'border-white hover:scale-110'}" style="background-color:${c.hex};"></button>`;
+            }).join('');
+        }
+    }
+
+    function selectStudioSize(sz) { studioSelectedSize = sz; renderStudioBottomBar(); }
+    function selectStudioColor(idx) {
+        studioSelectedColorIndex = idx;
+        const p = studioFilteredProducts[studioActiveIndex];
+        if (p) applyItemToLiveTryOn(p, idx);
+        renderStudioCarousel();
+        renderStudioBottomBar();
+    }
+    function openInspectorForActiveStudio() {
+        const p = studioFilteredProducts[studioActiveIndex];
+        if (p) openGarmentInspectorModal(p.id, studioSelectedColorIndex);
+    }
+    function addActiveStudioToCart() {
+        const p = studioFilteredProducts[studioActiveIndex];
+        if (p) addToCart(p.id, studioSelectedSize, 1, studioSelectedColorIndex);
+    }
+
+    function applyProductToStudioAndScroll(productId, colorIdx = 0) {
+        const p = StoreService.getProductById(productId);
+        if (!p) return;
+        window.location.hash = '#/';
+        studioAge = 'all';
+        studioCategory = 'all';
+        studioGender = 'all';
+        document.querySelectorAll('.studio-age-btn').forEach(btn => {
+            const active = btn.getAttribute('data-studio-age') === 'all';
+            btn.className = active
+                ? 'studio-age-btn px-3 py-1 rounded-full text-[11px] font-extrabold whitespace-nowrap transition-all bg-[#B8966E] text-white shadow'
+                : 'studio-age-btn px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition-all text-ink/80 hover:text-ink';
         });
-    }
-
-    // Sắp xếp
-    if (sOrder === 'priceAsc') {
-        filtered.sort((a, b) => a.price - b.price);
-    } else if (sOrder === 'priceDesc') {
-        filtered.sort((a, b) => b.price - a.price);
-    } else if (sOrder === 'newest') {
-        filtered.sort((a, b) => b.id - a.id);
-    }
-
-    const countEl = document.getElementById('shopProductCount');
-    if (countEl) countEl.textContent = filtered.length;
-
-    if (filtered.length === 0) {
-        grid.innerHTML = `
-            <div class="col-span-full py-16 text-center text-gray-500 text-xs">
-                <i class="fa-solid fa-shirt text-4xl mb-3 block text-gray-600"></i>
-                Không tìm thấy sản phẩm nào khớp với bộ lọc.
-                <div class="mt-3">
-                    <button onclick="resetShopFilters()" class="px-4 py-2 bg-card border border-bordercol hover:border-white text-white text-xs font-bold uppercase rounded">
-                        Xóa Bộ Lọc
-                    </button>
-                </div>
-            </div>
-        `;
-        return;
-    }
-
-    grid.innerHTML = filtered.map(product => {
-        const sizes = product.sizes && product.sizes.length > 0 ? product.sizes : ['Freesize'];
-        const selectedSize = product.selectedSize || sizes[0];
-
-        let totalStock = 0;
-        if (product.inventory) {
-            Object.values(product.inventory).forEach(n => totalStock += Number(n) || 0);
+        applyStudioFilters(false);
+        const idx = studioFilteredProducts.findIndex(item => item.id === p.id);
+        if (idx > -1) {
+            studioActiveIndex = idx;
+            studioSelectedColorIndex = colorIdx || 0;
+            syncStudioActiveItem(true);
         } else {
-            totalStock = 10;
+            applyItemToLiveTryOn(p, colorIdx || 0);
+        }
+        setTimeout(() => document.getElementById('studio3dSection')?.scrollIntoView({ behavior: 'smooth' }), 80);
+        showToast(`Đã mặc trực tiếp "${p.name}" lên bé!`);
+    }
+
+    // =========================================================================
+    // 3. VIDEO 2 REPLAY: GIÁ TREO VẬT LÝ THUẦN TÚY
+    // =========================================================================
+    function renderHangingRack() {
+        const track = document.getElementById('hangingRackTrack');
+        if (!track) return;
+
+        const products = (storeData.products || []).filter(p => p.inStock !== false);
+        if (!products.find(p => p.id === rackActiveProductId) && products[0]) {
+            rackActiveProductId = products[0].id;
+            rackActiveColorIndex = 0;
         }
 
-        const catName = product.category === 'tshirt' ? 'Áo Thun Oversize' : product.category === 'hoodie' ? 'Hoodie & Nỉ' : 'Phụ Kiện';
+        track.innerHTML = products.map((p, idx) => {
+            const cIdx = (p.id === rackActiveProductId) ? rackActiveColorIndex : 0;
+            const imgSrc = StoreService.getProductImage(p, cIdx);
+            const isFocused = p.id === rackActiveProductId;
+            const needsHookCord = p.category === 'shoes' || p.category === 'accessory';
+
+            return `
+                <div onclick="openGarmentInspectorModal(${p.id}, ${cIdx})"
+                     onmouseenter="focusHangingRackItem(${p.id}, ${idx})"
+                     class="rack-hanger-item flex-shrink-0 w-44 sm:w-52 cursor-pointer select-none pt-0 pb-2 flex flex-col items-center group"
+                     style="transform-origin: 50% 4px;">
+                    ${needsHookCord ? `<div class="w-[2px] h-10 bg-zinc-400 rounded-full relative flex items-end justify-center"><span class="w-2.5 h-2.5 rounded-full border-2 border-zinc-500 bg-white translate-y-1"></span></div>` : ''}
+                    <img id="rackImg-${p.id}" src="${imgSrc}" alt="${p.name}"
+                         class="w-full ${needsHookCord ? 'h-48 sm:h-56 p-3' : 'h-60 sm:h-68'} object-contain object-top transition-transform duration-300 ${isFocused ? 'scale-105 drop-shadow-[0_22px_28px_rgba(0,0,0,0.18)]' : 'opacity-85 group-hover:scale-105 drop-shadow-[0_12px_18px_rgba(0,0,0,0.12)]'}"
+                         draggable="false">
+                </div>
+            `;
+        }).join('');
+
+        if (!rackPhysics && typeof HangingRackPhysics !== 'undefined') {
+            rackPhysics = new HangingRackPhysics('hangingRackTrack');
+        }
+        if (rackPhysics) rackPhysics.refreshItems();
+        renderRackSummaryBar();
+    }
+
+    function focusHangingRackItem(productId, idx) {
+        if (rackPhysics) rackPhysics.impulseOne(idx, (idx % 2 === 0 ? 1 : -1) * 1.3);
+        if (rackActiveProductId !== productId) {
+            rackActiveProductId = productId;
+            rackActiveColorIndex = 0;
+            renderRackSummaryBar();
+        }
+    }
+
+    function renderRackSummaryBar() {
+        const products = (storeData.products || []).filter(p => p.inStock !== false);
+        const p = StoreService.getProductById(rackActiveProductId) || products[0];
+        if (!p) return;
+
+        if (document.getElementById('rackActiveName')) document.getElementById('rackActiveName').textContent = p.name;
+        if (document.getElementById('rackActivePrice')) document.getElementById('rackActivePrice').textContent = formatCurrency(p.price);
+
+        const colors = p.colors || [];
+        const activeC = colors[rackActiveColorIndex] || colors[0];
+        if (document.getElementById('rackActiveDesc')) {
+            document.getElementById('rackActiveDesc').textContent = `${activeC ? activeC.name : 'Chuẩn'} • ${p.ageLabel || getAgeText(p.ageGroup)} • ${p.measurements?.form || 'Cotton 100%'}`;
+        }
+
+        const dotsBox = document.getElementById('rackPagerDots');
+        if (dotsBox) {
+            dotsBox.innerHTML = products.map((item, idx) => {
+                const active = item.id === p.id;
+                return `<button onclick="selectRackDot(${item.id}, ${idx})" class="h-2 rounded-full transition-all ${active ? 'w-6 bg-[#B8966E]' : 'w-2 bg-[#E6D5BF] hover:bg-[#B8966E]/50'}" aria-label="${item.name}"></button>`;
+            }).join('');
+        }
+
+        const swBox = document.getElementById('rackActiveSwatches');
+        if (swBox) {
+            swBox.innerHTML = colors.map((c, cIdx) => {
+                const active = cIdx === rackActiveColorIndex;
+                return `<button onclick="changeRackItemColor(${p.id}, ${cIdx})" title="${c.name}" class="w-6 h-6 rounded-full border-2 transition-transform ${active ? 'border-[#B8966E] scale-115 shadow' : 'border-[#EAEAEA] hover:scale-110'}" style="background-color:${c.hex};"></button>`;
+            }).join('');
+        }
+    }
+
+    function selectRackDot(productId, idx) {
+        rackActiveProductId = productId;
+        rackActiveColorIndex = 0;
+        if (rackPhysics) rackPhysics.impulseOne(idx, 1.4);
+        document.getElementById(`rackImg-${productId}`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        renderRackSummaryBar();
+    }
+
+    function changeRackItemColor(productId, colorIdx) {
+        rackActiveProductId = productId;
+        rackActiveColorIndex = colorIdx;
+        const p = StoreService.getProductById(productId);
+        const imgEl = document.getElementById(`rackImg-${productId}`);
+        if (p && imgEl) {
+            imgEl.src = StoreService.getProductImage(p, colorIdx);
+        }
+        const all = (storeData.products || []).filter(x => x.inStock !== false);
+        const idx = all.findIndex(x => x.id === productId);
+        if (rackPhysics && idx > -1) rackPhysics.impulseOne(idx, 1.4);
+        renderRackSummaryBar();
+    }
+
+    function openInspectorForRackActive() {
+        openGarmentInspectorModal(rackActiveProductId, rackActiveColorIndex);
+    }
+
+    function tryRackActiveOnKid() {
+        applyProductToStudioAndScroll(rackActiveProductId, rackActiveColorIndex);
+    }
+
+    function scrollHangingRack(delta) {
+        document.getElementById('hangingRackTrack')?.scrollBy({ left: delta, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // MODAL VIDEO 2 (XOAY LẬT 3D + CHẤM MÀU CẠNH PHẢI)
+    // =========================================================================
+    function openGarmentInspectorModal(productId, colorIdx = 0) {
+        const p = StoreService.getProductById(productId);
+        if (!p) return;
+
+        inspectorProduct = p;
+        inspectorColorIndex = colorIdx || 0;
+        inspectorSelectedSize = p.selectedSize || (p.sizes && p.sizes[0]) || '100';
+
+        document.getElementById('garmentInspectorModal').classList.remove('hidden');
+
+        if (!modalFlip3D && typeof GarmentFlip3D !== 'undefined') {
+            modalFlip3D = new GarmentFlip3D('modalInspector3DCanvas');
+            modalFlip3D.onSideChange = (side) => updateInspectorSideButtons(side);
+        }
+        if (modalFlip3D) {
+            modalFlip3D.loadProduct(p, inspectorColorIndex);
+            updateInspectorSideButtons('front');
+        }
+        renderInspectorMeta();
+    }
+
+    function closeGarmentInspectorModal() {
+        document.getElementById('garmentInspectorModal').classList.add('hidden');
+    }
+
+    function renderInspectorMeta() {
+        const p = inspectorProduct;
+        if (!p) return;
+        const colors = p.colors || [{ name: 'Mặc định', hex: '#F4E8C9' }];
+        const activeColor = colors[inspectorColorIndex] || colors[0];
+
+        document.getElementById('inspectorTitle').textContent = p.name;
+        document.getElementById('inspectorPrice').textContent = formatCurrency(p.price);
+        document.getElementById('inspectorColorName').textContent = `• ${activeColor.name} (${p.ageLabel || getAgeText(p.ageGroup)})`;
+        document.getElementById('inspectorDesc').textContent = p.desc || '';
+
+        document.getElementById('inspectorColorSwatches').innerHTML = colors.map((c, idx) => {
+            const active = idx === inspectorColorIndex;
+            return `<button onclick="selectInspectorColor(${idx})" title="${c.name}" class="w-6 h-6 rounded-full border-2 transition-transform ${active ? 'border-[#B8966E] scale-120 shadow' : 'border-white hover:scale-110'}" style="background-color:${c.hex};"></button>`;
+        }).join('');
+
+        document.getElementById('inspectorSizeButtons').innerHTML = (p.sizes || ['100']).map(sz => {
+            const active = sz === inspectorSelectedSize;
+            return `<button onclick="selectInspectorSize('${sz}')" class="py-2 rounded-xl text-xs font-extrabold border transition-all ${active ? 'bg-[#B8966E] text-white border-[#B8966E]' : 'bg-[#FAF6F0] text-ink border-[#EAEAEA] hover:border-[#B8966E]'}">${sz}</button>`;
+        }).join('');
+
+        const measEl = document.getElementById('inspectorSizeMeasure');
+        if (measEl) {
+            const row = p.measurements && p.measurements.table && p.measurements.table.find(r => r.size === inspectorSelectedSize);
+            measEl.textContent = row ? `Dài ${row.length} • Ngực/Bụng ${row.chest}` : (p.modelInfo || '');
+        }
+    }
+
+    function selectInspectorColor(idx) {
+        inspectorColorIndex = idx;
+        renderInspectorMeta();
+        if (modalFlip3D && inspectorProduct) {
+            modalFlip3D.setColorVariant(inspectorProduct, idx);
+        }
+    }
+
+    function selectInspectorSize(sz) { inspectorSelectedSize = sz; renderInspectorMeta(); }
+    function updateInspectorSideButtons(side) {
+        document.getElementById('inspSideFrontBtn').className = side === 'front' ? 'px-4 py-1.5 rounded-full text-[11px] font-bold bg-[#B8966E] text-white transition-all' : 'px-4 py-1.5 rounded-full text-[11px] font-bold bg-[#FAF6F0] text-ink/80 hover:text-ink border border-[#EAEAEA] transition-all';
+        document.getElementById('inspSideBackBtn').className = side === 'back' ? 'px-4 py-1.5 rounded-full text-[11px] font-bold bg-[#B8966E] text-white transition-all' : 'px-4 py-1.5 rounded-full text-[11px] font-bold bg-[#FAF6F0] text-ink/80 hover:text-ink border border-[#EAEAEA] transition-all';
+    }
+    function turnInspectorSide(side) { if (modalFlip3D) modalFlip3D.showSide(side); updateInspectorSideButtons(side); }
+
+    function addInspectorToCart() {
+        if (!inspectorProduct) return;
+        const btn = document.getElementById('inspectorAddBtn');
+        const origHtml = btn.innerHTML;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Đang thêm...</span>';
+        btn.disabled = true;
+
+        setTimeout(() => {
+            addToCart(inspectorProduct.id, inspectorSelectedSize, 1, inspectorColorIndex);
+            btn.innerHTML = '<i class="fa-solid fa-check"></i><span>Đã thêm vào giỏ!</span>';
+            setTimeout(() => { btn.innerHTML = origHtml; btn.disabled = false; }, 800);
+        }, 300);
+    }
+
+    function tryInspectorItemOnStudio() {
+        if (!inspectorProduct) return;
+        const targetId = inspectorProduct.id;
+        const targetColor = inspectorColorIndex;
+        closeGarmentInspectorModal();
+        applyProductToStudioAndScroll(targetId, targetColor);
+    }
+
+    // =========================================================================
+    // 4. LƯỚI LITIBABY BOY & GIRL (THUẦN MÀU TRẮNG - TEAL #B8966E - ĐỎ #EB1751)
+    // =========================================================================
+    function buildProductCardHTML(p) {
+        const colors = p.colors || [{ name: 'Mặc định', hex: '#F4E8C9', image: p.image }];
+        const cIdx = cardColorSelection[p.id] || 0;
+        const imgSrc = StoreService.getProductImage(p, cIdx);
+        const discount = p.originalPrice && p.originalPrice > p.price ? Math.round((1 - p.price / p.originalPrice) * 100) : 0;
+        const defaultSize = p.selectedSize || (p.sizes && p.sizes[0]) || '100';
+
+        const swatchesHtml = colors.map((c, idx) => `
+            <button onclick="selectCardColor(${p.id}, ${idx}, event)" title="${c.name}"
+                    class="w-3.5 h-3.5 rounded-full border transition-transform ${idx === cIdx ? 'border-[#B8966E] scale-125 shadow-sm ring-1 ring-[#B8966E]/40' : 'border-[#DCDCDC] hover:scale-110'}"
+                    style="background-color:${c.hex};"></button>
+        `).join('');
 
         return `
-            <div class="product-card bg-card border border-bordercol flex flex-col justify-between group">
+            <div class="product-card bg-white border border-[#EAEAEA] rounded-2xl p-3 flex flex-col justify-between transition-all hover:border-[#B8966E]">
                 <div>
-                    <a href="#/product/${product.id}" class="img-zoom-container relative aspect-[4/5] bg-darker overflow-hidden block cursor-pointer">
-                        <img src="${product.image}" alt="${product.name}" class="w-full h-full object-cover filter contrast-110">
-                        ${product.tag ? `
-                            <span class="absolute top-2.5 left-2.5 text-[9px] font-extrabold tracking-widest px-2 py-0.5 bg-white text-black uppercase">
-                                ${product.tag}
-                            </span>
-                        ` : ''}
-                        ${totalStock <= 0 ? `
-                            <div class="absolute inset-0 bg-black/75 flex items-center justify-center">
-                                <span class="text-xs font-black uppercase tracking-wider text-rose-400 bg-black/80 px-3 py-1 border border-rose-500/50">Hết Hàng</span>
-                            </div>
-                        ` : ''}
-                    </a>
-                    <div class="p-3.5">
-                        <div class="text-[10px] uppercase font-bold text-subtext tracking-wider mb-1">${catName}</div>
-                        <h3 class="text-xs sm:text-sm font-bold text-white line-clamp-2 leading-snug h-9 mb-2">
-                            <a href="#/product/${product.id}" class="hover:underline">${product.name}</a>
-                        </h3>
-                        <div class="flex items-baseline gap-2 mb-3">
-                            <span class="text-sm sm:text-base font-extrabold text-white font-display">${formatCurrency(product.price)}</span>
-                            ${product.originalPrice ? `<span class="text-[11px] text-gray-500 line-through">${formatCurrency(product.originalPrice)}</span>` : ''}
-                        </div>
-                        <div class="flex items-center gap-1.5 mb-2 flex-wrap">
-                            ${sizes.map(s => {
-                                const st = (product.inventory && product.inventory[s] !== undefined) ? product.inventory[s] : 10;
-                                const isOut = st <= 0;
-                                return `
-                                    <button onclick="selectProductSize(${product.id}, '${s}')"
-                                            id="size-btn-${product.id}-${s}"
-                                            ${isOut ? 'disabled' : ''}
-                                            class="size-btn text-[10px] font-bold px-2 py-0.5 border border-bordercol ${s === selectedSize && !isOut ? 'selected' : isOut ? 'opacity-30 line-through cursor-not-allowed' : 'text-gray-400 hover:text-white'}">
-                                        ${s}
-                                    </button>
-                                `;
-                            }).join('')}
-                        </div>
+                    <div onclick="openGarmentInspectorModal(${p.id}, cardColorSelection[${p.id}] || 0)" class="relative rounded-xl overflow-hidden bg-[#FAF6F0] aspect-[4/4.2] mb-2.5 cursor-pointer group border border-[#F0F0F0]">
+                        <img id="cardImg-${p.id}" src="${imgSrc}" alt="${p.name}" class="w-full h-full object-contain p-1.5 transition-transform duration-300 group-hover:scale-105">
+                        <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-white/95 border border-[#E5E5E5] text-[10px] font-extrabold text-[#B8966E]">${getAgeShortTag(p.ageGroup)}</span>
+                        ${discount > 0 ? `<span class="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-[#EB1751] text-white text-[10px] font-extrabold shadow-sm">-${discount}%</span>` : ''}
                     </div>
+                    <div class="flex items-center justify-between text-[10px] text-muted font-bold mb-1">
+                        <span>${getGenderBadge(p.gender)}</span>
+                        <div class="flex items-center gap-1">${swatchesHtml}</div>
+                    </div>
+                    <a href="#/product/${p.id}" class="font-bold text-xs sm:text-[13px] text-ink hover:text-[#B8966E] transition-colors line-clamp-2 title-safe block leading-snug min-h-[2.4em]">${p.name}</a>
                 </div>
-                <div class="p-3.5 pt-0 space-y-2">
-                    <button onclick="addToCart(${product.id})" class="w-full py-2.5 bg-darker hover:bg-white hover:text-black border border-white/40 hover:border-white text-white font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-cart-plus text-xs text-emerald-400"></i>
-                        <span>THÊM VÀO GIỎ</span>
-                    </button>
-                    <a href="#/product/${product.id}" class="w-full py-2.5 bg-white text-black font-extrabold text-xs uppercase tracking-wider hover:bg-gray-200 transition-colors flex items-center justify-center gap-1.5 shadow block text-center">
-                        <span>XEM CHI TIẾT & MUA</span>
-                        <i class="fa-solid fa-arrow-right text-[10px]"></i>
-                    </a>
+
+                <div class="pt-2.5 mt-2 border-t border-[#F2F2F2] space-y-2">
+                    <div class="flex items-baseline gap-2">
+                        <span class="text-sm sm:text-[15px] font-black text-[#EB1751]">${formatCurrency(p.price)}</span>
+                        ${p.originalPrice ? `<span class="text-[11px] text-[#929292] line-through">${formatCurrency(p.originalPrice)}</span>` : ''}
+                    </div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <button onclick="applyProductToStudioAndScroll(${p.id}, cardColorSelection[${p.id}] || 0)" class="py-1.5 rounded-lg border border-[#B8966E]/50 text-[#B8966E] hover:bg-[#B8966E] hover:text-white text-[11px] font-bold transition-colors">
+                            Thử Lên Bé
+                        </button>
+                        <button onclick="addToCart(${p.id}, '${defaultSize}', 1, cardColorSelection[${p.id}] || 0)" class="py-1.5 rounded-lg bg-[#B8966E] hover:bg-[#9E7C55] text-white text-[11px] font-extrabold transition-colors">
+                            + Giỏ
+                        </button>
+                    </div>
                 </div>
             </div>
         `;
-    }).join('');
-}
-
-function resetShopFilters() {
-    const sIn = document.getElementById('shopSearchInput');
-    const pFil = document.getElementById('shopPriceFilter');
-    const sFil = document.getElementById('shopSizeFilter');
-    const sOrd = document.getElementById('shopSortOrder');
-    if (sIn) sIn.value = '';
-    if (pFil) pFil.value = 'all';
-    if (sFil) sFil.value = 'all';
-    if (sOrd) sOrd.value = 'popular';
-    setShopCategory('all');
-}
-
-// ==============================================================================
-// 12. PHÂN HỆ CHI TIẾT SẢN PHẨM CHUYÊN SÂU (DEDICATED PDP)
-// ==============================================================================
-function renderProductDetailPage(productId) {
-    const p = storeData.products.find(item => item.id === Number(productId));
-    if (!p) {
-        alert("Không tìm thấy sản phẩm!");
-        window.location.hash = '#/shop';
-        return;
     }
 
-    currentPdpProduct = p;
-    currentPdpQuantity = 1;
-    const sizes = p.sizes && p.sizes.length > 0 ? p.sizes : ['Freesize'];
-    currentPdpSelectedSize = p.selectedSize || sizes[0];
+    function selectCardColor(productId, colorIdx, event) {
+        if (event) event.stopPropagation();
+        cardColorSelection[productId] = colorIdx;
+        renderProducts();
+        if (!document.getElementById('view-shop')?.classList.contains('hidden')) applyShopFilters();
+    }
 
-    const catName = p.category === 'tshirt' ? 'Áo Thun Oversize' : p.category === 'hoodie' ? 'Hoodie & Nỉ Bông' : 'Phụ Kiện';
-    const catBreadcrumb = document.getElementById('pdpBreadcrumbCategory');
-    const nameBreadcrumb = document.getElementById('pdpBreadcrumbName');
-    if (catBreadcrumb) catBreadcrumb.textContent = catName;
-    if (nameBreadcrumb) nameBreadcrumb.textContent = p.name;
+    function filterByCompoundRule(products, genderTarget, filterStr) {
+        let list = products.filter(p => p.gender === genderTarget || p.gender === 'unisex');
+        if (!filterStr || filterStr === 'all') return list;
+        if (filterStr.startsWith('age:')) {
+            const ageVal = filterStr.split(':')[1];
+            return list.filter(p => p.ageGroup === ageVal);
+        }
+        if (filterStr.startsWith('cat:')) {
+            const catVal = filterStr.split(':')[1];
+            return list.filter(p => p.category === catVal);
+        }
+        return list;
+    }
 
-    const titleEl = document.getElementById('pdpTitle');
-    const catBadge = document.getElementById('pdpCategoryBadge');
-    const tagBadge = document.getElementById('pdpTagBadge');
-    if (titleEl) titleEl.textContent = p.name;
-    if (catBadge) catBadge.textContent = catName.toUpperCase();
-    if (tagBadge) {
-        if (p.tag) {
-            tagBadge.textContent = p.tag;
-            tagBadge.classList.remove('hidden');
-        } else {
-            tagBadge.classList.add('hidden');
+    function setBoySectionFilter(filterStr) {
+        boySectionFilter = filterStr || 'all';
+        document.querySelectorAll('[data-boy-tab]').forEach(btn => {
+            btn.classList.toggle('active', btn.getAttribute('data-boy-tab') === boySectionFilter);
+        });
+        renderProducts();
+    }
+
+    function setGirlSectionFilter(filterStr) {
+        girlSectionFilter = filterStr || 'all';
+        document.querySelectorAll('[data-girl-tab]').forEach(btn => {
+            btn.classList.toggle('active', btn.getAttribute('data-girl-tab') === girlSectionFilter);
+        });
+        renderProducts();
+    }
+
+    function renderProducts() {
+        const products = (storeData.products || []).filter(p => p.inStock !== false);
+
+        const boyBox = document.getElementById('boyGridContainer');
+        if (boyBox) {
+            const boyList = filterByCompoundRule(products, 'boy', boySectionFilter);
+            boyBox.innerHTML = boyList.length > 0
+                ? boyList.map(buildProductCardHTML).join('')
+                : '<div class="col-span-full py-8 text-center text-xs text-muted">Chưa có sản phẩm phù hợp bộ lọc Bé Trai.</div>';
+        }
+
+        const girlBox = document.getElementById('girlGridContainer');
+        if (girlBox) {
+            const girlList = filterByCompoundRule(products, 'girl', girlSectionFilter);
+            girlBox.innerHTML = girlList.length > 0
+                ? girlList.map(buildProductCardHTML).join('')
+                : '<div class="col-span-full py-8 text-center text-xs text-muted">Chưa có sản phẩm phù hợp bộ lọc Bé Gái.</div>';
         }
     }
 
-    const priceEl = document.getElementById('pdpPrice');
-    const origEl = document.getElementById('pdpOriginalPrice');
-    const discEl = document.getElementById('pdpDiscountBadge');
-    if (priceEl) priceEl.textContent = formatCurrency(p.price);
-    if (p.originalPrice && p.originalPrice > p.price) {
-        if (origEl) {
-            origEl.textContent = formatCurrency(p.originalPrice);
-            origEl.classList.remove('hidden');
-        }
-        if (discEl) {
-            const pct = Math.round(((p.originalPrice - p.price) / p.originalPrice) * 100);
-            discEl.textContent = `-${pct}%`;
-            discEl.classList.remove('hidden');
-        }
-    } else {
-        if (origEl) origEl.classList.add('hidden');
-        if (discEl) discEl.classList.add('hidden');
-    }
-
-    const modelEl = document.getElementById('pdpModelInfo');
-    const descEl = document.getElementById('pdpDesc');
-    if (modelEl) modelEl.textContent = p.modelInfo || 'Mẫu nam 1m73 - 62kg mặc Size L chuẩn form Oversize phủ mông nhẹ.';
-    if (descEl) descEl.textContent = p.desc || 'Chất vải cao cấp, form dáng chuẩn streetwear Gen Z.';
-
-    const gallery = (p.gallery && p.gallery.length > 0) ? p.gallery : [p.image];
-    const mainImg = document.getElementById('pdpMainImg');
-    if (mainImg) mainImg.src = gallery[0];
-
-    const thumbsGrid = document.getElementById('pdpThumbsGrid');
-    if (thumbsGrid) {
-        thumbsGrid.innerHTML = gallery.map((img, idx) => `
-            <div onclick="switchPdpImage('${img}')" class="aspect-square bg-darker border ${idx === 0 ? 'border-white' : 'border-bordercol'} hover:border-white cursor-pointer overflow-hidden rounded">
-                <img src="${img}" alt="Thumb" class="w-full h-full object-cover">
+    function renderPromos() {
+        const container = document.getElementById('promoCardsContainer');
+        if (!container || !storeData.settings || !storeData.settings.promos) return;
+        const bgColors = ['bg-[#F7F0E6]', 'bg-[#FFF5F7]', 'bg-[#F3F8FF]'];
+        container.innerHTML = storeData.settings.promos.map((promo, i) => `
+            <div class="p-5 rounded-2xl ${bgColors[i % bgColors.length]} border border-[#EAEAEA] flex flex-col justify-between space-y-3">
+                <div>
+                    <span class="text-[10px] font-extrabold tracking-widest uppercase text-[#B8966E]">${promo.tag}</span>
+                    <h3 class="font-display text-base font-extrabold text-ink mt-1">${promo.title}</h3>
+                    <p class="text-xs text-muted mt-1 leading-relaxed">${promo.desc}</p>
+                </div>
+                <button onclick="handlePromoAction('${promo.action}')" class="text-left text-xs font-extrabold uppercase tracking-wider text-[#EB1751] hover:underline">
+                    ${promo.btnText}
+                </button>
             </div>
         `).join('');
     }
 
-    renderPdpSizes();
-    renderPdpMeasurements();
+    function handlePromoAction(action) {
+        if (!action) return;
+        if (action.startsWith('filter:')) {
+            setStudioCategory(action.split(':')[1] || 'all');
+            scrollToSection('studio3dSection');
+        } else if (action === 'scrollSize') {
+            scrollToSection('size-guide');
+        } else window.location.hash = '#/shop';
+    }
 
-    const finderResult = document.getElementById('pdpFinderResult');
-    if (finderResult) finderResult.classList.add('hidden');
+    function scrollToSizeWithPreset(h, w) {
+        if (document.getElementById('userHeight')) document.getElementById('userHeight').value = h;
+        if (document.getElementById('userWeight')) document.getElementById('userWeight').value = w;
+        calculateSize();
+        scrollToSection('size-guide');
+    }
 
-    const qtyText = document.getElementById('pdpQuantityText');
-    if (qtyText) qtyText.textContent = '1';
+    // =========================================================================
+    // 5. TÍNH SIZE TRẺ EM 1–6 TUỔI
+    // =========================================================================
+    function calculateSize() {
+        const h = parseFloat(document.getElementById('userHeight')?.value);
+        const w = parseFloat(document.getElementById('userWeight')?.value);
+        if (!h && !w) { alert('Vui lòng nhập chiều cao hoặc cân nặng của bé!'); return; }
 
-    renderPdpReviews(p);
-    renderPdpRelatedProducts(p);
-}
+        let size = '100', ageNote = 'Bé 3–4 tuổi';
+        const weight = w || (h ? (h - 60) * 0.38 : 15);
+        const height = h || (w ? 65 + w * 2.2 : 98);
 
-function switchPdpImage(url) {
-    const mainImg = document.getElementById('pdpMainImg');
-    if (mainImg) mainImg.src = url;
-}
+        if (weight <= 11 && height <= 86) { size = '80'; ageNote = 'Bé 1–2 tuổi (75–85cm • 9–11kg)'; }
+        else if (weight <= 14 && height <= 96) { size = '90'; ageNote = 'Bé 2–3 tuổi (85–95cm • 11–14kg)'; }
+        else if (weight <= 17 && height <= 106) { size = '100'; ageNote = 'Bé 3–4 tuổi (95–105cm • 14–17kg)'; }
+        else if (weight <= 20 && height <= 116) { size = '110'; ageNote = 'Bé 4–5 tuổi (105–115cm • 17–20kg)'; }
+        else { size = '120'; ageNote = 'Bé 5–6 tuổi (115–125cm • 20–24kg)'; }
 
-function renderPdpSizes() {
-    const container = document.getElementById('pdpSizesContainer');
-    if (!container || !currentPdpProduct) return;
+        document.getElementById('recommendedSizeText').textContent = `SIZE ${size}`;
+        document.getElementById('sizeAdviceText').textContent = `${ageNote} — Nếu bé bụ bẫm hoặc thích mặc rộng thoải mái, ba mẹ có thể nhích lên 1 size.`;
+        document.getElementById('sizeResult').classList.remove('hidden');
+    }
 
-    const sizes = currentPdpProduct.sizes && currentPdpProduct.sizes.length > 0 ? currentPdpProduct.sizes : ['Freesize'];
-    const inv = currentPdpProduct.inventory || {};
+    // =========================================================================
+    // 6. ROUTING SPA & SHOP (LỌC ĐỘ TUỔI) & PDP & BLOG
+    // =========================================================================
+    function handleRoute() {
+        const rawHash = window.location.hash || '#/';
+        const parts = rawHash.replace(/^#/, '').split('/').filter(Boolean);
+        const mainRoute = parts[0] || '';
 
-    container.innerHTML = sizes.map(size => {
-        const stock = inv[size] !== undefined ? Number(inv[size]) : 10;
-        const isOut = stock <= 0;
-        const isSelected = size === currentPdpSelectedSize && !isOut;
+        document.querySelectorAll('.page-view').forEach(v => v.classList.add('hidden'));
+        document.querySelectorAll('.nav-link').forEach(link => {
+            const href = link.getAttribute('href');
+            const active = ((rawHash === '#/' || rawHash === '' || rawHash === '#') && href === '#/') || (href && href !== '#/' && rawHash.startsWith(href));
+            link.classList.toggle('text-[#B8966E]', active);
+        });
 
-        return `
-            <button type="button" 
-                    onclick="selectPdpSize('${size}', ${stock})"
-                    ${isOut ? 'disabled' : ''}
-                    class="px-4 py-2 border text-xs font-bold rounded transition-all flex items-center gap-1.5 ${
-                        isSelected 
-                            ? 'bg-white text-black border-white shadow' 
-                            : isOut 
-                                ? 'bg-darker border-bordercol text-gray-600 line-through cursor-not-allowed opacity-40' 
-                                : 'bg-darker border-bordercol text-gray-300 hover:border-gray-400'
-                    }">
-                <span>${size}</span>
-                <span class="text-[10px] font-normal opacity-75">(${isOut ? 'Hết' : 'Còn ' + stock})</span>
+        if (!mainRoute || mainRoute === 'home') document.getElementById('view-home')?.classList.remove('hidden');
+        else if (mainRoute === 'shop') { document.getElementById('view-shop')?.classList.remove('hidden'); setShopCategory(parts[1] || 'all', false); }
+        else if (mainRoute === 'product') { document.getElementById('view-product-detail')?.classList.remove('hidden'); if (parts[1]) renderProductDetailPage(parts[1]); else window.location.hash = '#/shop'; }
+        else if (mainRoute === 'blog') {
+            if (parts[1]) { document.getElementById('view-article-detail')?.classList.remove('hidden'); renderArticleDetailPage(parts[1]); }
+            else { document.getElementById('view-blog')?.classList.remove('hidden'); renderBlogPage('all'); }
+        } else if (mainRoute === 'cart') { document.getElementById('view-cart')?.classList.remove('hidden'); updateFullCartUI(); }
+        else if (mainRoute === 'checkout') { document.getElementById('view-checkout')?.classList.remove('hidden'); renderFullCheckoutUI(); }
+        else if (mainRoute === 'tracking') document.getElementById('view-tracking')?.classList.remove('hidden');
+        else document.getElementById('view-home')?.classList.remove('hidden');
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setShopCategory(cat, updateHash = true) {
+        currentShopCategory = cat || 'all';
+        document.querySelectorAll('.shop-cat-btn').forEach(btn => {
+            const active = btn.getAttribute('data-category') === currentShopCategory;
+            btn.className = active
+                ? 'shop-cat-btn w-full text-left px-3 py-2 rounded-xl border border-[#B8966E] bg-[#B8966E] text-white font-bold'
+                : 'shop-cat-btn w-full text-left px-3 py-2 rounded-xl border border-[#EAEAEA] bg-[#FAF6F0] text-ink font-semibold';
+        });
+        if (updateHash) window.location.hash = `#/shop/${currentShopCategory}`;
+        applyShopFilters();
+    }
+
+    function applyShopFilters() {
+        const grid = document.getElementById('shopGridContainer');
+        if (!grid) return;
+        const q = (document.getElementById('shopSearchInput')?.value || '').trim().toLowerCase();
+        const age = document.getElementById('shopAgeFilter')?.value || 'all';
+        const gender = document.getElementById('shopGenderFilter')?.value || 'all';
+        const size = document.getElementById('shopSizeFilter')?.value || 'all';
+        const price = document.getElementById('shopPriceFilter')?.value || 'all';
+        const sort = document.getElementById('shopSortOrder')?.value || 'default';
+
+        let list = (storeData.products || []).filter(p => p.inStock !== false);
+        if (currentShopCategory !== 'all') list = list.filter(p => p.category === currentShopCategory);
+        if (age !== 'all') list = list.filter(p => p.ageGroup === age);
+        if (gender !== 'all') list = list.filter(p => p.gender === gender || p.gender === 'unisex');
+        if (size !== 'all') list = list.filter(p => (p.sizes || []).includes(size));
+        if (q) list = list.filter(p => p.name.toLowerCase().includes(q) || (p.desc || '').toLowerCase().includes(q));
+        if (price === 'under130') list = list.filter(p => p.price < 130000);
+        else if (price === '130to190') list = list.filter(p => p.price >= 130000 && p.price <= 190000);
+        else if (price === 'over190') list = list.filter(p => p.price > 190000);
+        if (sort === 'price-asc') list.sort((a, b) => a.price - b.price);
+        else if (sort === 'price-desc') list.sort((a, b) => b.price - a.price);
+
+        const countEl = document.getElementById('shopResultCount');
+        if (countEl) countEl.textContent = `${list.length} sản phẩm`;
+        grid.innerHTML = list.length > 0 ? list.map(buildProductCardHTML).join('') : '<div class="col-span-full p-10 text-center bg-white border border-[#EAEAEA] rounded-2xl text-sm text-muted">Không tìm thấy sản phẩm phù hợp.</div>';
+    }
+
+    function resetShopFilters() {
+        ['shopSearchInput', 'shopAgeFilter', 'shopGenderFilter', 'shopSizeFilter', 'shopPriceFilter', 'shopSortOrder'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.value = id === 'shopSearchInput' ? '' : (id === 'shopSortOrder' ? 'default' : 'all');
+        });
+        setShopCategory('all', false);
+    }
+
+    function renderProductDetailPage(pid) {
+        const p = StoreService.getProductById(pid);
+        if (!p) { window.location.hash = '#/shop'; return; }
+
+        currentPdpProduct = p;
+        currentPdpColorIndex = cardColorSelection[p.id] || 0;
+        currentPdpSelectedSize = p.selectedSize || (p.sizes && p.sizes[0]) || '100';
+        currentPdpQuantity = 1;
+
+        document.getElementById('pdpBreadcrumbName').textContent = p.name;
+        document.getElementById('pdpTag').textContent = `${p.ageLabel || getAgeText(p.ageGroup)} • ${getGenderBadge(p.gender)}`;
+        document.getElementById('pdpTitle').textContent = p.name;
+        document.getElementById('pdpPrice').textContent = formatCurrency(p.price);
+        document.getElementById('pdpDesc').textContent = p.desc || '';
+        document.getElementById('pdpModelInfo').textContent = p.modelInfo || '';
+        document.getElementById('pdpQuantityDisplay').textContent = '1';
+
+        const origEl = document.getElementById('pdpOriginalPrice');
+        const discEl = document.getElementById('pdpDiscountBadge');
+        if (p.originalPrice && p.originalPrice > p.price) {
+            origEl.textContent = formatCurrency(p.originalPrice); origEl.classList.remove('hidden');
+            discEl.textContent = `-${Math.round((1 - p.price / p.originalPrice) * 100)}%`; discEl.classList.remove('hidden');
+        } else { origEl.classList.add('hidden'); discEl.classList.add('hidden'); }
+
+        if (!pdpFlip3D && typeof GarmentFlip3D !== 'undefined') {
+            pdpFlip3D = new GarmentFlip3D('pdpFlip3DCanvas');
+            pdpFlip3D.onSideChange = (side) => updatePdpSideButtons(side);
+        }
+        if (pdpFlip3D) {
+            pdpFlip3D.loadProduct(p, currentPdpColorIndex);
+            updatePdpSideButtons('front');
+        }
+
+        renderPdpSwatchesAndSizes();
+        renderPdpPhotoSwitchers();
+        document.getElementById('pdpRelatedProducts').innerHTML = (storeData.products || []).filter(item => item.id !== p.id).slice(0, 4).map(buildProductCardHTML).join('');
+    }
+
+    function renderPdpPhotoSwitchers() {
+        const p = currentPdpProduct;
+        const sw = document.getElementById('pdpPhotoSwitchers');
+        if (!p || !sw) return;
+        const frontSrc = StoreService.getProductImage(p, currentPdpColorIndex);
+        const backSrc = StoreService.getProductBackImage(p, currentPdpColorIndex);
+        const thumbs = [
+            { label: 'Mặt trước', src: frontSrc, side: 'front' },
+            backSrc ? { label: 'Mặt sau', src: backSrc, side: 'back' } : null,
+            p.modelImage ? { label: 'Bé mẫu mặc', src: p.modelImage, isModel: true } : null
+        ].filter(Boolean);
+        sw.innerHTML = thumbs.map(t => `
+            <button onclick="${t.isModel ? `showPdpModelPhoto('${t.src}')` : `showPdpGarmentSide('${t.side}')`}"
+                    class="flex flex-col items-center gap-1 p-1.5 rounded-2xl border border-[#EAEAEA] hover:border-[#B8966E] bg-white transition-all">
+                <img src="${t.src}" class="w-14 h-16 object-contain rounded-xl">
+                <span class="text-[10px] font-bold text-ink">${t.label}</span>
             </button>
-        `;
-    }).join('');
-}
-
-function selectPdpSize(size, stock) {
-    if (stock <= 0) return;
-    currentPdpSelectedSize = size;
-    renderPdpSizes();
-}
-
-function togglePdpSizeTable() {
-    const box = document.getElementById('pdpSizeTableBox');
-    if (box) box.classList.toggle('hidden');
-}
-
-function renderPdpMeasurements() {
-    const tbody = document.getElementById('pdpSizeTableBody');
-    if (!tbody || !currentPdpProduct) return;
-
-    const defaultTable = [
-        { size: "M", length: "70cm", chest: "110cm", shoulder: "52cm" },
-        { size: "L", length: "73cm", chest: "116cm", shoulder: "54cm" },
-        { size: "XL", length: "76cm", chest: "122cm", shoulder: "56cm" }
-    ];
-
-    const rows = (currentPdpProduct.measurements && currentPdpProduct.measurements.table) || defaultTable;
-    tbody.innerHTML = rows.map(r => `
-        <tr class="border-b border-bordercol/50">
-            <td class="py-1.5 font-bold text-white">${r.size}</td>
-            <td class="py-1.5">${r.length}</td>
-            <td class="py-1.5">${r.chest}</td>
-            <td class="py-1.5">${r.shoulder}</td>
-        </tr>
-    `).join('');
-}
-
-function calculatePdpSmartSize() {
-    const h = parseFloat(document.getElementById('pdpFinderHeight')?.value);
-    const w = parseFloat(document.getElementById('pdpFinderWeight')?.value);
-    const box = document.getElementById('pdpFinderResult');
-    if (!box) return;
-
-    if (!h || !w) {
-        alert("Vui lòng nhập cả chiều cao (cm) và cân nặng (kg) nhé!");
-        return;
+        `).join('');
     }
 
-    let recSize = 'L';
-    let tip = '';
+    function renderPdpSwatchesAndSizes() {
+        const p = currentPdpProduct;
+        if (!p) return;
+        const colors = p.colors || [{ name: 'Mặc định', hex: '#F4E8C9' }];
+        const activeColor = colors[currentPdpColorIndex] || colors[0];
+        document.getElementById('pdpSelectedColorName').textContent = activeColor.name;
 
-    if (h < 168 && w < 58) {
-        recSize = 'M';
-        tip = 'Dáng người vừa vặn, size M form Oversize phủ mông nhẹ cực kỳ gọn gàng.';
-    } else if (h <= 176 && w <= 72) {
-        recSize = 'L';
-        tip = 'Size L chuẩn gu Streetwear nam Gen Z, vai trễ phóng khoáng và che khuyết điểm hoàn hảo.';
-    } else {
-        recSize = 'XL';
-        tip = 'Size XL form thụng Boxy phủ mông cá tính, thoải mái vận động cho bạn cao to.';
+        document.getElementById('pdpColorSwatches').innerHTML = colors.map((c, idx) => `
+            <button onclick="selectPdpColor(${idx})" title="${c.name}"
+                    class="w-8 h-8 rounded-full border-2 transition-transform ${idx === currentPdpColorIndex ? 'border-[#B8966E] scale-115 shadow' : 'border-[#EAEAEA]'}"
+                    style="background-color:${c.hex};"></button>
+        `).join('');
+
+        document.getElementById('pdpSizesContainer').innerHTML = (p.sizes || ['100']).map(sz => {
+            const stock = p.inventory && p.inventory[sz] !== undefined ? p.inventory[sz] : 10;
+            const active = sz === currentPdpSelectedSize;
+            return `<button onclick="selectPdpSize('${sz}', ${stock})" class="px-4 py-2 rounded-xl text-xs font-bold border transition-all ${active ? 'bg-[#B8966E] text-white border-[#B8966E]' : 'bg-[#FAF6F0] text-ink border-[#EAEAEA] hover:border-[#B8966E]'}">${sz} <span class="opacity-65 text-[10px]">(${stock})</span></button>`;
+        }).join('');
     }
 
-    currentPdpSelectedSize = recSize;
-    renderPdpSizes();
-
-    box.innerHTML = `
-        <div class="flex items-start gap-2">
-            <i class="fa-solid fa-circle-check text-emerald-400 text-sm mt-0.5"></i>
-            <div>
-                <span class="font-bold text-white uppercase">Size khuyên dùng: SIZE ${recSize}</span>
-                <p class="text-[11px] text-gray-300 font-normal mt-0.5">${tip}</p>
-            </div>
-        </div>
-    `;
-    box.classList.remove('hidden');
-}
-
-function changePdpQuantity(delta) {
-    currentPdpQuantity = Math.max(1, currentPdpQuantity + delta);
-    const qtyText = document.getElementById('pdpQuantityText');
-    if (qtyText) qtyText.textContent = currentPdpQuantity;
-}
-
-function addPdpToCart() {
-    if (!currentPdpProduct) return;
-    for (let i = 0; i < currentPdpQuantity; i++) {
-        addToCart(currentPdpProduct.id, currentPdpSelectedSize);
+    function selectPdpColor(idx) {
+        currentPdpColorIndex = idx;
+        renderPdpSwatchesAndSizes();
+        renderPdpPhotoSwitchers();
+        if (pdpFlip3D && currentPdpProduct) pdpFlip3D.setColorVariant(currentPdpProduct, idx);
     }
-}
 
-function buyPdpNow() {
-    if (!currentPdpProduct) return;
-    for (let i = 0; i < currentPdpQuantity; i++) {
-        addToCart(currentPdpProduct.id, currentPdpSelectedSize);
+    function showPdpGarmentSide(side) {
+        if (!pdpFlip3D || !currentPdpProduct) return;
+        pdpFlip3D.loadProduct(currentPdpProduct, currentPdpColorIndex);
+        pdpFlip3D.showSide(side);
+        updatePdpSideButtons(side);
     }
-    window.location.hash = '#/checkout';
-}
 
-function renderPdpReviews(product) {
-    const list = document.getElementById('pdpReviewsList');
-    if (!list) return;
+    function showPdpModelPhoto(src) {
+        if (!pdpFlip3D || !pdpFlip3D.frontImg) return;
+        pdpFlip3D.showSide('front');
+        pdpFlip3D.frontImg.src = src;
+        updatePdpSideButtons('front');
+    }
 
-    const defaultReviews = [
-        { name: "Minh Tuấn (Yên Định, Hải Hậu)", rating: 5, date: "2 ngày trước", comment: "Vải 100% cotton dày dặn sờ mịn tay. Mua trực tiếp ở store Yên Định được thử đồ thoải mái!" },
-        { name: "Việt Anh (Hà Nội)", rating: 5, date: "5 ngày trước", comment: "Ship nhanh, đóng gói hộp carton đen rất sang. Form áo oversize chuẩn đét như hình." }
-    ];
+    function updatePdpSideButtons(side) {
+        document.getElementById('pdpSideFrontBtn').className = side === 'front' ? 'px-3.5 py-1 rounded-full text-[11px] font-bold bg-[#B8966E] text-white' : 'px-3.5 py-1 rounded-full text-[11px] font-bold text-ink/75';
+        document.getElementById('pdpSideBackBtn').className = side === 'back' ? 'px-3.5 py-1 rounded-full text-[11px] font-bold bg-[#B8966E] text-white' : 'px-3.5 py-1 rounded-full text-[11px] font-bold text-ink/75';
+    }
 
-    const reviews = product.reviews || defaultReviews;
-    list.innerHTML = reviews.map(r => `
-        <div class="p-4 bg-card border border-bordercol rounded text-xs space-y-2">
-            <div class="flex items-center justify-between">
-                <div>
-                    <strong class="text-white block">${r.name}</strong>
-                    <div class="text-amber-400 text-[10px]">
-                        ${'★'.repeat(r.rating || 5)}${'☆'.repeat(5 - (r.rating || 5))}
+    function selectPdpSize(sz, stock) {
+        currentPdpSelectedSize = sz;
+        document.getElementById('pdpStockStatus').textContent = stock > 0 ? `Còn ${stock} sản phẩm` : 'Tạm hết';
+        renderPdpSwatchesAndSizes();
+    }
+    function turnPdpSide(side) { showPdpGarmentSide(side); }
+    function changePdpQuantity(delta) { currentPdpQuantity = Math.max(1, currentPdpQuantity + delta); document.getElementById('pdpQuantityDisplay').textContent = String(currentPdpQuantity); }
+    function addPdpToCart() { if (currentPdpProduct) addToCart(currentPdpProduct.id, currentPdpSelectedSize, currentPdpQuantity, currentPdpColorIndex); }
+    function tryPdpOnStudio() {
+        if (!currentPdpProduct) return;
+        applyProductToStudioAndScroll(currentPdpProduct.id, currentPdpColorIndex);
+    }
+
+    // BLOG
+    function renderBlogPage(catId = 'all') {
+        const catBox = document.getElementById('blogCatFilterContainer');
+        if (catBox) catBox.innerHTML = (storeData.blogCategories || []).map(c => `<button onclick="renderBlogPage('${c.id}')" class="px-4 py-2 rounded-full text-xs font-bold border ${c.id === catId ? 'bg-[#B8966E] text-white border-[#B8966E]' : 'bg-white text-ink border-[#EAEAEA]'}">${c.name}</button>`).join('');
+        const grid = document.getElementById('blogGridContainer');
+        if (!grid) return;
+        const articles = (storeData.articles || []).filter(a => catId === 'all' || a.category === catId);
+        grid.innerHTML = articles.map(a => `
+            <a href="#/blog/${a.id}" class="bg-white border border-[#EAEAEA] rounded-2xl overflow-hidden hover:border-[#B8966E] transition-all flex flex-col justify-between">
+                ${a.image ? `<img src="${a.image}" alt="${a.title}" class="w-full h-48 object-cover object-top">` : ''}
+                <div class="p-5 flex-1 flex flex-col justify-between space-y-3">
+                    <div>
+                        <span class="text-[10px] font-extrabold uppercase tracking-widest text-[#B8966E]">${a.categoryLabel || a.categoryName || 'Cẩm nang'}</span>
+                        <h3 class="font-display font-bold text-base text-ink mt-1 title-safe">${a.title}</h3>
+                        <p class="text-xs text-muted mt-1.5 line-clamp-3">${a.excerpt}</p>
                     </div>
+                    <div class="text-[11px] font-bold text-ink/70 flex justify-between pt-3 border-t border-[#EAEAEA]"><span>${a.date}</span><span class="text-[#EB1751]">Đọc tiếp →</span></div>
                 </div>
-                <span class="text-[10px] text-gray-500">${r.date}</span>
-            </div>
-            <p class="text-gray-300 leading-relaxed">${r.comment}</p>
-        </div>
-    `).join('');
-}
-
-function submitProductReview() {
-    const author = document.getElementById('reviewAuthorInput')?.value.trim();
-    const rating = Number(document.getElementById('reviewRatingInput')?.value || 5);
-    const comment = document.getElementById('reviewCommentInput')?.value.trim();
-
-    if (!author || !comment) {
-        alert("Vui lòng điền họ tên và cảm nhận của bạn!");
-        return;
-    }
-
-    if (!currentPdpProduct.reviews) {
-        currentPdpProduct.reviews = [];
-    }
-
-    currentPdpProduct.reviews.unshift({
-        name: author,
-        rating: rating,
-        date: "Vừa xong",
-        comment: comment
-    });
-
-    renderPdpReviews(currentPdpProduct);
-    document.getElementById('reviewAuthorInput').value = '';
-    document.getElementById('reviewCommentInput').value = '';
-    showToast("Cảm ơn bạn đã gửi đánh giá!", "success");
-}
-
-function renderPdpRelatedProducts(product) {
-    const grid = document.getElementById('pdpRelatedGrid');
-    if (!grid || !storeData) return;
-
-    const related = storeData.products
-        .filter(p => p.id !== product.id && p.category === product.category)
-        .slice(0, 4);
-
-    grid.innerHTML = related.map(p => `
-        <div class="bg-card border border-bordercol p-3 flex flex-col justify-between group">
-            <div>
-                <a href="#/product/${p.id}" class="aspect-[4/5] bg-darker overflow-hidden block mb-2">
-                    <img src="${p.image}" alt="${p.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
-                </a>
-                <h4 class="text-xs font-bold text-white line-clamp-1 mb-1">
-                    <a href="#/product/${p.id}" class="hover:underline">${p.name}</a>
-                </h4>
-                <div class="text-xs font-extrabold text-white">${formatCurrency(p.price)}</div>
-            </div>
-            <a href="#/product/${p.id}" class="mt-3 py-1.5 bg-white text-black font-extrabold text-[10px] uppercase text-center block">
-                Xem Đồ
             </a>
-        </div>
-    `).join('');
-}
-
-// ==============================================================================
-// 13. PHÂN HỆ CẨM NANG & BÀI VIẾT BLOG (BLOG & ARTICLE VIEW)
-// ==============================================================================
-function renderBlogPage(catId = 'all') {
-    currentBlogCategory = catId;
-    const catContainer = document.getElementById('blogCategoryTabs');
-    const articlesGrid = document.getElementById('blogArticlesGrid');
-    if (!articlesGrid) return;
-
-    const categories = StoreService.getBlogCategories();
-    if (catContainer) {
-        catContainer.innerHTML = categories.map(c => `
-            <button onclick="renderBlogPage('${c.id}')" class="px-4 py-2 border rounded-none transition-all ${c.id === currentBlogCategory ? 'bg-white text-black border-white' : 'bg-card text-gray-300 border-bordercol hover:border-gray-500'}">
-                ${c.name}
-            </button>
         `).join('');
     }
-
-    let articles = StoreService.getArticles();
-    if (currentBlogCategory !== 'all') {
-        articles = articles.filter(a => a.category === currentBlogCategory);
+    function renderArticleDetailPage(idOrSlug) {
+        const article = StoreService.getArticleById(idOrSlug) || StoreService.getArticleBySlug(idOrSlug);
+        const box = document.getElementById('articleDetailBody');
+        if (!article || !box) return;
+        box.innerHTML = `<span class="text-xs font-extrabold uppercase tracking-widest text-[#B8966E]">${article.categoryLabel || article.categoryName || 'Cẩm nang'}</span><h1 class="font-display text-2xl sm:text-3xl font-extrabold text-ink mt-2 mb-3 title-safe">${article.title}</h1><div class="text-xs text-muted mb-6 pb-4 border-b border-[#EAEAEA]">${article.author} • ${article.date}</div><div class="text-sm text-ink/85 leading-relaxed">${article.content}</div>`;
     }
 
-    if (articles.length === 0) {
-        articlesGrid.innerHTML = `
-            <div class="col-span-full py-12 text-center text-gray-500 text-xs">
-                Chưa có bài viết nào trong danh mục này.
-            </div>
-        `;
-        return;
+    // CART & CHECKOUT & TRACKING
+    function addToCart(productId, size, qty = 1, colorIdx = 0) {
+        const p = StoreService.getProductById(productId);
+        if (!p) return;
+        const cObj = (p.colors && p.colors[colorIdx]) || null;
+        const colorName = cObj ? cObj.name : '';
+        const img = StoreService.getProductImage(p, colorIdx);
+
+        const existing = cart.find(i => i.id === p.id && i.size === size && i.colorName === colorName);
+        if (existing) existing.quantity += qty;
+        else cart.push({ id: p.id, name: p.name, price: p.price, size, colorName, image: img, quantity: qty });
+        saveCartToSession();
+        updateCartUI();
+        showToast(`Đã thêm "${p.name}" (${colorName ? colorName + ' • ' : ''}Size ${size}) vào giỏ!`);
     }
 
-    articlesGrid.innerHTML = articles.map(art => `
-        <article class="bg-card border border-bordercol overflow-hidden group flex flex-col justify-between">
-            <div>
-                <a href="#/blog/${art.id}" class="aspect-video bg-darker overflow-hidden block">
-                    <img src="${art.image}" alt="${art.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                </a>
-                <div class="p-5">
-                    <div class="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-subtext mb-2">
-                        <span class="text-white bg-white/10 px-2 py-0.5">${art.categoryName || 'Mix & Match'}</span>
-                        <span>•</span>
-                        <span>${art.date}</span>
-                        <span>•</span>
-                        <span>${art.readTime}</span>
-                    </div>
-                    <h2 class="font-display text-base font-bold text-white uppercase tracking-tight mb-2 line-clamp-2 hover:underline">
-                        <a href="#/blog/${art.id}">${art.title}</a>
-                    </h2>
-                    <p class="text-xs text-gray-400 line-clamp-3 leading-relaxed mb-4">
-                        ${art.excerpt}
-                    </p>
-                </div>
-            </div>
-            <div class="p-5 pt-0">
-                <a href="#/blog/${art.id}" class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-white underline hover:text-gray-300">
-                    <span>Đọc bài viết & Xem outfit</span>
-                    <i class="fa-solid fa-arrow-right text-[10px]"></i>
-                </a>
-            </div>
-        </article>
-    `).join('');
-}
-
-function renderArticleDetailPage(idOrSlug) {
-    let article = StoreService.getArticleById(idOrSlug);
-    if (!article) {
-        article = StoreService.getArticleBySlug(idOrSlug);
-    }
-    if (!article) {
-        alert("Không tìm thấy bài viết!");
-        window.location.hash = '#/blog';
-        return;
+    function updateCartItemQty(idx, delta) {
+        if (!cart[idx]) return;
+        cart[idx].quantity += delta;
+        if (cart[idx].quantity <= 0) cart.splice(idx, 1);
+        saveCartToSession(); updateCartUI(); updateFullCartUI();
     }
 
-    const breadcrumbTitle = document.getElementById('artBreadcrumbTitle');
-    const catBadge = document.getElementById('artCategoryBadge');
-    const dateText = document.getElementById('artDateText');
-    const readTimeText = document.getElementById('artReadTimeText');
-    const titleEl = document.getElementById('artTitle');
-    const excerptEl = document.getElementById('artExcerpt');
-    const coverImg = document.getElementById('artCoverImg');
-    const contentBody = document.getElementById('artContentBody');
+    function updateCartUI() {
+        const totalQty = cart.reduce((sum, i) => sum + i.quantity, 0);
+        const subtotal = cart.reduce((sum, i) => sum + i.price * i.quantity, 0);
+        if (document.getElementById('cartCount')) document.getElementById('cartCount').textContent = String(totalQty);
+        if (document.getElementById('drawerCartCount')) document.getElementById('drawerCartCount').textContent = String(totalQty);
+        if (document.getElementById('cartSubtotalText')) document.getElementById('cartSubtotalText').textContent = formatCurrency(subtotal);
 
-    if (breadcrumbTitle) breadcrumbTitle.textContent = article.title;
-    if (catBadge) catBadge.textContent = article.categoryName || 'EDITORIAL';
-    if (dateText) dateText.textContent = article.date;
-    if (readTimeText) readTimeText.textContent = article.readTime;
-    if (titleEl) titleEl.textContent = article.title;
-    if (excerptEl) excerptEl.textContent = article.excerpt;
-    if (coverImg) coverImg.src = article.image;
-    if (contentBody) contentBody.innerHTML = article.content;
-
-    // Render SHOP THE LOOK
-    const shopTheLookGrid = document.getElementById('artShopTheLookGrid');
-    if (shopTheLookGrid) {
-        const productIds = article.relatedProductIds || [1, 2];
-        const products = storeData.products.filter(p => productIds.includes(p.id));
-
-        if (products.length === 0) {
-            document.getElementById('artShopTheLookSection')?.classList.add('hidden');
-        } else {
-            document.getElementById('artShopTheLookSection')?.classList.remove('hidden');
-            shopTheLookGrid.innerHTML = products.map(p => `
-                <div class="p-3 bg-darker border border-bordercol flex items-center gap-3">
-                    <img src="${p.image}" alt="${p.name}" class="w-16 h-20 object-cover rounded">
+        const list = document.getElementById('cartItemsContainer');
+        if (list) {
+            list.innerHTML = cart.length === 0 ? '<div class="text-center py-12 text-xs text-muted">Giỏ hàng của bé đang trống.</div>' : cart.map((i, idx) => `
+                <div class="flex items-center gap-3 p-3 rounded-2xl bg-[#FAF6F0] border border-[#EAEAEA] text-xs">
+                    <img src="${i.image}" class="w-14 h-16 object-contain bg-white rounded-xl p-0.5">
                     <div class="flex-1 min-w-0">
-                        <h4 class="text-xs font-bold text-white line-clamp-1">${p.name}</h4>
-                        <div class="text-xs font-extrabold text-white mt-1">${formatCurrency(p.price)}</div>
-                        <div class="flex items-center gap-2 mt-2">
-                            <a href="#/product/${p.id}" class="text-[10px] font-bold uppercase underline text-gray-300 hover:text-white">Xem đồ</a>
-                            <button onclick="addToCart(${p.id})" class="px-2.5 py-1 bg-white text-black font-extrabold text-[10px] uppercase rounded hover:bg-gray-200">
-                                <i class="fa-solid fa-plus mr-0.5"></i> Thêm giỏ
-                            </button>
-                        </div>
+                        <strong class="block text-ink line-clamp-1">${i.name}</strong>
+                        <span class="text-muted text-[11px]">Size ${i.size}${i.colorName ? ' • ' + i.colorName : ''}</span>
+                        <div class="font-extrabold text-[#EB1751] mt-0.5">${formatCurrency(i.price)}</div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="updateCartItemQty(${idx}, -1)" class="w-6 h-6 rounded-full bg-white border border-[#EAEAEA] font-bold">-</button>
+                        <span class="w-5 text-center font-bold">${i.quantity}</span>
+                        <button onclick="updateCartItemQty(${idx}, 1)" class="w-6 h-6 rounded-full bg-white border border-[#EAEAEA] font-bold">+</button>
                     </div>
                 </div>
             `).join('');
         }
     }
-}
 
-// ==============================================================================
-// 14. PHÂN HỆ GIỎ HÀNG TOÀN DIỆN (FULL CART VIEW)
-// ==============================================================================
-function updateFullCartUI() {
-    const list = document.getElementById('fullCartItemsList');
-    if (!list) return;
+    function openCartDrawer() { document.getElementById('cartDrawer')?.classList.remove('hidden'); }
+    function closeCartDrawer() { document.getElementById('cartDrawer')?.classList.add('hidden'); }
+    function setShippingMethod(method) { currentShippingMethod = method; updateFullCartUI(); }
 
-    const totalCount = cart.reduce((sum, i) => sum + i.quantity, 0);
-
-    // Freeship Progress Bar
-    const progNotice = document.getElementById('cartProgressBarNotice');
-    const progFill = document.getElementById('cartProgressFill');
-    if (progNotice && progFill) {
-        if (totalCount === 0) {
-            progNotice.textContent = 'Chọn thêm áo để nhận Freeship toàn quốc!';
-            progFill.style.width = '0%';
-        } else if (totalCount === 1) {
-            progNotice.textContent = 'Chỉ cần thêm 1 sản phẩm nữa để được FREESHIP!';
-            progNotice.className = 'text-amber-400 font-bold';
-            progFill.style.width = '50%';
-        } else {
-            progNotice.textContent = '🎉 Bạn đã đủ điều kiện FREESHIP TOÀN QUỐC!';
-            progNotice.className = 'text-emerald-400 font-bold';
-            progFill.style.width = '100%';
-        }
+    function calculateTotals() {
+        const subtotal = cart.reduce((s, i) => s + i.price * i.quantity, 0);
+        const totalQty = cart.reduce((s, i) => s + i.quantity, 0);
+        const baseFee = currentShippingMethod === 'haihau' ? 15000 : 25000;
+        const shippingFee = totalQty === 0 || totalQty >= 2 ? 0 : baseFee;
+        const discount = appliedVoucher ? (StoreService.applyVoucher(appliedVoucher.code, subtotal, shippingFee).discount || 0) : 0;
+        return { subtotal, totalQty, shippingFee, discount, finalTotal: Math.max(0, subtotal + shippingFee - discount) };
     }
 
-    if (cart.length === 0) {
-        list.innerHTML = `
-            <div class="p-12 text-center text-gray-500 bg-card border border-bordercol">
-                <i class="fa-solid fa-bag-shopping text-4xl mb-3 block text-gray-600"></i>
-                <p class="text-xs text-gray-400 mb-4">Giỏ hàng của bạn đang trống.</p>
-                <a href="#/shop" class="px-5 py-2.5 bg-white text-black font-extrabold text-xs uppercase tracking-wider rounded inline-block">
-                    Khám Phá Sản Phẩm Ngay
-                </a>
+    function updateFullCartUI() {
+        const list = document.getElementById('fullCartItemsList');
+        const bar = document.getElementById('fullCartFreeShipBar');
+        if (!list) return;
+        const { subtotal, totalQty, shippingFee, discount, finalTotal } = calculateTotals();
+        if (bar) bar.innerHTML = totalQty >= 2 ? 'Bạn đã được <strong>MIỄN PHÍ VẬN CHUYỂN</strong> toàn quốc!' : `Mua thêm <strong>${2 - totalQty} sản phẩm</strong> nữa để được Freeship toàn quốc!`;
+        list.innerHTML = cart.length === 0 ? `<div class="text-center py-10 text-xs text-muted space-y-3"><p>Giỏ hàng trống.</p><a href="#/" class="inline-block px-5 py-2.5 rounded-full bg-[#B8966E] text-white font-bold uppercase">Quay về Trang Chủ</a></div>` : cart.map((i, idx) => `
+            <div class="flex items-center gap-4 p-3 rounded-2xl bg-[#FAF6F0] border border-[#EAEAEA] text-xs">
+                <img src="${i.image}" class="w-16 h-18 object-contain bg-white rounded-xl p-0.5">
+                <div class="flex-1 min-w-0">
+                    <strong class="block text-sm text-ink line-clamp-1">${i.name}</strong>
+                    <span class="text-muted">Size ${i.size}${i.colorName ? ' • ' + i.colorName : ''}</span>
+                    <div class="font-extrabold text-[#EB1751] mt-1">${formatCurrency(i.price)}</div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="updateCartItemQty(${idx}, -1)" class="w-7 h-7 rounded-full bg-white border border-[#EAEAEA] font-bold">-</button>
+                    <span class="w-6 text-center font-extrabold">${i.quantity}</span>
+                    <button onclick="updateCartItemQty(${idx}, 1)" class="w-7 h-7 rounded-full bg-white border border-[#EAEAEA] font-bold">+</button>
+                </div>
             </div>
-        `;
-        renderFullCartTotals(0, 0, 0, 0);
-        return;
+        `).join('');
+        document.getElementById('fullCartSubtotal').textContent = formatCurrency(subtotal);
+        document.getElementById('fullCartShipping').textContent = shippingFee === 0 ? 'MIỄN PHÍ' : formatCurrency(shippingFee);
+        const discRow = document.getElementById('fullCartDiscountRow');
+        if (discount > 0) { discRow.classList.remove('hidden'); document.getElementById('fullCartDiscount').textContent = `-${formatCurrency(discount)}`; } else discRow.classList.add('hidden');
+        document.getElementById('fullCartFinalTotal').textContent = formatCurrency(finalTotal);
     }
 
-    list.innerHTML = cart.map((item, idx) => `
-        <div class="flex items-center gap-4 p-4 bg-card border border-bordercol">
-            <img src="${item.image}" alt="${item.name}" class="w-16 h-20 object-cover rounded">
-            <div class="flex-1 min-w-0">
-                <h3 class="text-xs sm:text-sm font-bold text-white line-clamp-1">${item.name}</h3>
-                <div class="text-xs text-gray-400 mt-1">Size: <strong class="text-white">${item.size}</strong></div>
-                <div class="text-xs sm:text-sm font-extrabold text-white mt-1">${formatCurrency(item.price * item.quantity)}</div>
-            </div>
-            <div class="flex items-center gap-1 border border-bordercol bg-darker rounded px-2 py-1">
-                <button onclick="changeCartItemQuantity(${idx}, -1); updateFullCartUI();" class="text-gray-400 hover:text-white px-1 text-xs">-</button>
-                <span class="text-xs font-bold text-white px-2">${item.quantity}</span>
-                <button onclick="changeCartItemQuantity(${idx}, 1); updateFullCartUI();" class="text-gray-400 hover:text-white px-1 text-xs">+</button>
-            </div>
-            <button onclick="removeFromCart(${idx}); updateFullCartUI();" class="text-gray-500 hover:text-rose-400 p-2 text-sm" title="Xóa món này">
-                <i class="fa-solid fa-trash-can"></i>
-            </button>
-        </div>
-    `).join('');
-
-    calculateFullCartTotals();
-}
-
-function calculateFullCartTotals() {
-    let subtotal = 0;
-    let totalItems = 0;
-    cart.forEach(item => {
-        subtotal += item.price * item.quantity;
-        totalItems += item.quantity;
-    });
-
-    let baseFee = currentShippingMethod === 'haihau' ? 15000 : 25000;
-    let shippingFee = totalItems >= 2 ? 0 : baseFee;
-
-    const feeHaiHau = document.getElementById('fullCartFeeHaiHau');
-    const feeNation = document.getElementById('fullCartFeeNationwide');
-    if (feeHaiHau) feeHaiHau.textContent = totalItems >= 2 ? 'MIỄN PHÍ' : '15.000đ';
-    if (feeNation) feeNation.textContent = totalItems >= 2 ? 'MIỄN PHÍ' : '25.000đ';
-
-    let discount = 0;
-    if (appliedVoucher) {
-        const check = StoreService.applyVoucher(appliedVoucher.code, subtotal, shippingFee);
-        if (check.valid) {
-            discount = check.discount;
-        } else {
-            appliedVoucher = null;
-        }
-    }
-
-    const finalTotal = Math.max(0, subtotal + shippingFee - discount);
-    renderFullCartTotals(subtotal, shippingFee, discount, finalTotal);
-}
-
-function renderFullCartTotals(subtotal, shippingFee, discount, finalTotal) {
-    const elSub = document.getElementById('fullCartSubtotal');
-    const elShip = document.getElementById('fullCartShippingFee');
-    const elDiscRow = document.getElementById('fullCartDiscountRow');
-    const elDisc = document.getElementById('fullCartDiscountAmount');
-    const elFinal = document.getElementById('fullCartFinalTotal');
-
-    if (elSub) elSub.textContent = formatCurrency(subtotal);
-    if (elShip) elShip.textContent = shippingFee === 0 ? 'MIỄN PHÍ' : formatCurrency(shippingFee);
-    if (elDiscRow && elDisc) {
-        if (discount > 0) {
-            elDiscRow.classList.remove('hidden');
-            elDisc.textContent = `-${formatCurrency(discount)}`;
-        } else {
-            elDiscRow.classList.add('hidden');
-        }
-    }
-    if (elFinal) elFinal.textContent = formatCurrency(finalTotal);
-}
-
-function applyFullCartVoucher() {
-    const input = document.getElementById('fullCartVoucherInput');
-    const msg = document.getElementById('fullCartVoucherMsg');
-    if (!input || !msg) return;
-
-    const code = input.value.trim().toUpperCase();
-    if (!code) {
-        msg.textContent = 'Vui lòng nhập mã giảm giá!';
-        msg.className = 'text-[11px] font-semibold text-rose-400 block';
-        return;
-    }
-
-    let subtotal = 0;
-    cart.forEach(i => subtotal += i.price * i.quantity);
-    let shippingFee = currentShippingMethod === 'haihau' ? 15000 : 25000;
-    if (cart.reduce((s, i) => s + i.quantity, 0) >= 2) shippingFee = 0;
-
-    const result = StoreService.applyVoucher(code, subtotal, shippingFee);
-    if (result.valid) {
-        appliedVoucher = result.voucher;
-        msg.textContent = result.message;
-        msg.className = 'text-[11px] font-semibold text-emerald-400 block';
-        calculateFullCartTotals();
-    } else {
-        appliedVoucher = null;
-        msg.textContent = result.message;
-        msg.className = 'text-[11px] font-semibold text-rose-400 block';
-        calculateFullCartTotals();
-    }
-}
-
-function clearCart() {
-    if (confirm("Bạn có chắc muốn làm trống giỏ hàng không?")) {
-        cart = [];
-        updateCartUI();
+    function applyFullCartVoucher() {
+        const code = document.getElementById('fullCartVoucherInput')?.value || '';
+        const msgEl = document.getElementById('fullCartVoucherMsg');
+        const { subtotal, shippingFee } = calculateTotals();
+        const res = StoreService.applyVoucher(code, subtotal, shippingFee);
+        if (msgEl) { msgEl.classList.remove('hidden'); msgEl.textContent = res.message; msgEl.className = res.valid ? 'text-xs text-emerald-600 font-bold' : 'text-xs text-rose-500 font-bold'; }
+        appliedVoucher = res.valid ? res.voucher : null;
         updateFullCartUI();
-        showToast("Đã xóa toàn bộ giỏ hàng!");
-    }
-}
-
-// ==============================================================================
-// 15. PHÂN HỆ THANH TOÁN (ONE-PAGE CHECKOUT VIEW)
-// ==============================================================================
-function renderFullCheckoutUI() {
-    if (cart.length === 0) {
-        alert("Giỏ hàng của bạn đang trống! Hãy chọn sản phẩm trước.");
-        window.location.hash = '#/shop';
-        return;
     }
 
-    const summaryList = document.getElementById('chkItemsSummaryList');
-    if (summaryList) {
-        summaryList.innerHTML = cart.map(i => `
-            <div class="flex items-center gap-3 p-2 bg-darker rounded text-xs">
-                <img src="${i.image}" class="w-10 h-12 object-cover rounded">
-                <div class="flex-1 min-w-0">
-                    <strong class="text-white block line-clamp-1">${i.name}</strong>
-                    <span class="text-gray-400 text-[11px]">Size: ${i.size} • SL: ${i.quantity}</span>
-                </div>
-                <span class="font-bold text-white">${formatCurrency(i.price * i.quantity)}</span>
-            </div>
-        `).join('');
+    function renderFullCheckoutUI() {
+        if (cart.length === 0) { showToast('Giỏ hàng đang trống!'); window.location.hash = '#/shop'; return; }
+        document.getElementById('chkItemsSummaryList').innerHTML = cart.map(i => `<div class="flex items-center gap-3 p-2.5 rounded-xl bg-[#FAF6F0] text-xs"><img src="${i.image}" class="w-11 h-12 object-contain bg-white rounded-lg p-0.5"><div class="flex-1 min-w-0"><strong class="block text-ink line-clamp-1">${i.name}</strong><span class="text-muted text-[11px]">Size ${i.size}${i.colorName ? ' • ' + i.colorName : ''} • SL: ${i.quantity}</span></div><strong class="text-ink">${formatCurrency(i.price * i.quantity)}</strong></div>`).join('');
+        const { subtotal, shippingFee, discount, finalTotal } = calculateTotals();
+        document.getElementById('chkSubtotalText').textContent = formatCurrency(subtotal);
+        document.getElementById('chkShippingText').textContent = shippingFee === 0 ? 'MIỄN PHÍ' : formatCurrency(shippingFee);
+        const discRow = document.getElementById('chkDiscountRow');
+        if (discount > 0) { discRow.classList.remove('hidden'); document.getElementById('chkDiscountText').textContent = `-${formatCurrency(discount)}`; } else discRow.classList.add('hidden');
+        document.getElementById('chkFinalTotalText').textContent = formatCurrency(finalTotal);
+        const bank = (storeData.settings && storeData.settings.bank) || {};
+        const memo = `DTS-${new Date().toISOString().slice(2, 10).replace(/-/g, '')}-${Math.floor(100 + Math.random() * 900)}`;
+        document.getElementById('chkVietqrAmountText').textContent = formatCurrency(finalTotal);
+        document.getElementById('chkVietqrBankName').textContent = bank.bankName || 'MBBank';
+        document.getElementById('chkVietqrAccountNo').textContent = bank.accountNumber || '0000000000';
+        document.getElementById('chkVietqrAccountName').textContent = bank.accountName || 'KH_DTS';
+        document.getElementById('chkVietqrMemo').textContent = memo;
+        document.getElementById('chkVietqrImage').src = `https://img.vietqr.io/image/${bank.bankId || 'MB'}-${bank.accountNumber || '0000000000'}-compact2.png?amount=${finalTotal}&addInfo=${encodeURIComponent(memo)}&accountName=${encodeURIComponent(bank.accountName || 'KH_DTS')}`;
     }
 
-    let subtotal = 0;
-    let totalItems = 0;
-    cart.forEach(item => {
-        subtotal += item.price * item.quantity;
-        totalItems += item.quantity;
-    });
+    function toggleChkPaymentDisplay(method) { document.getElementById('chkVietqrBox')?.classList.toggle('hidden', method !== 'vietqr'); }
 
-    let baseFee = currentShippingMethod === 'haihau' ? 15000 : 25000;
-    let shippingFee = totalItems >= 2 ? 0 : baseFee;
-    let discount = appliedVoucher ? (StoreService.applyVoucher(appliedVoucher.code, subtotal, shippingFee).discount || 0) : 0;
-    let finalTotal = Math.max(0, subtotal + shippingFee - discount);
-
-    const elSub = document.getElementById('chkSubtotalText');
-    const elShip = document.getElementById('chkShippingText');
-    const elDiscRow = document.getElementById('chkDiscountRow');
-    const elDisc = document.getElementById('chkDiscountText');
-    const elFinal = document.getElementById('chkFinalTotalText');
-
-    if (elSub) elSub.textContent = formatCurrency(subtotal);
-    if (elShip) elShip.textContent = shippingFee === 0 ? 'MIỄN PHÍ' : formatCurrency(shippingFee);
-    if (elDiscRow && elDisc) {
-        if (discount > 0) {
-            elDiscRow.classList.remove('hidden');
-            elDisc.textContent = `-${formatCurrency(discount)}`;
-        } else {
-            elDiscRow.classList.add('hidden');
-        }
-    }
-    if (elFinal) elFinal.textContent = formatCurrency(finalTotal);
-
-    // Cập nhật VietQR động
-    const dateStr = new Date().toISOString().slice(2, 10).replace(/-/g, '');
-    const tempCode = `DTS-${dateStr}-${Math.floor(100 + Math.random() * 900)}`;
-
-    const bank = (storeData.settings && storeData.settings.bank) || {
-        bankId: "MB",
-        bankName: "MBBank",
-        accountNumber: "0389999999",
-        accountName: "NGUYEN VAN KHA"
-    };
-
-    const qrAmt = document.getElementById('chkVietqrAmountText');
-    const qrBank = document.getElementById('chkVietqrBankName');
-    const qrAccNo = document.getElementById('chkVietqrAccountNo');
-    const qrAccName = document.getElementById('chkVietqrAccountName');
-    const qrMemo = document.getElementById('chkVietqrMemo');
-    const qrImg = document.getElementById('chkVietqrImage');
-
-    if (qrAmt) qrAmt.textContent = formatCurrency(finalTotal);
-    if (qrBank) qrBank.textContent = bank.bankName;
-    if (qrAccNo) qrAccNo.textContent = bank.accountNumber;
-    if (qrAccName) qrAccName.textContent = bank.accountName;
-    if (qrMemo) qrMemo.textContent = tempCode;
-    if (qrImg) {
-        qrImg.src = `https://img.vietqr.io/image/${bank.bankId}-${bank.accountNumber}-compact2.png?amount=${finalTotal}&addInfo=${encodeURIComponent(tempCode)}&accountName=${encodeURIComponent(bank.accountName)}`;
-    }
-}
-
-function toggleChkPaymentDisplay(method) {
-    const box = document.getElementById('chkVietqrBox');
-    if (!box) return;
-    if (method === 'vietqr') {
-        box.classList.remove('hidden');
-    } else {
-        box.classList.add('hidden');
-    }
-}
-
-function submitFullCheckoutOrder(e) {
-    if (e) e.preventDefault();
-
-    const name = document.getElementById('chkCustomerName')?.value.trim();
-    const phone = document.getElementById('chkCustomerPhone')?.value.trim();
-    const address = document.getElementById('chkCustomerAddress')?.value.trim();
-    const note = document.getElementById('chkCustomerNote')?.value.trim() || '';
-    const paymentMethod = document.querySelector('input[name="chkPaymentMethod"]:checked')?.value || 'vietqr';
-
-    if (!name || !phone || !address) {
-        alert("Vui lòng nhập đầy đủ Tên, Số điện thoại và Địa chỉ nhận hàng!");
-        return;
+    function submitFullCheckoutOrder(e) {
+        if (e) e.preventDefault();
+        if (cart.length === 0) return;
+        const name = document.getElementById('chkCustomerName')?.value.trim();
+        const phone = document.getElementById('chkCustomerPhone')?.value.trim();
+        const address = document.getElementById('chkCustomerAddress')?.value.trim();
+        const note = document.getElementById('chkCustomerNote')?.value.trim() || '';
+        const paymentMethod = document.querySelector('input[name="chkPaymentMethod"]:checked')?.value || 'vietqr';
+        if (!name || !phone || !address) { alert('Vui lòng nhập đầy đủ Tên, Số điện thoại và Địa chỉ!'); return; }
+        const { subtotal, shippingFee, discount, finalTotal } = calculateTotals();
+        const newOrder = StoreService.addOrder({ customer: { name, phone, address, note }, items: [...cart], shippingMethod: currentShippingMethod, shippingFee, subtotal, discount, voucherCode: appliedVoucher ? appliedVoucher.code : null, total: finalTotal, paymentMethod });
+        lastCreatedOrder = newOrder; cart = []; appliedVoucher = null; saveCartToSession(); updateCartUI();
+        document.getElementById('successOrderCode').textContent = `#${newOrder.code}`;
+        document.getElementById('successOrderTotal').textContent = formatCurrency(newOrder.total);
+        document.getElementById('successPaymentMethod').textContent = paymentMethod === 'vietqr' ? 'Chuyển khoản VietQR' : 'Tiền mặt (COD)';
+        document.getElementById('orderSuccessModal').classList.remove('hidden');
     }
 
-    let subtotal = 0;
-    let totalItems = 0;
-    cart.forEach(i => {
-        subtotal += i.price * i.quantity;
-        totalItems += i.quantity;
-    });
-
-    let baseFee = currentShippingMethod === 'haihau' ? 15000 : 25000;
-    let shippingFee = totalItems >= 2 ? 0 : baseFee;
-    let discount = appliedVoucher ? (StoreService.applyVoucher(appliedVoucher.code, subtotal, shippingFee).discount || 0) : 0;
-    let finalTotal = Math.max(0, subtotal + shippingFee - discount);
-
-    const orderPayload = {
-        customer: { name, phone, address, note },
-        items: [...cart],
-        shippingMethod: currentShippingMethod,
-        shippingFee: shippingFee,
-        subtotal: subtotal,
-        discount: discount,
-        voucherCode: appliedVoucher ? appliedVoucher.code : null,
-        total: finalTotal,
-        paymentMethod: paymentMethod
-    };
-
-    const newOrder = StoreService.saveOrder(orderPayload);
-    lastCreatedOrder = newOrder;
-
-    // Reset giỏ
-    cart = [];
-    appliedVoucher = null;
-    updateCartUI();
-
-    // Mở Modal Thành công
-    document.getElementById('successOrderCode').textContent = `#${newOrder.code}`;
-    document.getElementById('successOrderTotal').textContent = formatCurrency(newOrder.total);
-    document.getElementById('successPaymentMethod').textContent = paymentMethod === 'vietqr' ? 'Chuyển khoản VietQR' : 'Tiền mặt khi nhận (COD)';
-    document.getElementById('orderSuccessModal').classList.remove('hidden');
-
-    // Chuyển hash về tracking để khách tra cứu
-    const trackingInput = document.getElementById('trackingSearchInput');
-    if (trackingInput) trackingInput.value = newOrder.code;
-}
-
-// ==============================================================================
-// 16. PHÂN HỆ TRA CỨU ĐƠN HÀNG (ORDER TRACKING VIEW)
-// ==============================================================================
-function searchOrderTracking(e) {
-    if (e) e.preventDefault();
-    const query = document.getElementById('trackingSearchInput')?.value;
-    const container = document.getElementById('trackingResultsContainer');
-    if (!container) return;
-
-    if (!query) {
-        alert("Vui lòng nhập Mã đơn hoặc Số điện thoại!");
-        return;
+    function closeSuccessModal() { document.getElementById('orderSuccessModal').classList.add('hidden'); window.location.hash = '#/tracking'; }
+    function searchOrderTracking(e) {
+        if (e) e.preventDefault();
+        const q = document.getElementById('trackingSearchInput')?.value || '';
+        const box = document.getElementById('trackingResultsContainer');
+        if (!box) return;
+        const orders = StoreService.findOrders(q);
+        box.innerHTML = orders.length === 0 ? `<div class="p-6 text-center bg-[#FAF6F0] rounded-2xl text-xs text-muted">Không tìm thấy đơn hàng nào khớp với "<strong>${q}</strong>".</div>` : orders.map(o => `<div class="p-5 bg-[#FAF6F0] border border-[#EAEAEA] rounded-2xl mb-3 text-xs space-y-2"><div class="flex justify-between font-extrabold"><span class="font-mono text-[#B8966E]">#${o.code}</span><span class="text-[#EB1751]">${o.status.toUpperCase()} • ${formatCurrency(o.total)}</span></div><div class="text-muted">${o.customer?.name} - ${o.customer?.phone}</div><div class="text-ink font-semibold">${(o.items || []).map(i => `${i.name} (${i.size}${i.colorName ? ', ' + i.colorName : ''}) x${i.quantity}`).join(', ')}</div></div>`).join('');
+    }
+    function printOrderInvoice(orderId) {
+        const o = orderId ? StoreService.getOrders().find(x => x.id === Number(orderId)) : lastCreatedOrder;
+        if (!o) return;
+        const w = window.open('', '_blank');
+        w.document.write(`<html><body style="font-family:Arial;padding:24px;"><h2>HÓA ĐƠN KH_DTS KIDS #${o.code}</h2><p>Khách: ${o.customer?.name} (${o.customer?.phone})</p><p>Địa chỉ: ${o.customer?.address}</p><hr/><ul>${(o.items || []).map(i => `<li>${i.name} (${i.colorName || ''}, Size ${i.size}) x${i.quantity} = ${formatCurrency(i.price * i.quantity)}</li>`).join('')}</ul><h3>Tổng: ${formatCurrency(o.total)}</h3><script>window.onload=()=>window.print()</script></body></html>`);
+        w.document.close();
     }
 
-    const orders = StoreService.findOrders(query);
-
-    if (orders.length === 0) {
-        container.innerHTML = `
-            <div class="p-8 bg-card border border-bordercol text-center text-xs text-gray-400 rounded">
-                <i class="fa-solid fa-clipboard-question text-3xl mb-2 block text-gray-500"></i>
-                Không tìm thấy đơn hàng nào với từ khóa: "<strong class="text-white">${query}</strong>".
-                <p class="mt-1 text-gray-500">Vui lòng kiểm tra lại số điện thoại hoặc mã đơn hàng đã nhận.</p>
-            </div>
-        `;
-        return;
+    // ZALO & CHATBOT
+    function openZaloModal() {
+        const zalo = storeData.settings?.socialLinks?.zalo;
+        if (zalo && zalo.startsWith('http')) window.open(zalo, '_blank');
+        else document.getElementById('zaloContactModal')?.classList.remove('hidden');
     }
 
-    container.innerHTML = orders.map(order => {
-        let step = 0;
-        let statusBadge = '<span class="text-amber-400 bg-amber-400/10 px-2.5 py-1 border border-amber-400/30 rounded font-bold">🟡 Chờ Duyệt</span>';
-        if (order.status === 'confirmed') {
-            step = 1;
-            statusBadge = '<span class="text-blue-400 bg-blue-400/10 px-2.5 py-1 border border-blue-400/30 rounded font-bold">🔵 Đã Xác Nhận</span>';
-        } else if (order.status === 'shipping') {
-            step = 2;
-            statusBadge = '<span class="text-purple-400 bg-purple-400/10 px-2.5 py-1 border border-purple-400/30 rounded font-bold">🟣 Đang Vận Chuyển</span>';
-        } else if (order.status === 'completed') {
-            step = 3;
-            statusBadge = '<span class="text-emerald-400 bg-emerald-400/10 px-2.5 py-1 border border-emerald-400/30 rounded font-bold">🟢 Giao Thành Công</span>';
-        } else if (order.status === 'cancelled') {
-            step = -1;
-            statusBadge = '<span class="text-rose-400 bg-rose-400/10 px-2.5 py-1 border border-rose-400/30 rounded font-bold">🔴 Đã Hủy</span>';
+    function toggleChatbot(forceState) {
+        const panel = document.getElementById('kidsChatbotPanel');
+        if (!panel) return;
+        const shouldOpen = typeof forceState === 'boolean' ? forceState : panel.classList.contains('hidden');
+        panel.classList.toggle('hidden', !shouldOpen);
+        if (shouldOpen) setTimeout(() => document.getElementById('chatbotInput')?.focus(), 80);
+    }
+
+    function appendChatMessage(role, htmlText) {
+        const box = document.getElementById('chatbotMessages');
+        if (!box) return;
+        const div = document.createElement('div');
+        div.className = role === 'user' ? 'flex justify-end' : 'flex items-start gap-2';
+        div.innerHTML = role === 'user'
+            ? `<div class="bg-[#B8966E] text-white rounded-2xl rounded-tr-sm px-3 py-2 max-w-[82%] shadow-sm">${htmlText}</div>`
+            : `<span class="w-6 h-6 rounded-full bg-[#F7F0E6] text-[#B8966E] flex items-center justify-center flex-shrink-0 text-xs"><i class="fa-solid fa-robot"></i></span><div class="bg-white border border-[#EAEAEA] rounded-2xl rounded-tl-sm px-3 py-2 text-ink leading-relaxed max-w-[85%] shadow-sm">${htmlText}</div>`;
+        box.appendChild(div);
+        box.scrollTop = box.scrollHeight;
+    }
+
+    function jumpToChatRecommendation(productId) {
+        applyProductToStudioAndScroll(productId, 0);
+    }
+
+    function buildChatbotReply(rawText) {
+        const q = String(rawText || '').toLowerCase();
+        const kgMatch = q.match(/(\d+(?:\.\d+)?)\s*(kg|cân|ki)/);
+        const ageMatch = q.match(/(\d+)\s*(tuổi|t\b)/);
+
+        if (kgMatch || ageMatch) {
+            const kg = kgMatch ? parseFloat(kgMatch[1]) : null;
+            const age = ageMatch ? parseInt(ageMatch[1], 10) : null;
+            let recSize = 'Size 100 (3–4 tuổi)';
+            let shoeSize = '25–26';
+            let ageBucket = '3-4';
+
+            if ((age && age <= 2) || (!age && kg && kg <= 13)) {
+                recSize = 'Size 80–90 (9–13kg)'; shoeSize = '22–24'; ageBucket = '1-2';
+            } else if ((age && age <= 4) || (!age && kg && kg <= 17)) {
+                recSize = 'Size 100 (14–17kg)'; shoeSize = '25–26'; ageBucket = '3-4';
+            } else {
+                recSize = 'Size 110–120 (18–24kg)'; shoeSize = '26–28'; ageBucket = '5-6';
+            }
+
+            const isGirl = q.includes('gái') || q.includes('váy');
+            let sugHtml = '';
+            if (ageBucket === '1-2') {
+                sugHtml = isGirl
+                    ? `<button onclick="jumpToChatRecommendation(102)" class="underline font-bold text-[#B8966E]">Áo Cotton Mềm 1-2T</button> + <button onclick="jumpToChatRecommendation(104)" class="underline font-bold text-[#B8966E]">Váy Bí Bubble</button>`
+                    : `<button onclick="jumpToChatRecommendation(101)" class="underline font-bold text-[#B8966E]">Set Body/Thun Tập Đi</button> + <button onclick="jumpToChatRecommendation(103)" class="underline font-bold text-[#B8966E]">Short Đũng Rộng</button>`;
+            } else if (ageBucket === '5-6') {
+                sugHtml = `<button onclick="jumpToChatRecommendation(3)" class="underline font-bold text-[#B8966E]">Polo Junior Club</button> + <button onclick="jumpToChatRecommendation(6)" class="underline font-bold text-[#B8966E]">Hoodie Gấu</button> + <button onclick="jumpToChatRecommendation(7)" class="underline font-bold text-[#B8966E]">Sneaker Dán</button>`;
+            } else {
+                sugHtml = isGirl
+                    ? `<button onclick="jumpToChatRecommendation(2)" class="underline font-bold text-[#B8966E]">Áo Daisy Pastel</button> + <button onclick="jumpToChatRecommendation(5)" class="underline font-bold text-[#B8966E]">Chân Váy Xếp Ly</button>`
+                    : `<button onclick="jumpToChatRecommendation(1)" class="underline font-bold text-[#B8966E]">Áo Sunny Bear</button> + <button onclick="jumpToChatRecommendation(4)" class="underline font-bold text-[#B8966E]">Short Kaki</button>`;
+            }
+            return `Với bé ${kg ? kg + 'kg' : age + ' tuổi'}, ba mẹ chọn <strong>${recSize}</strong> (Giày size <strong>${shoeSize}</strong>) mặc vừa xinh ạ!<br/>Đồ hợp form tuổi bé: ${sugHtml}. (Bấm vào để mặc thử ngay lên bé!)`;
         }
 
-        const itemsHtml = (order.items || []).map(i => `
-            <div class="flex items-center gap-3 py-2 border-b border-bordercol/40 text-xs">
-                <img src="${i.image}" class="w-10 h-12 object-cover rounded">
-                <div class="flex-1 min-w-0">
-                    <strong class="text-white block line-clamp-1">${i.name}</strong>
-                    <span class="text-gray-400 text-[11px]">Size: ${i.size} • Số lượng: ${i.quantity}</span>
-                </div>
-                <span class="font-bold text-white">${formatCurrency(i.price * i.quantity)}</span>
-            </div>
-        `).join('');
+        if (q.includes('giày') || q.includes('balo') || q.includes('mũ') || q.includes('phụ kiện')) {
+            return `Phụ kiện đang hot cho bé 1–6T:<br/>• <button onclick="jumpToChatRecommendation(7)" class="underline font-bold text-[#B8966E]">Sneaker Dán Soft Step (165k)</button><br/>• <button onclick="jumpToChatRecommendation(8)" class="underline font-bold text-[#B8966E]">Mũ Lưỡi Trai Gấu (79k)</button><br/>• <button onclick="jumpToChatRecommendation(9)" class="underline font-bold text-[#B8966E]">Balo Mini Pocket Bear (139k)</button><br/>Bấm vào tên để bé đội/mang/đeo thử ngay nhé!`;
+        }
 
-        return `
-            <div class="p-6 bg-card border border-bordercol rounded space-y-6">
-                <!-- Header Đơn -->
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-bordercol">
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <span class="font-mono text-sm sm:text-base font-extrabold text-amber-400">#${order.code}</span>
-                            ${statusBadge}
-                        </div>
-                        <span class="text-[11px] text-gray-500 mt-1 block">Ngày đặt hàng: ${order.createdAt}</span>
-                    </div>
-                    <div class="text-right sm:text-right">
-                        <div class="text-xs text-gray-400">Tổng thanh toán:</div>
-                        <div class="text-lg font-black text-white font-display">${formatCurrency(order.total)}</div>
-                    </div>
-                </div>
+        if (q.includes('hoodie') || q.includes('khoác') || q.includes('lạnh')) {
+            return `Bé mặc <button onclick="jumpToChatRecommendation(6)" class="underline font-bold text-[#B8966E]">Hoodie Nỉ Bông Tai Gấu (189k)</button> cực ấm với 3 màu (Coral, Xanh Da Trời, Kem) ạ!`;
+        }
 
-                <!-- Timeline 4 bước -->
-                ${step >= 0 ? `
-                    <div class="relative py-2">
-                        <div class="grid grid-cols-4 text-center text-xs relative">
-                            <div class="${step >= 0 ? 'text-emerald-400 font-bold' : 'text-gray-600'}">
-                                <div class="w-8 h-8 mx-auto rounded-full ${step >= 0 ? 'bg-emerald-500 text-black font-black' : 'bg-darker border border-bordercol text-gray-500'} flex items-center justify-center mb-1 text-xs">1</div>
-                                <span>Đặt Hàng</span>
-                            </div>
-                            <div class="${step >= 1 ? 'text-emerald-400 font-bold' : 'text-gray-600'}">
-                                <div class="w-8 h-8 mx-auto rounded-full ${step >= 1 ? 'bg-emerald-500 text-black font-black' : 'bg-darker border border-bordercol text-gray-500'} flex items-center justify-center mb-1 text-xs">2</div>
-                                <span>Xác Nhận</span>
-                            </div>
-                            <div class="${step >= 2 ? 'text-emerald-400 font-bold' : 'text-gray-600'}">
-                                <div class="w-8 h-8 mx-auto rounded-full ${step >= 2 ? 'bg-emerald-500 text-black font-black' : 'bg-darker border border-bordercol text-gray-500'} flex items-center justify-center mb-1 text-xs">3</div>
-                                <span>Đang Giao</span>
-                            </div>
-                            <div class="${step >= 3 ? 'text-emerald-400 font-bold' : 'text-gray-600'}">
-                                <div class="w-8 h-8 mx-auto rounded-full ${step >= 3 ? 'bg-emerald-500 text-black font-black' : 'bg-darker border border-bordercol text-gray-500'} flex items-center justify-center mb-1 text-xs">4</div>
-                                <span>Đã Giao</span>
-                            </div>
-                        </div>
-                    </div>
-                ` : `
-                    <div class="p-3 bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs rounded">
-                        Đơn hàng này đã bị hủy. Nếu có nhầm lẫn, vui lòng liên hệ hotline shop.
-                    </div>
-                `}
+        if (q.includes('ship') || q.includes('đổi') || q.includes('hải hậu') || q.includes('giá')) {
+            return `• <strong>Freeship toàn quốc</strong> từ 2 sản phẩm (mã <code>HAIHAU2H</code> freeship nội huyện Hải Hậu).<br/>• <strong>Đổi size miễn phí trong 7 ngày</strong> nếu bé mặc chưa vừa.<br/>• Ba mẹ cần tư vấn nhanh bấm nút <strong>Zalo</strong> bên cạnh nhé!`;
+        }
 
-                <!-- Chi tiết sản phẩm -->
-                <div>
-                    <h4 class="text-xs font-bold uppercase tracking-wider text-gray-300 mb-2">Sản phẩm trong đơn:</h4>
-                    <div class="space-y-1">
-                        ${itemsHtml}
-                    </div>
-                </div>
+        if (q.includes('zalo') || q.includes('liên hệ') || q.includes('sdt')) {
+            openZaloModal();
+            return `Em đã mở hộp thoại kết nối <strong>Zalo Kh_DTS Kids</strong> (Yên Định, Hải Hậu) cho ba mẹ rồi ạ!`;
+        }
 
-                <!-- Người nhận & Thanh toán -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 bg-darker border border-bordercol rounded text-xs text-gray-300">
-                    <div>
-                        <strong class="text-white block mb-1">Địa chỉ giao hàng:</strong>
-                        <div>${order.customer?.name} - <span class="font-mono">${order.customer?.phone}</span></div>
-                        <div class="text-gray-400 mt-0.5">${order.customer?.address}</div>
-                    </div>
-                    <div>
-                        <strong class="text-white block mb-1">Thanh toán & Vận chuyển:</strong>
-                        <div>Hình thức: <span class="text-white font-bold uppercase">${order.paymentMethod === 'vietqr' ? 'VietQR Napas 24/7' : 'Tiền mặt khi nhận (COD)'}</span></div>
-                        <div class="text-gray-400 mt-0.5">Vận chuyển: ${order.shippingMethod === 'haihau' ? 'Hỏa tốc Hải Hậu 2H' : 'Tiêu chuẩn toàn quốc'}</div>
-                    </div>
-                </div>
+        return `Ba mẹ có thể hỏi theo cân nặng/tuổi (VD: <em>"Bé 3 tuổi 15kg"</em>), chọn riêng đồ <strong>1-2 tuổi / 3-4 tuổi / 5-6 tuổi</strong>, hỏi về <strong>hoodie, giày, mũ, balo</strong> hoặc bấm <strong>Zalo</strong> nhé!`;
+    }
 
-                <!-- Action buttons -->
-                <div class="flex items-center justify-between pt-2">
-                    <button onclick="printOrderInvoice(${order.id})" class="px-4 py-2 bg-darker hover:bg-neutral-800 border border-bordercol text-white text-xs font-bold uppercase rounded flex items-center gap-1.5 transition-colors">
-                        <i class="fa-solid fa-receipt"></i> In Hoá Đơn
-                    </button>
-                    <a href="https://zalo.me/545654254245?text=${encodeURIComponent('Shop ơi hỗ trợ mình đơn hàng #' + order.code)}" target="_blank" class="px-4 py-2 bg-[#0068FF] hover:bg-[#0052cc] text-white text-xs font-bold uppercase rounded flex items-center gap-1.5 transition-colors">
-                        <i class="fa-solid fa-comment-dots"></i> Chat Zalo Hỗ Trợ
-                    </a>
-                </div>
-            </div>
-        `;
-    }).join('');
-}
+    function sendChatbotMessage(e) {
+        if (e) e.preventDefault();
+        const input = document.getElementById('chatbotInput');
+        if (!input) return;
+        const text = input.value.trim();
+        if (!text) return;
+        input.value = '';
+        appendChatMessage('user', text.replace(/</g, '&lt;'));
+        setTimeout(() => appendChatMessage('bot', buildChatbotReply(text)), 220);
+    }
+
+    function askChatbotPreset(promptText) {
+        toggleChatbot(true);
+        appendChatMessage('user', promptText);
+        setTimeout(() => appendChatMessage('bot', buildChatbotReply(promptText)), 220);
+    }
+
+    Object.assign(global, {
+        handleHeaderSearch, scrollToSection, filterAgeEverywhere, quickJumpCategory,
+        setStudioAgeFilter, setStudioCategory, setStudioGenderFilter, resetLiveTryOnOutfit,
+        shiftStudioCarousel, selectStudioProductIndex, selectStudioSize, selectStudioColor,
+        openInspectorForActiveStudio, addActiveStudioToCart, applyProductToStudioAndScroll,
+        focusHangingRackItem, selectRackDot, changeRackItemColor, openInspectorForRackActive, tryRackActiveOnKid, scrollHangingRack,
+        setBoySectionFilter, setGirlSectionFilter,
+        openGarmentInspectorModal, closeGarmentInspectorModal, selectInspectorColor, selectInspectorSize, turnInspectorSide, addInspectorToCart, tryInspectorItemOnStudio,
+        selectCardColor, handlePromoAction, scrollToSizeWithPreset, calculateSize,
+        setShopCategory, applyShopFilters, resetShopFilters,
+        selectPdpColor, showPdpGarmentSide, showPdpModelPhoto, selectPdpSize, turnPdpSide, changePdpQuantity, addPdpToCart, tryPdpOnStudio,
+        renderBlogPage, addToCart, updateCartItemQty, openCartDrawer, closeCartDrawer, setShippingMethod, applyFullCartVoucher,
+        toggleChkPaymentDisplay, submitFullCheckoutOrder, closeSuccessModal, searchOrderTracking, printOrderInvoice, openZaloModal,
+        toggleChatbot, sendChatbotMessage, askChatbotPreset, jumpToChatRecommendation,
+        cardColorSelection
+    });
+})(window);

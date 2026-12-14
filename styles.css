@@ -1,77 +1,120 @@
-/* Custom Styles for Kh_DTS Fashion Store */
+/* Styles for Kh_DTS Kids Fashion Studio — Inspired by LitiBaby Storefront + Live 3D Direct-Fit Studio */
 
-/* Smooth Scrolling */
-html {
-    scroll-behavior: smooth;
+:root {
+    --mainColor: #B8966E;
+    --mainColor2: #CBB08E;
+    --accentRed: #eb1751;
+    --textColor: #4c4c4c;
+    --mutedColor: #929292;
+    --pageBg: #f4f4f4;
 }
 
-/* Custom Scrollbar */
-::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
+html { scroll-behavior: smooth; }
+body { background-color: var(--pageBg); color: #1b050b; }
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #ebebeb; }
+::-webkit-scrollbar-thumb { background: #B8966E; border-radius: 999px; }
+
+/* Studio Frosted Control Surface */
+.glass-surface {
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1.5px solid rgba(255, 255, 255, 0.95);
+    box-shadow: 0 20px 42px -14px rgba(20, 23, 32, 0.25);
 }
 
-::-webkit-scrollbar-track {
-    background: #0b0b0b;
-}
-
-::-webkit-scrollbar-thumb {
-    background: #262626;
-    border-radius: 3px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-    background: #404040;
-}
-
-/* Product Card Styling */
-.product-card {
-    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.product-card:hover {
-    border-color: #525252;
-}
-
-/* Size selector pill button */
-.size-btn.selected {
-    background-color: #ffffff;
-    color: #000000;
-    border-color: #ffffff;
-}
-
-/* Category Filter Active Button */
-.cat-btn.active {
-    background-color: #ffffff !important;
-    color: #000000 !important;
-    border-color: #ffffff !important;
-}
-
-/* Image zoom effect */
-.img-zoom-container {
+/* Direct-Fit Try-On Stage Layers */
+.tryon-stage-frame {
+    aspect-ratio: 1344 / 852;
+    position: relative;
     overflow: hidden;
 }
 
-.img-zoom-container img {
-    transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+.tryon-layer {
+    position: absolute;
+    pointer-events: none;
+    transition: opacity 0.22s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.product-card:hover .img-zoom-container img {
-    transform: scale(1.05);
+/* 3D Curved Carousel Stage */
+.carousel-3d-stage {
+    perspective: 1400px;
+    transform-style: preserve-3d;
 }
 
-/* Keyframes */
+.carousel-3d-card {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease, box-shadow 0.4s ease;
+    transform-style: preserve-3d;
+    will-change: transform, opacity;
+}
+
+/* 3D Flip Card (Video 2 Garment Front <-> Back) */
+.flip3d-scene { perspective: 1400px; }
+.flip3d-card { transform-style: preserve-3d; will-change: transform; }
+.flip3d-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.flip3d-back { transform: rotateY(180deg); }
+
+/* Hanging Rack Physics (Video 2 Replay) */
+.rack-rail {
+    background: linear-gradient(180deg, #1F242D 0%, #525B6B 48%, #0F1218 100%);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.22);
+}
+.rack-hanger-item {
+    transform-origin: 50% 10%;
+    will-change: transform;
+    transition: filter 0.25s ease;
+}
+.rack-track { cursor: grab; scrollbar-width: none; -ms-overflow-style: none; }
+.rack-track::-webkit-scrollbar { display: none; }
+
+/* LitiBaby Style Product Card & Thumbnail Tabs */
+.product-card {
+    transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease;
+}
+.product-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 32px -12px rgba(184, 150, 110, 0.26);
+    border-color: #B8966E;
+}
+
+.liti-pill-tab {
+    border: 1.5px solid #e5e7eb;
+    background: #ffffff;
+    color: #4c4c4c;
+    transition: all 0.2s ease;
+}
+.liti-pill-tab:hover {
+    border-color: #B8966E;
+    color: #B8966E;
+}
+.liti-pill-tab.active {
+    border-color: #B8966E;
+    background: #F7F0E6;
+    color: #7A5B3A;
+    font-weight: 800;
+}
+
+.title-safe { line-height: 1.45; padding-bottom: 2px; }
+
+.cat-btn.active {
+    background-color: #B8966E !important;
+    color: #FFFFFF !important;
+    border-color: #B8966E !important;
+}
+
+@keyframes floatGentle {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-5px); }
+}
+.animate-float-gentle { animation: floatGentle 3.6s ease-in-out infinite; }
+
 @keyframes fadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(6px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
 }
-
-.animate-fade-in, .page-view {
-    animation: fadeIn 0.25s ease-out forwards;
-}
+.animate-fade-in, .page-view { animation: fadeIn 0.25s ease-out forwards; }

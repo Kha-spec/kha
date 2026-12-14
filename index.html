@@ -3,14 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kh_DTS | Fashion Store - Be Yourself | Hải Hậu, Nam Định</title>
-    <!-- Google Fonts: Chuẩn hỗ trợ Tiếng Việt 100% -->
+    <title>Kh_DTS Kids | Thời Trang Trẻ Em 1–6 Tuổi • Thử Đồ 3D Trực Tiếp & Giá Treo</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,700;0,800;0,900;1,800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap&subset=vietnamese" rel="stylesheet">
-    <!-- Tailwind CSS -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,700;0,800;0,900;1,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap&subset=vietnamese" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="styles.css">
     <script>
@@ -18,13 +15,17 @@
             theme: {
                 extend: {
                     colors: {
-                        dark: '#0B0B0B',
-                        darker: '#050505',
-                        card: '#141414',
-                        accent: '#E6E6E6',
-                        neon: '#FFFFFF',
-                        subtext: '#9E9E9E',
-                        bordercol: '#222222',
+                        cream: '#F4F4F4',
+                        sand: '#EAEAEA',
+                        ink: '#1B050B',
+                        muted: '#929292',
+                        coral: '#EB1751',
+                        tealbrand: '#B8966E',
+                        tealbright: '#CBB08E',
+                        sunny: '#F4A261',
+                        mint: '#B8966E',
+                        skykid: '#8C6B47',
+                        borderwarm: '#E5E7EB',
                     },
                     fontFamily: {
                         sans: ['Plus Jakarta Sans', 'sans-serif'],
@@ -35,1475 +36,1030 @@
         }
     </script>
 </head>
-<body class="bg-dark text-white font-sans antialiased selection:bg-white selection:text-black">
+<body class="bg-[#F4F4F4] text-[#4C4C4C] font-sans antialiased selection:bg-[#B8966E] selection:text-white">
 
-    <!-- Top Announcement Bar -->
-    <div id="topAnnouncementBar" class="bg-darker border-b border-bordercol py-2 px-4 text-xs tracking-wider text-center flex items-center justify-center gap-2 text-gray-300">
-        <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-        <span id="topAnnouncementText">FREESHIP TOÀN QUỐC TỪ 2 SẢN PHẨM • GHÉ THỬ ĐỒ TRỰC TIẾP TẠI TT. YÊN ĐỊNH, HẢI HẬU</span>
+    <!-- Top Announcement Bar (Giữ sync cài đặt Admin) -->
+    <div id="topAnnouncementBar" class="bg-[#1B050B] text-white py-1.5 px-4 text-[11px] sm:text-xs tracking-wide text-center flex items-center justify-center gap-2">
+        <span class="inline-block w-2 h-2 rounded-full bg-[#CBB08E] animate-ping"></span>
+        <span id="topAnnouncementText">KH_DTS KIDS • THỜI TRANG TRẺ EM 1–6 TUỔI • PHÒNG THỬ ĐỒ TRỰC TIẾP 3D & GIÁ TREO VẬT LÝ • ĐỔI SIZE 7 NGÀY</span>
     </div>
 
-    <!-- Main Navigation Header -->
-    <header class="sticky top-0 z-40 bg-dark/90 backdrop-blur-md border-b border-bordercol">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-            <!-- Mobile Menu Button -->
-            <button id="mobileMenuBtn" class="lg:hidden text-2xl p-2 text-gray-300 hover:text-white" aria-label="Menu">
-                <i class="fa-solid fa-bars-staggered"></i>
-            </button>
+    <!-- HEADER 2 TẦNG CHUẨN LITIBABY (#B8966E TURQUOISE) -->
+    <header class="sticky top-0 z-40 shadow-sm">
+        <!-- Tầng 1: Thanh Teal Chính (Logo + Tìm Kiếm Trắng Giữa + Hotline + Cửa Hàng + Quản Trị + Giỏ) -->
+        <div class="bg-[#B8966E] text-white">
+            <div class="max-w-[1400px] mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <button id="mobileMenuBtn" class="lg:hidden text-xl p-1.5 text-white" aria-label="Menu">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <a href="#/" class="flex items-center gap-2.5 group">
+                        <div class="bg-white rounded-xl px-2.5 py-1.5 flex items-center gap-2 shadow-sm group-hover:scale-[1.03] transition-transform">
+                            <img id="headerLogoImg" src="assets/logo.png" alt="Kh_DTS Kids" class="h-7 sm:h-8 w-auto object-contain bg-[#1B050B] rounded-lg p-0.5">
+                            <div class="leading-none">
+                                <span class="font-display font-black text-sm sm:text-base text-[#1B050B] block">Kh_DTS</span>
+                                <span class="text-[9px] font-extrabold text-[#EB1751] tracking-wider uppercase">Kids 1–6T</span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
 
-            <!-- Brand Logo -->
-            <a href="#/" class="flex items-center space-x-3 group">
-                <img id="headerLogoImg" src="assets/logo.png" alt="Kh_DTS Logo" class="h-10 sm:h-12 w-auto object-contain transition-transform duration-300 group-hover:scale-105">
-            </a>
+                <!-- Thanh tìm kiếm giữa kiểu LitiBaby -->
+                <form onsubmit="handleHeaderSearch(event)" class="hidden md:flex flex-1 max-w-xl bg-white rounded-full overflow-hidden shadow-sm border border-white/80">
+                    <input id="headerSearchInput" type="text" placeholder="Từ khóa tìm đồ cho bé (VD: áo thun, polo, váy, giày, balo...)" class="flex-1 px-4 py-2 text-xs text-[#1B050B] focus:outline-none">
+                    <button type="submit" class="px-5 bg-[#9E7C55] hover:bg-[#7A5B3A] text-white text-xs font-bold transition-colors">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </button>
+                </form>
 
-            <!-- Desktop Nav Links -->
-            <nav class="hidden lg:flex items-center space-x-6 text-xs font-bold tracking-wider uppercase text-gray-300">
-                <a href="#/" class="nav-link hover:text-white transition-colors duration-200">Trang Chủ</a>
-                <a href="#/shop" class="nav-link hover:text-white transition-colors duration-200">Cửa Hàng & Danh Mục</a>
-                <a href="#/blog" class="nav-link hover:text-white transition-colors duration-200">Cẩm Nang Phối Đồ</a>
-                <a href="#/tracking" class="nav-link hover:text-amber-300 text-amber-400/90 transition-colors duration-200 flex items-center gap-1.5"><i class="fa-solid fa-truck-fast"></i> Tra Cứu Đơn</a>
-                <a href="#/cart" class="nav-link hover:text-white transition-colors duration-200">Giỏ Hàng</a>
-            </nav>
+                <!-- Tiện ích phải -->
+                <div class="flex items-center gap-3 sm:gap-4 text-xs">
+                    <a href="#store" onclick="openZaloModal(); return false;" class="hidden xl:flex items-center gap-2 hover:opacity-90">
+                        <span class="w-8 h-8 rounded-full border border-white/70 flex items-center justify-center"><i class="fa-solid fa-phone-volume"></i></span>
+                        <div class="leading-tight">
+                            <span class="text-[10px] opacity-85 block">Hotline Shop</span>
+                            <strong class="font-extrabold hotline-text text-white">Chưa cập nhật</strong>
+                        </div>
+                    </a>
 
-            <!-- Action Buttons -->
-            <div class="flex items-center space-x-3 sm:space-x-4">
-                <a href="admin.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold tracking-wider uppercase border border-amber-400/40 bg-amber-400/10 hover:bg-amber-400 hover:text-black rounded-full transition-all text-amber-300 shadow-sm" title="Quản trị nội dung website">
-                    <i class="fa-solid fa-sliders"></i>
-                    <span class="hidden md:inline">Quản Trị CMS</span>
-                </a>
-                <a href="#/shop" class="hidden sm:flex items-center gap-2 text-xs uppercase font-bold tracking-wider px-3 py-2 rounded-full bg-white/10 hover:bg-white text-white hover:text-black transition-all">
-                    <i class="fa-solid fa-magnifying-glass"></i>
-                    <span>Tìm đồ</span>
-                </a>
-                <button onclick="openCartDrawer()" class="relative p-2.5 rounded-full bg-card border border-bordercol hover:border-gray-500 transition-colors">
-                    <i class="fa-solid fa-bag-shopping text-base"></i>
-                    <span id="cartCount" class="absolute -top-1 -right-1 bg-white text-black font-extrabold text-[10px] w-5 h-5 rounded-full flex items-center justify-center">0</span>
-                </button>
+                    <a href="#store" onclick="scrollToSection('store')" class="hidden lg:flex items-center gap-1.5 hover:underline font-bold">
+                        <i class="fa-solid fa-location-dot text-sm"></i>
+                        <span>Hải Hậu</span>
+                    </a>
+
+                    <a href="admin.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/40 text-white text-[11px] font-bold transition-colors">
+                        <i class="fa-solid fa-lock"></i>
+                        <span class="hidden sm:inline">Quản Trị</span>
+                    </a>
+
+                    <button onclick="openCartDrawer()" class="relative inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white text-[#1B050B] hover:bg-[#FFF5F7] font-extrabold text-xs shadow transition-colors" aria-label="Giỏ hàng">
+                        <i class="fa-solid fa-cart-shopping text-[#B8966E]"></i>
+                        <span class="hidden sm:inline">Giỏ hàng</span>
+                        <span id="cartCount" class="bg-[#EB1751] text-white font-black text-[10px] min-w-[20px] h-5 px-1 rounded-full flex items-center justify-center">0</span>
+                    </button>
+                </div>
             </div>
         </div>
 
-        <!-- Mobile Drawer Menu -->
-        <div id="mobileMenu" class="hidden lg:hidden bg-darker border-b border-bordercol px-6 py-6 space-y-4">
-            <a href="#/" class="mobile-link block text-base font-semibold uppercase tracking-wider text-gray-300 hover:text-white">Trang Chủ</a>
-            <a href="#/shop" class="mobile-link block text-base font-semibold uppercase tracking-wider text-gray-300 hover:text-white">Cửa Hàng & Danh Mục</a>
-            <a href="#/blog" class="mobile-link block text-base font-semibold uppercase tracking-wider text-gray-300 hover:text-white">Cẩm Nang Phối Đồ (Blog)</a>
-            <a href="#/tracking" class="mobile-link block text-base font-bold uppercase tracking-wider text-amber-400 hover:text-amber-300"><i class="fa-solid fa-truck-fast mr-2"></i>Tra Cứu Đơn Hàng</a>
-            <a href="#/cart" class="mobile-link block text-base font-semibold uppercase tracking-wider text-gray-300 hover:text-white">Giỏ Hàng Của Bạn</a>
-            <a href="admin.html" class="mobile-link flex items-center gap-2 text-base font-bold uppercase tracking-wider text-amber-400 hover:text-amber-300 pt-2 border-t border-bordercol">
-                <i class="fa-solid fa-sliders"></i> Vào Trang Quản Trị CMS
-            </a>
-            <div class="pt-4 border-t border-bordercol flex items-center justify-between text-xs text-subtext">
-                <span>Hotline: <strong class="text-white hotline-text">545654254245</strong></span>
-                <span class="text-emerald-400">Yên Định, Nam Định</span>
+        <!-- Tầng 2: Menu Điều Hướng Trắng (Trang chủ • Sản phẩm • Đồ theo 3 độ tuổi • Giá Treo • Cẩm Nang • Tra Cứu) -->
+        <div class="bg-white border-b border-gray-200">
+            <div class="max-w-[1400px] mx-auto px-4 sm:px-6 hidden lg:flex items-center justify-between py-2 text-xs font-bold text-[#4C4C4C]">
+                <nav class="flex items-center gap-6">
+                    <a href="#/" class="text-[#B8966E] hover:text-[#7A5B3A] flex items-center gap-1.5"><i class="fa-solid fa-shirt"></i> Trang chủ • Studio 3D</a>
+                    <a href="#/shop" class="hover:text-[#B8966E] transition-colors">Tất cả sản phẩm</a>
+                    <button onclick="filterAgeEverywhere('1-2')" class="hover:text-[#EB1751] transition-colors">Bé Tập Đi (1–2T)</button>
+                    <button onclick="filterAgeEverywhere('3-4')" class="hover:text-[#EB1751] transition-colors">Bé Mầm Non (3–4T)</button>
+                    <button onclick="filterAgeEverywhere('5-6')" class="hover:text-[#EB1751] transition-colors">Mẫu Giáo Lớn (5–6T)</button>
+                    <a href="#hangingRackSection" onclick="scrollToSection('hangingRackSection'); return false;" class="hover:text-[#B8966E] transition-colors">Giá Treo Vật Lý</a>
+                    <a href="#/blog" class="hover:text-[#B8966E] transition-colors">Cẩm nang Mẹ & Bé</a>
+                    <a href="#/tracking" class="text-[#EB1751] hover:underline flex items-center gap-1"><i class="fa-solid fa-truck-fast"></i> Tra Cứu Đơn</a>
+                </nav>
+                <span class="text-[11px] font-bold text-[#B8966E] bg-[#F7F0E6] px-3 py-0.5 rounded-full">Freeship đơn từ 2 sản phẩm</span>
             </div>
+        </div>
+
+        <div id="mobileMenu" class="hidden lg:hidden bg-white border-b border-gray-200 px-6 py-4 space-y-3 text-xs font-bold">
+            <a href="#/" class="mobile-link block text-[#B8966E]">Phòng Thử Đồ 3D Trực Tiếp</a>
+            <button onclick="filterAgeEverywhere('1-2'); document.getElementById('mobileMenu').classList.add('hidden');" class="block w-full text-left text-[#4C4C4C]">Đồ Bé Tập Đi (1–2 Tuổi)</button>
+            <button onclick="filterAgeEverywhere('3-4'); document.getElementById('mobileMenu').classList.add('hidden');" class="block w-full text-left text-[#4C4C4C]">Đồ Bé Mầm Non (3–4 Tuổi)</button>
+            <button onclick="filterAgeEverywhere('5-6'); document.getElementById('mobileMenu').classList.add('hidden');" class="block w-full text-left text-[#4C4C4C]">Đồ Bé Mẫu Giáo Lớn (5–6 Tuổi)</button>
+            <a href="#/shop" class="mobile-link block text-[#4C4C4C]">Tất Cả Sản Phẩm</a>
+            <a href="#/blog" class="mobile-link block text-[#4C4C4C]">Cẩm Nang Mẹ & Bé</a>
+            <a href="#/tracking" class="mobile-link block text-[#EB1751]">Tra Cứu Đơn Hàng</a>
+            <a href="admin.html" class="mobile-link block text-[#1B050B] pt-2 border-t">Đăng Nhập Quản Trị</a>
         </div>
     </header>
 
-    <!-- VIEW 1: TRANG CHỦ (HOME VIEW) -->
+    <!-- ====================================================================== -->
+    <!-- VIEW 1: TRANG CHỦ (KẾT HỢP STUDIO THỬ ĐỒ TRỰC TIẾP + BỐ CỤC LITIBABY) -->
+    <!-- ====================================================================== -->
     <div id="view-home" class="page-view">
 
-    <!-- Hero Section (Phong cách Streetwear NEON Reference) -->
-    <section id="hero" class="relative overflow-hidden min-h-[580px] lg:min-h-[680px] flex items-center border-b border-bordercol">
-        <!-- Hero Background Visual -->
-        <div class="absolute inset-0 z-0">
-            <img id="heroBgImg" src="https://images.unsplash.com/photo-1509967419530-da38b4704bc6?auto=format&fit=crop&w=1920&q=80" 
-                 alt="Streetwear Look" 
-                 class="w-full h-full object-cover object-top opacity-35 filter grayscale contrast-125">
-            <div class="absolute inset-0 bg-gradient-to-r from-dark via-dark/80 to-transparent"></div>
-            <div class="absolute inset-0 bg-gradient-to-t from-dark via-transparent to-transparent"></div>
-        </div>
+        <!-- KHU 1: HERO PHÒNG THỬ ĐỒ TRỰC TIẾP ĐA LỚP (TỪ ĐẦU ĐẾN CHÂN BÉ) + TIN TỨC NỔI BẬT KIỂU #main-slide -->
+        <section class="max-w-[1320px] mx-auto px-2 sm:px-4 pt-3 pb-4">
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-3 items-stretch">
 
-        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 w-full">
-            <div class="max-w-2xl">
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-xs tracking-widest uppercase mb-6 font-semibold">
-                    <span class="text-amber-300"><i class="fa-solid fa-bolt"></i></span>
-                    <span id="heroBadgeText">NEW SEASON COLLECTION 2026</span>
-                </div>
-                <h1 class="font-display text-4xl sm:text-6xl lg:text-7xl font-extrabold uppercase tracking-tight leading-none mb-6">
-                    <span id="heroTitleLine1">STREETWEAR.</span><br>
-                    <span id="heroTitleLine2" class="text-transparent bg-clip-text bg-gradient-to-r from-white via-gray-300 to-gray-500">BE YOURSELF.</span>
-                </h1>
-                <p id="heroDescText" class="text-gray-300 text-sm sm:text-base leading-relaxed mb-8 max-w-xl">
-                    Tuyển tập Áo thun Oversize, Hoodie nỉ bông cao cấp & Phụ kiện chuẩn gu Gen Z. Form dáng phóng khoáng, chất vải dày dặn, giá chỉ từ <strong>150k - 250k</strong> cho giới trẻ Nam Định.
-                </p>
-                <div class="flex flex-wrap gap-4 items-center">
-                    <a id="heroBtnShop" href="#products" class="px-8 py-3.5 bg-white text-black font-extrabold text-xs uppercase tracking-widest rounded-none hover:bg-gray-200 transition-all duration-200 transform hover:-translate-y-0.5 shadow-lg">
-                        MUA NGAY (SHOP NOW)
-                    </a>
-                    <a id="heroBtnStore" href="#store" class="px-7 py-3.5 border border-white/30 text-white font-bold text-xs uppercase tracking-widest rounded-none hover:bg-white/10 transition-all duration-200">
-                        GHÉ STORE HẢI HẬU
-                    </a>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Value Proposition Banner (Giống layout tham khảo) -->
-    <section class="border-b border-bordercol bg-darker py-6">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-6 text-center lg:text-left">
-                <div class="flex flex-col lg:flex-row items-center gap-3">
-                    <div class="w-10 h-10 rounded-full bg-card border border-bordercol flex items-center justify-center text-white text-base">
-                        <i class="fa-solid fa-truck-fast"></i>
+                <!-- CỘT TRÁI (9/12): PHÒNG THỬ ĐỒ TRỰC TIẾP KH_DTS (MẶC ĐÚNG MÓN TRONG ẢNH LÊN CƠ THỂ BÉ TỪ ĐẦU ĐẾN CHÂN) -->
+                <div id="studio3dSection" class="xl:col-span-9 bg-[#EAE2D3] rounded-2xl overflow-hidden border border-gray-200 shadow-sm flex flex-col justify-between relative">
+                    <!-- Thanh Chọn Nhóm Tuổi + Giới Tính + Danh Mục ngay đầu Studio -->
+                    <div class="relative z-30 px-3 pt-2.5 pb-1.5 flex flex-wrap items-center justify-between gap-2 bg-white/80 backdrop-blur border-b border-gray-200/80">
+                        <div class="flex items-center gap-1 overflow-x-auto max-w-full">
+                            <span class="text-[10px] font-black uppercase text-[#B8966E] mr-1 hidden sm:inline">Độ tuổi:</span>
+                            <button onclick="setStudioAgeFilter('all')" data-studio-age="all" class="studio-age-btn px-3 py-1 rounded-full text-[11px] font-extrabold whitespace-nowrap transition-all bg-[#B8966E] text-white shadow-sm">Tất Cả 1–6T</button>
+                            <button onclick="setStudioAgeFilter('1-2')" data-studio-age="1-2" class="studio-age-btn px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition-all bg-white border border-gray-200 text-[#4C4C4C] hover:border-[#B8966E]">👶 1–2T (Size 73–80)</button>
+                            <button onclick="setStudioAgeFilter('3-4')" data-studio-age="3-4" class="studio-age-btn px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition-all bg-white border border-gray-200 text-[#4C4C4C] hover:border-[#B8966E]">🧒 3–4T (Size 90–100)</button>
+                            <button onclick="setStudioAgeFilter('5-6')" data-studio-age="5-6" class="studio-age-btn px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition-all bg-white border border-gray-200 text-[#4C4C4C] hover:border-[#B8966E]">🎒 5–6T (Size 110–120)</button>
+                        </div>
+                        <div class="flex items-center gap-1 overflow-x-auto max-w-full">
+                            <button onclick="setStudioGenderFilter('boy')" data-studio-gender="boy" class="studio-gender-btn px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition-all bg-white border border-gray-200 text-[#4C4C4C]">
+                                <i class="fa-solid fa-child text-[#B8966E] mr-1"></i>Bé Trai
+                            </button>
+                            <button onclick="setStudioGenderFilter('girl')" data-studio-gender="girl" class="studio-gender-btn px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition-all bg-white border border-gray-200 text-[#4C4C4C]">
+                                <i class="fa-solid fa-child-dress text-[#EB1751] mr-1"></i>Bé Gái
+                            </button>
+                            <button onclick="resetLiveTryOnOutfit()" title="Mặc lại set gốc" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-gray-100 hover:bg-gray-200 text-[#4C4C4C]">
+                                <i class="fa-solid fa-rotate-left mr-1"></i>Reset đồ
+                            </button>
+                        </div>
                     </div>
+
+                    <!-- Thanh Danh Mục Loại Đồ Nổi Gọn -->
+                    <div class="relative z-30 px-3 py-1.5 flex items-center justify-center gap-1 overflow-x-auto bg-white/45 backdrop-blur-sm">
+                        <button onclick="setStudioCategory('all')" data-studio-cat="all" class="studio-cat-btn px-3 py-0.5 rounded-full text-[11px] font-extrabold whitespace-nowrap transition-all bg-[#1B050B] text-white">Tất cả món</button>
+                        <button onclick="setStudioCategory('tops')" data-studio-cat="tops" class="studio-cat-btn px-3 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap transition-all text-[#4C4C4C] hover:text-[#1B050B]">Áo Thun & Polo</button>
+                        <button onclick="setStudioCategory('bottoms')" data-studio-cat="bottoms" class="studio-cat-btn px-3 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap transition-all text-[#4C4C4C] hover:text-[#1B050B]">Quần & Chân Váy</button>
+                        <button onclick="setStudioCategory('outerwear')" data-studio-cat="outerwear" class="studio-cat-btn px-3 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap transition-all text-[#4C4C4C] hover:text-[#1B050B]">Hoodie Tai Gấu</button>
+                        <button onclick="setStudioCategory('shoes')" data-studio-cat="shoes" class="studio-cat-btn px-3 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap transition-all text-[#4C4C4C] hover:text-[#1B050B]">Giày Bé</button>
+                        <button onclick="setStudioCategory('accessory')" data-studio-cat="accessory" class="studio-cat-btn px-3 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap transition-all text-[#4C4C4C] hover:text-[#1B050B]">Mũ & Balo</button>
+                    </div>
+
+                    <!-- KHUNG SÂN KHẤU TOÀN THÂN TỪ ĐẦU ĐẾN CHÂN (KHÔNG CẮT CHỮ KH_DTS HAY GIÀY BÉ!) -->
+                    <div id="studioUnifiedLayer" class="relative w-full flex-1 flex items-center justify-center bg-[#E7DFCF] overflow-hidden">
+                        <div class="tryon-stage-frame w-full max-h-[540px] sm:max-h-[580px] mx-auto">
+                            <!-- Lớp 0: Ảnh Người Thật Toàn Thân Kh_DTS mặc sẵn áo chuẩn dáng -->
+                            <img id="studioStageBg" src="assets/products/full-p1-sky.jpg" alt="Kh_DTS Kids Studio" class="w-full h-full object-contain select-none">
+
+                            <!-- Các lớp quần / váy / giày / balo / mũ khớp 1:1 lên cơ thể bé thật -->
+                            <div id="tryonOutfitScaler" class="absolute inset-0 pointer-events-none" style="transform-origin: 50% 85%; transform: scale(1);">
+                                <!-- Lớp 1: Balo đeo gọn sau vai/tay bé -->
+                                <img id="tryonSlotBag" alt="" class="tryon-layer inset-0 w-full h-full object-contain hidden" style="z-index:4;">
+                                <!-- Lớp 2: Quần Short / Chân Váy xếp ly thật đúng nếp gấp -->
+                                <img id="tryonSlotBottom" alt="" class="tryon-layer inset-0 w-full h-full object-contain hidden" style="z-index:5;">
+                                <!-- Lớp 3: Đôi Giày quai dán ngay trên bàn chân bé -->
+                                <img id="tryonSlotShoes" alt="" class="tryon-layer inset-0 w-full h-full object-contain hidden" style="z-index:6;">
+                                <!-- Lớp 4: Mũ lưỡi trai đội đỉnh đầu bé -->
+                                <img id="tryonSlotHat" alt="" class="tryon-layer hidden" style="left:49.9%; top:20.3%; width:6.4%; transform:translateX(-50%); z-index:7;">
+                            </div>
+
+                            <!-- Carousel 3D lướt chọn sản phẩm thử trực tiếp hai bên bé -->
+                            <div id="studioCarouselStage" class="carousel-3d-stage absolute inset-x-0 top-[48%] -translate-y-1/2 h-56 sm:h-64 pointer-events-none z-20"></div>
+
+                            <!-- Badge Hiển Thị Bộ Đồ Đang Phối (góc trái trên) -->
+                            <div id="tryonActiveOutfitBadge" class="hidden sm:flex items-center gap-1.5 glass-surface px-3 py-1 rounded-full text-[11px] font-bold text-[#1B050B] absolute left-3 top-3 z-20">
+                                <span class="w-2 h-2 rounded-full bg-[#B8966E]"></span>
+                                <span id="studioAgeBadgeLabel">1–6 Tuổi • Đủ 3 Form Riêng</span>
+                            </div>
+
+                            <!-- Nút Trước / Tiếp -->
+                            <button onclick="shiftStudioCarousel(-1)" class="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/90 hover:bg-[#B8966E] hover:text-white text-[#1B050B] flex items-center justify-center shadow-md transition-all" aria-label="Mẫu trước">
+                                <i class="fa-solid fa-chevron-left text-xs"></i>
+                            </button>
+                            <button onclick="shiftStudioCarousel(1)" class="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/90 hover:bg-[#B8966E] hover:text-white text-[#1B050B] flex items-center justify-center shadow-md transition-all" aria-label="Mẫu tiếp">
+                                <i class="fa-solid fa-chevron-right text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Thanh Dock Điều Khiển Nằm Gọn Bên Dưới Sân Khấu (KHÔNG BAO GIỜ CHE CHÂN/GIÀY BÉ!) -->
+                    <div class="relative z-30 bg-white border-t border-gray-200 px-3 sm:px-5 py-2.5 flex flex-col lg:flex-row items-center justify-between gap-2.5">
+                        <div class="flex items-center gap-2.5 w-full lg:w-auto min-w-0">
+                            <img id="studioDockThumb" src="assets/products/p1-front-sky.png" alt="Preview" class="w-11 h-11 rounded-xl object-contain bg-[#F8F9FA] border border-gray-200 p-0.5 flex-shrink-0">
+                            <div class="min-w-0 flex-1">
+                                <div id="studioActiveName" class="font-display font-extrabold text-xs sm:text-sm text-[#1B050B] truncate title-safe">Áo Thun Cotton Bé Trai 'Sunny Bear 26' (3–4T)</div>
+                                <div class="flex items-center gap-2 text-xs">
+                                    <span id="studioActivePrice" class="font-black text-[#EB1751]">119.000 đ</span>
+                                    <span class="text-gray-300">•</span>
+                                    <span id="studioActiveColorLabel" class="text-[11px] font-bold text-[#4C4C4C] truncate">Xanh Biển Nhạt • 3–4 Tuổi</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-center gap-3">
+                            <div class="flex items-center gap-1">
+                                <span class="text-[10px] font-extrabold uppercase text-[#929292]">Size:</span>
+                                <div id="studioSizeSelector" class="flex items-center gap-1"></div>
+                            </div>
+                            <div class="flex items-center gap-1.5 pl-2 border-l border-gray-200">
+                                <span class="text-[10px] font-extrabold uppercase text-[#929292]">Màu:</span>
+                                <div id="studioColorSelector" class="flex items-center gap-1.5"></div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2 w-full lg:w-auto justify-end">
+                            <button onclick="openInspectorForActiveStudio()" class="px-3.5 py-2 rounded-full border border-gray-300 hover:border-[#B8966E] hover:text-[#B8966E] bg-white text-xs font-bold text-[#1B050B] transition-colors whitespace-nowrap">
+                                <i class="fa-solid fa-rotate mr-1 text-[#B8966E]"></i> Lật 3D
+                            </button>
+                            <button onclick="addActiveStudioToCart()" class="px-5 py-2 rounded-full bg-[#B8966E] hover:bg-[#9E7C55] text-white text-xs font-extrabold uppercase tracking-wider shadow-sm transition-colors whitespace-nowrap flex items-center gap-1.5">
+                                <i class="fa-solid fa-cart-plus"></i> Thêm Giỏ
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CỘT PHẢI (3/12): BẢNG TIN TỨC & COMBO ĐỘ TUỔI KIỂU LITIBABY -->
+                <aside class="xl:col-span-3 bg-white rounded-2xl border border-gray-200 p-4 flex flex-col justify-between shadow-sm">
                     <div>
-                        <h4 class="text-xs font-bold uppercase tracking-wider">FREESHIP TỪ 2 ĐƠN</h4>
-                        <p class="text-[11px] text-subtext">Giao nhanh toàn quốc & nội tỉnh</p>
+                        <div class="flex items-center justify-between pb-3 mb-3 border-b border-gray-100">
+                            <h2 class="font-display font-extrabold text-sm uppercase text-[#1B050B] flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-[#B8966E] animate-pulse"></span>
+                                TIN TỨC & CẨM NANG
+                            </h2>
+                            <a href="#/blog" class="text-[11px] font-bold text-[#B8966E] hover:underline">Xem tất cả</a>
+                        </div>
+                        <div id="heroNewsWidgetList" class="space-y-3"></div>
                     </div>
-                </div>
-                <div class="flex flex-col lg:flex-row items-center gap-3">
-                    <div class="w-10 h-10 rounded-full bg-card border border-bordercol flex items-center justify-center text-white text-base">
-                        <i class="fa-solid fa-shirt"></i>
+
+                    <!-- Khối Ưu Điểm / Tin Cậy "Chỉ có tại Kh_DTS" chuẩn LitiBaby -->
+                    <div class="mt-4 pt-3 border-t border-gray-100 space-y-2 text-[11px]">
+                        <div class="font-extrabold uppercase text-[#B8966E] tracking-wide">Chỉ có tại Kh_DTS Kids:</div>
+                        <div class="flex items-center gap-2 text-[#4C4C4C]"><i class="fa-solid fa-shield-heart text-[#B8966E] w-4"></i> 100% Cotton an toàn cho bé 1–6T</div>
+                        <div class="flex items-center gap-2 text-[#4C4C4C]"><i class="fa-solid fa-shirt text-[#EB1751] w-4"></i> Thử trực tiếp sản phẩm lên người bé</div>
+                        <div class="flex items-center gap-2 text-[#4C4C4C]"><i class="fa-solid fa-arrows-rotate text-[#B8966E] w-4"></i> Đổi size miễn phí trong 7 ngày</div>
+                        <div class="flex items-center gap-2 text-[#4C4C4C]"><i class="fa-solid fa-truck-fast text-[#EB1751] w-4"></i> Ship hỏa tốc Hải Hậu • Toàn quốc</div>
                     </div>
-                    <div>
-                        <h4 class="text-xs font-bold uppercase tracking-wider">COTTON 100% 2 CHIỀU</h4>
-                        <p class="text-[11px] text-subtext">Định lượng 250gsm dày dặn, mịn mát</p>
-                    </div>
-                </div>
-                <div class="flex flex-col lg:flex-row items-center gap-3">
-                    <div class="w-10 h-10 rounded-full bg-card border border-bordercol flex items-center justify-center text-white text-base">
-                        <i class="fa-solid fa-arrows-rotate"></i>
-                    </div>
-                    <div>
-                        <h4 class="text-xs font-bold uppercase tracking-wider">ĐỔI TRẢ 7 NGÀY</h4>
-                        <p class="text-[11px] text-subtext">Hỗ trợ đổi size nếu mặc không vừa</p>
-                    </div>
-                </div>
-                <div class="flex flex-col lg:flex-row items-center gap-3">
-                    <div class="w-10 h-10 rounded-full bg-card border border-bordercol flex items-center justify-center text-white text-base">
-                        <i class="fa-solid fa-shop"></i>
-                    </div>
-                    <div>
-                        <h4 class="text-xs font-bold uppercase tracking-wider">THỬ ĐỒ TẠI HẢI HẬU</h4>
-                        <p class="text-[11px] text-subtext">Cửa hàng ngay TT. Yên Định</p>
-                    </div>
-                </div>
+                </aside>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <!-- Shop By Category Section (3 danh mục chính: Áo thun, Hoodie, Phụ kiện) -->
-    <section id="categories" class="py-16 lg:py-24 border-b border-bordercol">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center max-w-xl mx-auto mb-12">
-                <span class="text-xs font-bold tracking-widest text-subtext uppercase">KHÁM PHÁ THEO DANH MỤC</span>
-                <h2 class="font-display text-3xl sm:text-4xl font-extrabold uppercase tracking-tight mt-1">SHOP BY CATEGORY</h2>
-            </div>
-
-            <div id="categoryCardsContainer" class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <!-- Sẽ được tải động hoặc dự phòng từ app.js -->
-            </div>
-        </div>
-    </section>
-        </div>
-    </section>
-
-    <!-- Trending Now / Product Showcase Section -->
-    <section id="products" class="py-16 lg:py-24 border-b border-bordercol">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
-                <div>
-                    <span class="text-xs font-bold tracking-widest text-subtext uppercase">BEST SELLERS & NEW DROPS</span>
-                    <h2 class="font-display text-3xl sm:text-4xl font-extrabold uppercase tracking-tight mt-1">TRENDING NOW</h2>
-                    <p class="text-xs text-gray-400 mt-1">Các mẫu hot trend học sinh - sinh viên Nam Định săn đón nhiều nhất</p>
+        <!-- KHU 2: DANH MỤC NỔI BẬT (BỐ CỤC Ô VUÔNG + ĐỘ TUỔI KIỂU #mew_cate_1 LITIBABY) -->
+        <section class="max-w-[1400px] mx-auto px-2 sm:px-4 pb-4">
+            <div class="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5 shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="font-display font-extrabold text-base sm:text-lg uppercase text-[#1B050B]">DANH MỤC NỔI BẬT</h2>
+                    <span class="text-xs font-bold text-[#B8966E]">Chọn nhanh theo độ tuổi & món đồ bé</span>
                 </div>
-
-                <!-- Filter Tabs -->
-                <div class="flex flex-wrap gap-2 text-xs font-semibold uppercase tracking-wider">
-                    <button onclick="filterCategory('all')" class="cat-btn active px-4 py-2 border border-white bg-white text-black transition-all" data-category="all">Tất cả</button>
-                    <button onclick="filterCategory('tshirt')" class="cat-btn px-4 py-2 border border-bordercol bg-card text-gray-300 hover:border-gray-500 transition-all" data-category="tshirt">Áo thun</button>
-                    <button onclick="filterCategory('hoodie')" class="cat-btn px-4 py-2 border border-bordercol bg-card text-gray-300 hover:border-gray-500 transition-all" data-category="hoodie">Hoodie</button>
-                    <button onclick="filterCategory('accessory')" class="cat-btn px-4 py-2 border border-bordercol bg-card text-gray-300 hover:border-gray-500 transition-all" data-category="accessory">Phụ kiện</button>
-                </div>
-            </div>
-
-            <!-- Product Grid -->
-            <div id="productGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
-                <!-- Rendered dynamically by app.js -->
-            </div>
-        </div>
-    </section>
-
-    <!-- Promo Banner Drop (Like NEON reference) -->
-    <section class="py-12 border-b border-bordercol bg-darker">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div id="promoCardsContainer" class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <!-- Rendered dynamically by app.js -->
-            </div>
-        </div>
-    </section>
-
-    <!-- Interactive Size Guide Section (Đặc biệt cho khách mua online) -->
-    <section id="size-guide" class="py-16 lg:py-24 border-b border-bordercol bg-dark">
-        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="bg-card border border-bordercol p-6 sm:p-10 rounded-none">
-                <div class="text-center max-w-lg mx-auto mb-8">
-                    <span class="text-xs font-bold tracking-widest text-subtext uppercase">TOOL TỰ ĐỘNG</span>
-                    <h2 class="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-tight mt-1">CHECK SIZE FORM STREETWEAR</h2>
-                    <p class="text-xs text-gray-400 mt-2">Nhập chiều cao và cân nặng để Kh_DTS gợi ý size mặc chuẩn form (Oversize / Vừa vặn) cho bạn.</p>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-                    <div>
-                        <label class="block text-xs uppercase font-bold text-gray-300 mb-2">Chiều cao của bạn (cm):</label>
-                        <input type="number" id="userHeight" placeholder="Ví dụ: 170" class="w-full bg-darker border border-bordercol px-4 py-3 text-sm focus:border-white focus:outline-none transition-colors">
-                    </div>
-                    <div>
-                        <label class="block text-xs uppercase font-bold text-gray-300 mb-2">Cân nặng của bạn (kg):</label>
-                        <input type="number" id="userWeight" placeholder="Ví dụ: 62" class="w-full bg-darker border border-bordercol px-4 py-3 text-sm focus:border-white focus:outline-none transition-colors">
-                    </div>
-                </div>
-
-                <div class="text-center">
-                    <button onclick="calculateSize()" class="w-full sm:w-auto px-8 py-3.5 bg-white text-black font-extrabold text-xs uppercase tracking-widest hover:bg-gray-200 transition-colors">
-                        XEM GỢI Ý SIZE CỦA BẠN
+                <div class="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-2.5 sm:gap-3 text-center">
+                    <button onclick="scrollToSection('sectionBoyGrid')" class="group p-2.5 rounded-xl bg-[#FFF5F7] hover:bg-[#FFE4EC] border border-[#FFD1DF] transition-all flex flex-col items-center">
+                        <img src="assets/products/p1-front-coral.png" alt="Giá tốt" class="w-14 h-14 object-contain mb-1.5 group-hover:scale-110 transition-transform">
+                        <span class="text-[11px] font-extrabold text-[#EB1751] leading-tight">🔥 GIÁ TỐT</span>
+                    </button>
+                    <button onclick="filterAgeEverywhere('1-2')" class="group p-2.5 rounded-xl bg-[#F8FAFC] hover:bg-[#F7F0E6] border border-gray-100 hover:border-[#B8966E] transition-all flex flex-col items-center">
+                        <img src="assets/products/p1-front.png" alt="Bé 1-2T" class="w-14 h-14 object-contain mb-1.5 group-hover:scale-110 transition-transform">
+                        <span class="text-[11px] font-bold text-[#4C4C4C] leading-tight">Bé 1–2 Tuổi</span>
+                    </button>
+                    <button onclick="filterAgeEverywhere('3-4')" class="group p-2.5 rounded-xl bg-[#F8FAFC] hover:bg-[#F7F0E6] border border-gray-100 hover:border-[#B8966E] transition-all flex flex-col items-center">
+                        <img src="assets/products/p2-front.png" alt="Bé 3-4T" class="w-14 h-14 object-contain mb-1.5 group-hover:scale-110 transition-transform">
+                        <span class="text-[11px] font-bold text-[#4C4C4C] leading-tight">Bé 3–4 Tuổi</span>
+                    </button>
+                    <button onclick="filterAgeEverywhere('5-6')" class="group p-2.5 rounded-xl bg-[#F8FAFC] hover:bg-[#F7F0E6] border border-gray-100 hover:border-[#B8966E] transition-all flex flex-col items-center">
+                        <img src="assets/products/p3-front.png" alt="Bé 5-6T" class="w-14 h-14 object-contain mb-1.5 group-hover:scale-110 transition-transform">
+                        <span class="text-[11px] font-bold text-[#4C4C4C] leading-tight">Bé 5–6 Tuổi</span>
+                    </button>
+                    <button onclick="quickJumpCategory('tops')" class="group p-2.5 rounded-xl bg-[#F8FAFC] hover:bg-[#F7F0E6] border border-gray-100 hover:border-[#B8966E] transition-all flex flex-col items-center">
+                        <img src="assets/products/p1-front-mint.png" alt="Áo bé" class="w-14 h-14 object-contain mb-1.5 group-hover:scale-110 transition-transform">
+                        <span class="text-[11px] font-bold text-[#4C4C4C] leading-tight">Áo Thun & Polo</span>
+                    </button>
+                    <button onclick="quickJumpCategory('bottoms')" class="group p-2.5 rounded-xl bg-[#F8FAFC] hover:bg-[#F7F0E6] border border-gray-100 hover:border-[#B8966E] transition-all flex flex-col items-center">
+                        <img src="assets/products/p4-front.png" alt="Quần & Váy" class="w-14 h-14 object-contain mb-1.5 group-hover:scale-110 transition-transform">
+                        <span class="text-[11px] font-bold text-[#4C4C4C] leading-tight">Quần & Váy</span>
+                    </button>
+                    <button onclick="quickJumpCategory('outerwear')" class="group p-2.5 rounded-xl bg-[#F8FAFC] hover:bg-[#F7F0E6] border border-gray-100 hover:border-[#B8966E] transition-all flex flex-col items-center">
+                        <img src="assets/products/p6-front.png" alt="Hoodie" class="w-14 h-14 object-contain mb-1.5 group-hover:scale-110 transition-transform">
+                        <span class="text-[11px] font-bold text-[#4C4C4C] leading-tight">Hoodie Tai Gấu</span>
+                    </button>
+                    <button onclick="quickJumpCategory('shoes')" class="group p-2.5 rounded-xl bg-[#F8FAFC] hover:bg-[#F7F0E6] border border-gray-100 hover:border-[#B8966E] transition-all flex flex-col items-center">
+                        <img src="assets/products/p7-front.png" alt="Giày bé" class="w-14 h-14 object-contain mb-1.5 group-hover:scale-110 transition-transform">
+                        <span class="text-[11px] font-bold text-[#4C4C4C] leading-tight">Giày Sneaker</span>
+                    </button>
+                    <button onclick="quickJumpCategory('accessory')" class="group p-2.5 rounded-xl bg-[#F8FAFC] hover:bg-[#F7F0E6] border border-gray-100 hover:border-[#B8966E] transition-all flex flex-col items-center">
+                        <img src="assets/products/p9-front.png" alt="Mũ & Balo" class="w-14 h-14 object-contain mb-1.5 group-hover:scale-110 transition-transform">
+                        <span class="text-[11px] font-bold text-[#4C4C4C] leading-tight">Mũ & Balo</span>
                     </button>
                 </div>
+            </div>
+        </section>
 
-                <div id="sizeResult" class="hidden mt-6 p-4 bg-darker border border-gray-700 text-center animate-fade-in">
-                    <p class="text-xs text-subtext uppercase tracking-wider mb-1">Size đề xuất cho form áo Kh_DTS:</p>
-                    <div id="recommendedSizeText" class="text-2xl font-black text-white font-display">SIZE L</div>
-                    <p id="sizeAdviceText" class="text-xs text-gray-300 mt-1">Form mặc rộng rãi chuẩn Streetwear. Nếu thích mặc vừa người hãy chọn Size M.</p>
+        <!-- KHU 3: GIÁ TREO VẬT LÝ 3D REPLAY (VIDEO 2) -->
+        <section id="hangingRackSection" class="max-w-[1400px] mx-auto px-2 sm:px-4 pb-4">
+            <div class="bg-white rounded-2xl border border-gray-200 p-5 sm:p-7 shadow-sm relative">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-5 gap-3">
+                    <div>
+                        <span class="text-[11px] font-extrabold tracking-widest text-[#B8966E] uppercase">KH_DTS HANGING RACK • LẮC LƯ VẬT LÝ</span>
+                        <h2 class="font-display font-black text-xl sm:text-2xl text-[#1B050B]">GIÁ TREO QUẦN ÁO TRẺ EM (1–6 TUỔI)</h2>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="scrollHangingRack(-320)" class="w-9 h-9 rounded-full border border-gray-200 hover:border-[#B8966E] hover:text-[#B8966E] flex items-center justify-center"><i class="fa-solid fa-chevron-left text-xs"></i></button>
+                        <button onclick="scrollHangingRack(320)" class="w-9 h-9 rounded-full border border-gray-200 hover:border-[#B8966E] hover:text-[#B8966E] flex items-center justify-center"><i class="fa-solid fa-chevron-right text-xs"></i></button>
+                    </div>
                 </div>
 
-                <!-- Bảng thông số chuẩn -->
-                <div class="mt-8 pt-6 border-t border-bordercol">
-                    <div class="text-xs font-bold uppercase text-gray-400 mb-3 text-center">Bảng thông số tham khảo</div>
-                    <div class="grid grid-cols-3 gap-2 text-center text-xs">
-                        <div class="p-3 bg-darker border border-bordercol">
-                            <span class="font-extrabold block text-sm">SIZE M</span>
-                            <span class="text-subtext text-[11px]">1m55 - 1m68<br>45kg - 58kg</span>
+                <div class="relative pt-2">
+                    <div class="h-[2px] w-full bg-zinc-900 relative z-0"></div>
+                    <div id="hangingRackTrack" class="rack-track flex items-start justify-start 2xl:justify-center gap-2 sm:gap-4 overflow-x-auto pb-4 -mt-[5px] px-2 select-none relative z-10"></div>
+                </div>
+
+                <div id="rackBottomSummary" class="mt-3 pt-4 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="text-center sm:text-left">
+                        <h3 id="rackActiveName" class="font-display font-extrabold text-base sm:text-lg text-[#1B050B]">Áo Thun Cotton Bé Trai</h3>
+                        <div class="flex items-center justify-center sm:justify-start gap-2 mt-0.5">
+                            <span id="rackActivePrice" class="font-black text-base text-[#EB1751]">119.000 đ</span>
+                            <span class="text-gray-300">•</span>
+                            <span id="rackActiveDesc" class="text-xs text-[#929292]">Cotton 100% cho bé 1–6 tuổi</span>
                         </div>
-                        <div class="p-3 bg-darker border border-bordercol">
-                            <span class="font-extrabold block text-sm">SIZE L</span>
-                            <span class="text-subtext text-[11px]">1m69 - 1m77<br>59kg - 72kg</span>
-                        </div>
-                        <div class="p-3 bg-darker border border-bordercol">
-                            <span class="font-extrabold block text-sm">SIZE XL</span>
-                            <span class="text-subtext text-[11px]">1m78 - 1m85<br>73kg - 85kg</span>
-                        </div>
+                        <div id="rackPagerDots" class="flex items-center justify-center sm:justify-start gap-1.5 mt-2.5"></div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-center gap-3">
+                        <div id="rackActiveSwatches" class="flex items-center gap-1.5"></div>
+                        <button onclick="tryRackActiveOnKid()" class="px-4 py-2 rounded-full border border-[#B8966E] text-[#B8966E] hover:bg-[#B8966E] hover:text-white text-xs font-extrabold uppercase transition-colors whitespace-nowrap">
+                            <i class="fa-solid fa-shirt mr-1"></i> Thử Lên Bé
+                        </button>
+                        <button id="rackInspectBtn" onclick="openInspectorForRackActive()" class="px-5 py-2 rounded-full bg-[#1B050B] hover:bg-[#EB1751] text-white text-xs font-extrabold uppercase tracking-wider transition-colors whitespace-nowrap shadow">
+                            Mở & Xoay 3D <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
                     </div>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <!-- Physical Store / Showroom Hải Hậu Section -->
-    <section id="store" class="py-16 lg:py-24 border-b border-bordercol bg-darker">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
-                <div>
-                    <span class="text-xs font-bold tracking-widest text-subtext uppercase">OFFLINE EXPERIENCE</span>
-                    <h2 class="font-display text-3xl sm:text-4xl font-extrabold uppercase tracking-tight mt-1 mb-6">
-                        GHÉ STORE KH_DTS TẠI YÊN ĐỊNH, HẢI HẬU
-                    </h2>
-                    <p class="text-gray-300 text-sm leading-relaxed mb-6">
-                        Mời bạn ghé trực tiếp cửa hàng để trải nghiệm tận tay chất vải Cotton 100% 2 chiều, thử chuẩn từng form áo trên người và nhận tư vấn mix & match outfit cực chất từ đội ngũ Kh_DTS.
-                    </p>
-
-                    <div class="space-y-4 text-sm text-gray-300 mb-8">
-                        <div class="flex items-start gap-3">
-                            <i class="fa-solid fa-location-dot mt-1 text-white text-base"></i>
-                            <div>
-                                <strong class="text-white block">Địa chỉ Showroom:</strong>
-                                <span id="storeAddressText">Thị trấn Yên Định, huyện Hải Hậu, tỉnh Nam Định</span>
-                            </div>
-                        </div>
-                        <div class="flex items-start gap-3">
-                            <i class="fa-solid fa-clock mt-1 text-white text-base"></i>
-                            <div>
-                                <strong class="text-white block">Giờ mở cửa:</strong>
-                                <span id="storeHoursText">08:30 – 22:00 (Mở cửa tất cả các ngày trong tuần)</span>
-                            </div>
-                        </div>
-                        <div class="flex items-start gap-3">
-                            <i class="fa-solid fa-phone mt-1 text-white text-base"></i>
-                            <div>
-                                <strong class="text-white block">Hotline đặt hàng & giữ đồ:</strong>
-                                <a id="storeHotlineLink" href="tel:545654254245" class="text-white font-bold hover:underline hotline-text">545654254245</a>
-                            </div>
-                        </div>
+        <!-- KHU 4: BỘ SƯU TẬP BOY (BÉ TRAI) — CHUẨN MODULE LITIBABY -->
+        <section id="sectionBoyGrid" class="max-w-[1400px] mx-auto px-2 sm:px-4 pb-4">
+            <div class="bg-white rounded-2xl border border-gray-200 p-4 sm:p-6 shadow-sm">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 mb-5 border-b border-gray-100">
+                    <div>
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#B8966E]">THỜI TRANG BÉ TRAI • 1–6 TUỔI</span>
+                        <h2 class="font-display font-black text-xl sm:text-2xl text-[#1B050B]">BOY <span class="text-sm font-bold text-[#929292] ml-1">(Áo Thun • Polo • Short Kaki • Sneaker)</span></h2>
                     </div>
-
-                    <div class="flex flex-wrap gap-3">
-                        <a id="storeCallBtn" href="tel:545654254245" class="px-6 py-3 bg-white text-black font-extrabold text-xs uppercase tracking-widest hover:bg-gray-200 transition-colors hotline-href">
-                            <i class="fa-solid fa-phone mr-2"></i> GỌI HOTLINE
-                        </a>
-                        <button onclick="openZaloModal()" class="px-6 py-3 border border-bordercol bg-card hover:border-gray-400 text-white font-bold text-xs uppercase tracking-widest transition-colors">
-                            <i class="fa-solid fa-comments mr-2"></i> CHAT ZALO NGAY
+                    <!-- Pill Tabs có ảnh thumbnail kiểu LitiBaby -->
+                    <div id="boySectionTabs" class="flex items-center gap-2 overflow-x-auto pb-1">
+                        <button onclick="setBoySectionFilter('all')" data-boy-tab="all" class="liti-pill-tab active px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5 whitespace-nowrap">
+                            <img src="assets/products/p1-front-sky.png" class="w-6 h-6 object-contain"> All
+                        </button>
+                        <button onclick="setBoySectionFilter('age:1-2')" data-boy-tab="age:1-2" class="liti-pill-tab px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5 whitespace-nowrap">
+                            <img src="assets/products/p1-front.png" class="w-6 h-6 object-contain"> Bé 1–2T
+                        </button>
+                        <button onclick="setBoySectionFilter('age:3-4')" data-boy-tab="age:3-4" class="liti-pill-tab px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5 whitespace-nowrap">
+                            <img src="assets/products/p4-front.png" class="w-6 h-6 object-contain"> Bé 3–4T
+                        </button>
+                        <button onclick="setBoySectionFilter('age:5-6')" data-boy-tab="age:5-6" class="liti-pill-tab px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5 whitespace-nowrap">
+                            <img src="assets/products/p3-front.png" class="w-6 h-6 object-contain"> Bé 5–6T
+                        </button>
+                        <button onclick="setBoySectionFilter('cat:tops')" data-boy-tab="cat:tops" class="liti-pill-tab px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5 whitespace-nowrap">
+                            <img src="assets/products/p1-front-coral.png" class="w-6 h-6 object-contain"> Áo
+                        </button>
+                        <button onclick="setBoySectionFilter('cat:bottoms')" data-boy-tab="cat:bottoms" class="liti-pill-tab px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5 whitespace-nowrap">
+                            <img src="assets/products/p4-front-olive.png" class="w-6 h-6 object-contain"> Quần Short
                         </button>
                     </div>
                 </div>
 
-                <!-- Store Image / Visual -->
-                <div class="relative overflow-hidden border border-bordercol bg-card aspect-video lg:aspect-square">
-                    <img id="storeImgVisual" src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1000&q=80" 
-                         alt="Store Kh_DTS Yen Dinh Hai Hau" 
-                         class="w-full h-full object-cover filter grayscale contrast-125">
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-6">
-                        <div>
-                            <span id="storeBadgeVisual" class="text-[10px] font-bold tracking-widest bg-white text-black px-2 py-0.5 uppercase">FLAGSHIP STORE</span>
-                            <h4 id="storeTitleVisual" class="font-display text-xl font-bold uppercase tracking-wide mt-1">KH_DTS YÊN ĐỊNH</h4>
-                            <p id="storeSubtitleVisual" class="text-xs text-gray-300">Không gian mua sắm streetwear dành riêng cho giới trẻ Nam Định</p>
+                <div id="boyGridContainer" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3 sm:gap-4"></div>
+
+                <div class="mt-5 pt-4 border-t border-gray-100 text-center">
+                    <a href="#/shop" onclick="setShopCategory('all')" class="inline-block w-full py-2.5 rounded-xl bg-[#F8F9FA] hover:bg-[#B8966E] hover:text-white text-xs font-extrabold uppercase tracking-wider text-[#4C4C4C] transition-colors">
+                        XEM TẤT CẢ ĐỒ BÉ TRAI ++
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- KHU 5: DẢI BANNER SĂN SALE & PHÂN NHÓM ĐỘ TUỔI GIỮA TRANG (KIỂU #banner_1 LITIBABY) -->
+        <section id="products" class="max-w-[1400px] mx-auto px-2 sm:px-4 pb-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+                <button onclick="filterAgeEverywhere('1-2')" class="rounded-2xl overflow-hidden bg-gradient-to-br from-[#FFF4EC] to-[#FFE1E9] border border-[#FFC9D8] p-4 text-left hover:shadow-md transition-all flex items-center gap-3">
+                    <img src="assets/products/p7-front.png" class="w-16 h-16 object-contain flex-shrink-0">
+                    <div>
+                        <span class="text-[10px] font-black uppercase text-[#EB1751]">1–2 TUỔI • SIZE 73–80</span>
+                        <div class="font-display font-extrabold text-sm text-[#1B050B]">BÉ TẬP ĐI • 8–11KG</div>
+                        <div class="text-[11px] text-[#4C4C4C]">Cotton êm bụng • Giày tập đi</div>
+                    </div>
+                </button>
+                <button onclick="filterAgeEverywhere('3-4')" class="rounded-2xl overflow-hidden bg-gradient-to-br from-[#F7F0E6] to-[#E6D5BF] border border-[#E6D5BF] p-4 text-left hover:shadow-md transition-all flex items-center gap-3">
+                    <img src="assets/products/p9-front.png" class="w-16 h-16 object-contain flex-shrink-0">
+                    <div>
+                        <span class="text-[10px] font-black uppercase text-[#B8966E]">3–4 TUỔI • SIZE 90–100</span>
+                        <div class="font-display font-extrabold text-sm text-[#1B050B]">BÉ MẦM NON • 11–17KG</div>
+                        <div class="text-[11px] text-[#4C4C4C]">Áo cộc • Váy • Balo đi lớp</div>
+                    </div>
+                </button>
+                <button onclick="filterAgeEverywhere('5-6')" class="rounded-2xl overflow-hidden bg-gradient-to-br from-[#F7EFE4] to-[#ECE0CE] border border-[#DFCBB1] p-4 text-left hover:shadow-md transition-all flex items-center gap-3">
+                    <img src="assets/products/p6-front.png" class="w-16 h-16 object-contain flex-shrink-0">
+                    <div>
+                        <span class="text-[10px] font-black uppercase text-[#8C6B47]">5–6 TUỔI • SIZE 110–120</span>
+                        <div class="font-display font-extrabold text-sm text-[#1B050B]">MẪU GIÁO LỚN • 17–24KG</div>
+                        <div class="text-[11px] text-[#4C4C4C]">Polo • Hoodie • Sneaker • Mũ</div>
+                    </div>
+                </button>
+                <button onclick="openZaloModal()" class="rounded-2xl overflow-hidden bg-[#B8966E] text-white p-4 text-left hover:bg-[#9E7C55] transition-all flex items-center justify-between gap-2 shadow-sm">
+                    <div>
+                        <span class="text-[10px] font-black uppercase bg-white/20 px-2 py-0.5 rounded-full">ZALO SĂN SALE</span>
+                        <div class="font-display font-extrabold text-sm mt-1">TƯ VẤN SIZE NHANH</div>
+                        <div class="text-[11px] opacity-90">Giữ hàng & Freeship từ 2 món</div>
+                    </div>
+                    <span class="w-10 h-10 rounded-full bg-white text-[#B8966E] font-black flex items-center justify-center flex-shrink-0">Z</span>
+                </button>
+            </div>
+
+            <!-- KHU 6: BỘ SƯU TẬP GIRL (BÉ GÁI) + PHỤ KIỆN — CHUẨN MODULE LITIBABY -->
+            <div id="sectionGirlGrid" class="bg-white rounded-2xl border border-gray-200 p-4 sm:p-6 shadow-sm mb-4">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 mb-5 border-b border-gray-100">
+                    <div>
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#EB1751]">THỜI TRANG BÉ GÁI & PHỤ KIỆN • 1–6 TUỔI</span>
+                        <h2 class="font-display font-black text-xl sm:text-2xl text-[#1B050B]">GIRL & ACCESSORIES <span class="text-sm font-bold text-[#929292] ml-1">(Áo Tay Bồng • Chân Váy • Hoodie • Balo)</span></h2>
+                    </div>
+                    <div id="girlSectionTabs" class="flex items-center gap-2 overflow-x-auto pb-1">
+                        <button onclick="setGirlSectionFilter('all')" data-girl-tab="all" class="liti-pill-tab active px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5 whitespace-nowrap">
+                            <img src="assets/products/p2-front.png" class="w-6 h-6 object-contain"> All
+                        </button>
+                        <button onclick="setGirlSectionFilter('age:1-2')" data-girl-tab="age:1-2" class="liti-pill-tab px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5 whitespace-nowrap">
+                            <img src="assets/products/p2-front-cream.png" class="w-6 h-6 object-contain"> Bé 1–2T
+                        </button>
+                        <button onclick="setGirlSectionFilter('age:3-4')" data-girl-tab="age:3-4" class="liti-pill-tab px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5 whitespace-nowrap">
+                            <img src="assets/products/p5-front.png" class="w-6 h-6 object-contain"> Bé 3–4T
+                        </button>
+                        <button onclick="setGirlSectionFilter('age:5-6')" data-girl-tab="age:5-6" class="liti-pill-tab px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5 whitespace-nowrap">
+                            <img src="assets/products/p6-front-coral.png" class="w-6 h-6 object-contain"> Bé 5–6T
+                        </button>
+                        <button onclick="setGirlSectionFilter('cat:bottoms')" data-girl-tab="cat:bottoms" class="liti-pill-tab px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5 whitespace-nowrap">
+                            <img src="assets/products/p5-front-pink.png" class="w-6 h-6 object-contain"> Chân Váy
+                        </button>
+                        <button onclick="setGirlSectionFilter('cat:accessory')" data-girl-tab="cat:accessory" class="liti-pill-tab px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5 whitespace-nowrap">
+                            <img src="assets/products/p9-front.png" class="w-6 h-6 object-contain"> Balo & Mũ
+                        </button>
+                    </div>
+                </div>
+
+                <div id="girlGridContainer" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3 sm:gap-4"></div>
+
+                <div class="mt-5 pt-4 border-t border-gray-100 text-center">
+                    <a href="#/shop" onclick="setShopCategory('all')" class="inline-block w-full py-2.5 rounded-xl bg-[#F8F9FA] hover:bg-[#B8966E] hover:text-white text-xs font-extrabold uppercase tracking-wider text-[#4C4C4C] transition-colors">
+                        XEM TẤT CẢ SẢN PHẨM KH_DTS ++
+                    </a>
+                </div>
+            </div>
+
+            <!-- Khối Promo Cards Admin (giữ tương thích Admin CMS) -->
+            <div id="promoCardsContainer" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- KHU 7: ĐO SIZE CHUẨN 1–6 TUỔI -->
+        <section id="size-guide" class="max-w-[1400px] mx-auto px-2 sm:px-4 pb-4">
+            <div class="bg-white border border-gray-200 rounded-2xl p-5 sm:p-8 shadow-sm">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <span class="text-xs font-extrabold tracking-widest text-[#B8966E] uppercase">📏 HỖ TRỢ CHỌN SIZE CHUẨN 1–6 TUỔI</span>
+                        <h2 class="font-display text-xl sm:text-2xl font-black text-[#1B050B] mt-0.5">KIỂM TRA SIZE ĐỒ CHO BÉ (73 – 120)</h2>
+                    </div>
+                    <div class="text-xs text-[#929292]">Nhập chiều cao & cân nặng để gợi ý đúng sản phẩm theo độ tuổi của bé</div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                    <div>
+                        <label class="block text-xs font-bold text-[#4C4C4C] mb-1.5">Chiều cao của bé (cm):</label>
+                        <input type="number" id="userHeight" placeholder="VD: 98 (70–125cm)" class="w-full bg-[#F4F4F4] border border-gray-200 rounded-xl px-4 py-2.5 text-xs focus:border-[#B8966E] focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-[#4C4C4C] mb-1.5">Cân nặng của bé (kg):</label>
+                        <input type="number" id="userWeight" placeholder="VD: 15 (7–26kg)" class="w-full bg-[#F4F4F4] border border-gray-200 rounded-xl px-4 py-2.5 text-xs focus:border-[#B8966E] focus:outline-none">
+                    </div>
+                    <button onclick="calculateSize()" class="py-2.5 px-6 rounded-xl bg-[#B8966E] hover:bg-[#9E7C55] text-white font-extrabold text-xs uppercase tracking-wider transition-colors shadow-sm h-[38px]">
+                        GỢI Ý SIZE & ĐỒ PHÙ HỢP
+                    </button>
+                </div>
+
+                <div id="sizeResultBox" class="mt-5 p-5 rounded-xl bg-[#F7F0E6] border border-[#E6D5BF] hidden text-center">
+                    <span class="text-xs uppercase font-bold text-[#B8966E] block mb-1">SIZE ĐỀ XUẤT CHO BÉ:</span>
+                    <span id="recommendedSizeText" class="text-3xl font-black text-[#EB1751] block mb-1">SIZE 100</span>
+                    <span id="sizeDescText" class="text-xs text-[#4C4C4C] block">Phù hợp bé 3–4 tuổi • 14–17kg</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- KHU 8: CỬA HÀNG TẠI HẢI HẬU & KHÔNG GIAN SHOWROOM -->
+        <section id="store" class="max-w-[1400px] mx-auto px-2 sm:px-4 pb-8">
+            <div class="bg-white border border-gray-200 rounded-2xl p-5 sm:p-8 grid grid-cols-1 lg:grid-cols-2 gap-8 items-center shadow-sm">
+                <div class="space-y-4">
+                    <span class="text-xs font-extrabold uppercase tracking-widest text-[#B8966E]">SHOWROOM KH_DTS KIDS STUDIO</span>
+                    <h2 class="font-display text-2xl sm:text-3xl font-black text-[#1B050B]">CỬA HÀNG TẠI YÊN ĐỊNH, HẢI HẬU</h2>
+                    <p class="text-xs sm:text-sm text-[#4C4C4C] leading-relaxed">Không gian trưng bày quần áo trẻ em 1–6 tuổi thân thiện cho ba mẹ và bé ghé thử đồ trực tiếp.</p>
+                    <div class="space-y-2.5 text-xs pt-1">
+                        <div class="p-3 rounded-xl bg-[#F4F4F4] flex items-center gap-3">
+                            <i class="fa-solid fa-location-dot text-[#EB1751] text-base"></i>
+                            <div><strong class="block text-[#1B050B]">Địa chỉ:</strong><span id="storeAddressText" class="text-[#4C4C4C]">Thị trấn Yên Định, huyện Hải Hậu, tỉnh Nam Định</span></div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-[#F4F4F4] flex items-center gap-3">
+                            <i class="fa-solid fa-clock text-[#B8966E] text-base"></i>
+                            <div><strong class="block text-[#1B050B]">Giờ mở cửa:</strong><span id="storeHoursText" class="text-[#4C4C4C]">08:30 – 21:30 Hàng ngày</span></div>
                         </div>
                     </div>
                 </div>
+                <div class="rounded-2xl overflow-hidden border border-gray-200 shadow-sm aspect-video bg-[#E7DFCF]">
+                    <img id="storeImgVisual" src="assets/products/full-p3-olive.jpg" alt="Cửa hàng Kh_DTS Kids" class="w-full h-full object-cover">
+                </div>
             </div>
-        </div>
-    </section>
+        </section>
+    </div>
 
-    <!-- Lookbook / Instagram Community Vibe -->
-    <section class="py-16 border-b border-bordercol">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center mb-10">
-                <span class="text-xs font-bold tracking-widest text-subtext uppercase">OUTFIT OF THE WEEK</span>
-                <h2 class="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-tight mt-1">TAG @KH_DTS TO GET FEATURED</h2>
-                <p class="text-xs text-gray-400 mt-1">Check-in cùng outfit của shop trên TikTok / Facebook để nhận voucher 20k</p>
-            </div>
-
-            <div id="lookbookGrid" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
-                <!-- Rendered dynamically by app.js -->
-            </div>
-        </div>
-    </section>
-    </div> <!-- END VIEW 1: view-home -->
-
-    <!-- VIEW 2: CỬA HÀNG & DANH MỤC SẢN PHẨM (SHOP / CATEGORY VIEW) -->
-    <div id="view-shop" class="page-view hidden py-8 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <!-- Breadcrumb -->
-        <nav class="flex items-center gap-2 text-xs text-gray-400 mb-6 font-semibold uppercase tracking-wider">
-            <a href="#/" class="hover:text-white">Trang Chủ</a>
-            <span>/</span>
-            <span class="text-white" id="shopBreadcrumbTitle">Cửa Hàng & Danh Mục</span>
+    <!-- VIEW 2: SHOP (#/shop) -->
+    <div id="view-shop" class="page-view hidden py-6 max-w-[1400px] mx-auto px-3 sm:px-6">
+        <nav class="flex items-center gap-2 text-xs text-[#929292] mb-5 font-semibold uppercase tracking-wider">
+            <a href="#/" class="hover:text-[#B8966E]">Trang Chủ</a>
+            <i class="fa-solid fa-chevron-right text-[10px]"></i>
+            <span class="text-[#1B050B]">Tủ Đồ Bé (1–6 Tuổi)</span>
         </nav>
 
-        <!-- Category Banner Header -->
-        <div class="bg-gradient-to-r from-card via-darker to-card border border-bordercol p-6 sm:p-8 mb-8 relative overflow-hidden">
-            <div class="relative z-10 max-w-2xl">
-                <span class="text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-1 bg-white text-black inline-block mb-3">BST STREETWEAR GEN Z</span>
-                <h1 id="shopHeaderTitle" class="font-display text-3xl sm:text-4xl font-extrabold uppercase tracking-tight text-white mb-2">TẤT CẢ SẢN PHẨM</h1>
-                <p id="shopHeaderDesc" class="text-xs sm:text-sm text-gray-400 leading-relaxed">
-                    Khám phá toàn bộ áo thun oversize washed tee, hoodie nỉ bông chân cua và phụ kiện đường phố độc quyền từ Kh_DTS Store Hải Hậu.
-                </p>
+        <div class="bg-white border border-gray-200 rounded-2xl p-6 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm">
+            <div>
+                <span class="text-[11px] font-extrabold tracking-widest text-[#B8966E] uppercase">KH_DTS KIDS • TỪNG MẪU THEO ĐỘ TUỔI</span>
+                <h1 id="shopCategoryTitle" class="font-display text-2xl sm:text-3xl font-black uppercase text-[#1B050B] mt-1">TẤT CẢ ĐỒ BÉ (1–6 TUỔI)</h1>
+                <p id="shopCategoryDesc" class="text-xs sm:text-sm text-[#929292] mt-1">Lọc theo độ tuổi, danh mục, kích cỡ và ấn "Thử Lên Bé" để mặc trực tiếp lên mẫu nhí.</p>
             </div>
-            <div class="absolute -right-10 -bottom-10 opacity-10 text-9xl font-display font-black pointer-events-none select-none text-white">
-                DTS
-            </div>
+            <a href="#/" class="px-5 py-2.5 rounded-full bg-[#B8966E] hover:bg-[#9E7C55] text-white text-xs font-extrabold uppercase tracking-wider transition-colors w-fit">
+                <i class="fa-solid fa-shirt mr-1.5"></i> Về Phòng Thử 3D
+            </a>
         </div>
 
-        <!-- Filter & Search Bar Toolbar -->
-        <div class="bg-card border border-bordercol p-4 mb-8 space-y-4">
-            <!-- Row 1: Danh mục tabs -->
-            <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-bordercol">
-                <div class="flex flex-wrap gap-2 text-xs font-bold uppercase tracking-wider" id="shopCategoryFilterTabs">
-                    <button onclick="setShopCategory('all')" class="shop-cat-btn px-4 py-2 border border-white bg-white text-black" data-category="all">Tất cả</button>
-                    <button onclick="setShopCategory('tshirt')" class="shop-cat-btn px-4 py-2 border border-bordercol bg-darker text-gray-300 hover:border-gray-500" data-category="tshirt">Áo Thun Oversize</button>
-                    <button onclick="setShopCategory('hoodie')" class="shop-cat-btn px-4 py-2 border border-bordercol bg-darker text-gray-300 hover:border-gray-500" data-category="hoodie">Hoodie & Áo Nỉ</button>
-                    <button onclick="setShopCategory('accessory')" class="shop-cat-btn px-4 py-2 border border-bordercol bg-darker text-gray-300 hover:border-gray-500" data-category="accessory">Phụ Kiện Street</button>
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+            <aside class="lg:col-span-1 space-y-5">
+                <div class="bg-white border border-gray-200 rounded-2xl p-5 space-y-4 shadow-sm">
+                    <div>
+                        <label class="block text-xs font-extrabold uppercase text-[#1B050B] mb-2">Tìm kiếm:</label>
+                        <div class="relative">
+                            <input type="text" id="shopSearchInput" oninput="applyShopFilters()" placeholder="Áo thun, polo, váy, giày..." class="w-full bg-[#F4F4F4] border border-gray-200 rounded-xl pl-9 pr-3 py-2 text-xs focus:border-[#B8966E] focus:outline-none">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-[#929292] text-xs"></i>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-extrabold uppercase text-[#1B050B] mb-2">Độ tuổi của bé:</label>
+                        <select id="shopAgeFilter" onchange="applyShopFilters()" class="w-full bg-[#F4F4F4] border border-gray-200 rounded-xl px-3 py-2 text-xs font-bold">
+                            <option value="all">Tất cả (1–6 Tuổi)</option>
+                            <option value="1-2">Bé Tập Đi (1–2 Tuổi)</option>
+                            <option value="3-4">Bé Mầm Non (3–4 Tuổi)</option>
+                            <option value="5-6">Mẫu Giáo Lớn (5–6 Tuổi)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-extrabold uppercase text-[#1B050B] mb-2">Danh mục:</label>
+                        <div class="space-y-1.5 text-xs">
+                            <button onclick="setShopCategory('all')" data-category="all" class="shop-cat-btn w-full text-left px-3 py-2 rounded-xl border border-[#B8966E] bg-[#B8966E] text-white font-bold">Tất cả đồ bé</button>
+                            <button onclick="setShopCategory('tops')" data-category="tops" class="shop-cat-btn w-full text-left px-3 py-2 rounded-xl border border-gray-200 bg-[#F4F4F4] text-[#4C4C4C] font-semibold">Áo Bé (Thun & Polo)</button>
+                            <button onclick="setShopCategory('bottoms')" data-category="bottoms" class="shop-cat-btn w-full text-left px-3 py-2 rounded-xl border border-gray-200 bg-[#F4F4F4] text-[#4C4C4C] font-semibold">Quần & Chân Váy</button>
+                            <button onclick="setShopCategory('outerwear')" data-category="outerwear" class="shop-cat-btn w-full text-left px-3 py-2 rounded-xl border border-gray-200 bg-[#F4F4F4] text-[#4C4C4C] font-semibold">Hoodie Tai Gấu</button>
+                            <button onclick="setShopCategory('shoes')" data-category="shoes" class="shop-cat-btn w-full text-left px-3 py-2 rounded-xl border border-gray-200 bg-[#F4F4F4] text-[#4C4C4C] font-semibold">Giày Tập Đi & Sneaker</button>
+                            <button onclick="setShopCategory('accessory')" data-category="accessory" class="shop-cat-btn w-full text-left px-3 py-2 rounded-xl border border-gray-200 bg-[#F4F4F4] text-[#4C4C4C] font-semibold">Mũ & Balo Mini</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-extrabold uppercase text-[#1B050B] mb-2">Giới tính:</label>
+                        <select id="shopGenderFilter" onchange="applyShopFilters()" class="w-full bg-[#F4F4F4] border border-gray-200 rounded-xl px-3 py-2 text-xs">
+                            <option value="all">Cả Bé Trai & Bé Gái</option>
+                            <option value="boy">Bé Trai</option>
+                            <option value="girl">Bé Gái</option>
+                            <option value="unisex">Unisex</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-extrabold uppercase text-[#1B050B] mb-2">Kích cỡ bé:</label>
+                        <select id="shopSizeFilter" onchange="applyShopFilters()" class="w-full bg-[#F4F4F4] border border-gray-200 rounded-xl px-3 py-2 text-xs">
+                            <option value="all">Tất cả size</option>
+                            <option value="73">Size 73 (1T)</option>
+                            <option value="80">Size 80 (1–2T)</option>
+                            <option value="90">Size 90 (3T)</option>
+                            <option value="100">Size 100 (3–4T)</option>
+                            <option value="110">Size 110 (5T)</option>
+                            <option value="120">Size 120 (5–6T)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-extrabold uppercase text-[#1B050B] mb-2">Mức giá:</label>
+                        <select id="shopPriceFilter" onchange="applyShopFilters()" class="w-full bg-[#F4F4F4] border border-gray-200 rounded-xl px-3 py-2 text-xs">
+                            <option value="all">Tất cả mức giá</option>
+                            <option value="under130">Dưới 130.000đ</option>
+                            <option value="130to190">130.000đ – 190.000đ</option>
+                            <option value="over190">Trên 190.000đ</option>
+                        </select>
+                    </div>
+
+                    <button onclick="resetShopFilters()" class="w-full py-2 text-xs font-bold text-[#929292] hover:text-[#1B050B] border border-gray-200 rounded-xl">Đặt lại bộ lọc</button>
                 </div>
-                <div class="text-xs text-gray-400 font-semibold" id="shopProductCountBadge">
-                    Đang hiển thị: <strong class="text-white" id="shopProductCount">0</strong> sản phẩm
+            </aside>
+
+            <div class="lg:col-span-3 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-white border border-gray-200 rounded-2xl px-5 py-3 shadow-sm">
+                    <span class="text-xs text-[#929292]">Đang hiển thị: <strong id="shopResultCount" class="text-[#1B050B]">0 sản phẩm</strong></span>
+                    <select id="shopSortOrder" onchange="applyShopFilters()" class="bg-[#F4F4F4] border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs font-semibold">
+                        <option value="default">Mặc định</option>
+                        <option value="price-asc">Giá thấp đến cao</option>
+                        <option value="price-desc">Giá cao đến thấp</option>
+                    </select>
                 </div>
+                <div id="shopGridContainer" class="grid grid-cols-2 sm:grid-cols-3 gap-4"></div>
             </div>
-
-            <!-- Row 2: Bộ lọc chi tiết (Search, Giá, Size, Sắp xếp) -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-                <!-- Search -->
-                <div class="relative">
-                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
-                    <input type="text" id="shopSearchInput" oninput="applyShopFilters()" placeholder="Tìm tên áo, mã hàng..." class="w-full bg-darker border border-bordercol pl-9 pr-3 py-2.5 rounded text-white focus:border-white focus:outline-none">
-                </div>
-
-                <!-- Price Range -->
-                <div>
-                    <select id="shopPriceFilter" onchange="applyShopFilters()" class="w-full bg-darker border border-bordercol px-3 py-2.5 rounded text-white focus:border-white focus:outline-none">
-                        <option value="all">Mọi mức giá</option>
-                        <option value="under180">Dưới 180.000đ</option>
-                        <option value="180to240">Từ 180.000đ - 240.000đ</option>
-                        <option value="over240">Trên 240.000đ</option>
-                    </select>
-                </div>
-
-                <!-- Size Filter -->
-                <div>
-                    <select id="shopSizeFilter" onchange="applyShopFilters()" class="w-full bg-darker border border-bordercol px-3 py-2.5 rounded text-white focus:border-white focus:outline-none">
-                        <option value="all">Mọi kích cỡ (Size)</option>
-                        <option value="M">Size M</option>
-                        <option value="L">Size L</option>
-                        <option value="XL">Size XL</option>
-                        <option value="Freesize">Freesize</option>
-                    </select>
-                </div>
-
-                <!-- Sort Order -->
-                <div>
-                    <select id="shopSortOrder" onchange="applyShopFilters()" class="w-full bg-darker border border-bordercol px-3 py-2.5 rounded text-white focus:border-white focus:outline-none">
-                        <option value="popular">Phổ biến nhất</option>
-                        <option value="newest">Mới nhất vừa về</option>
-                        <option value="priceAsc">Giá thấp đến cao</option>
-                        <option value="priceDesc">Giá cao đến thấp</option>
-                    </select>
-                </div>
-            </div>
-        </div>
-
-        <!-- Product Grid -->
-        <div id="shopProductGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6 mb-12">
-            <!-- Rendered by app.js -->
         </div>
     </div>
 
-    <!-- VIEW 3: TRANG CHI TIẾT SẢN PHẨM CHUYÊN SÂU (PDP VIEW) -->
-    <div id="view-product-detail" class="page-view hidden py-8 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <!-- Breadcrumb -->
-        <nav class="flex items-center gap-2 text-xs text-gray-400 mb-6 font-semibold uppercase tracking-wider flex-wrap">
-            <a href="#/" class="hover:text-white">Trang Chủ</a>
-            <span>/</span>
-            <a href="#/shop" class="hover:text-white">Cửa Hàng</a>
-            <span>/</span>
-            <span class="text-gray-400" id="pdpBreadcrumbCategory">ÁO THUN</span>
-            <span>/</span>
-            <span class="text-white line-clamp-1" id="pdpBreadcrumbName">Tên sản phẩm</span>
+    <!-- VIEW 3: PDP (#/product/:id) CHUẨN LITIBABY -->
+    <div id="view-product-detail" class="page-view hidden py-6 max-w-[1400px] mx-auto px-3 sm:px-6">
+        <nav class="flex items-center gap-2 text-xs text-[#929292] mb-5 font-semibold uppercase tracking-wider">
+            <a href="#/" class="hover:text-[#B8966E]">Trang Chủ</a>
+            <i class="fa-solid fa-chevron-right text-[10px]"></i>
+            <a href="#/shop" class="hover:text-[#B8966E]">Tủ Đồ Bé</a>
+            <i class="fa-solid fa-chevron-right text-[10px]"></i>
+            <span id="pdpBreadcrumbName" class="text-[#1B050B]">Sản phẩm</span>
         </nav>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-16">
-            <!-- Cột trái: Thư viện ảnh HD (5 cols) -->
+        <div class="bg-white border border-gray-200 rounded-2xl p-5 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start shadow-sm">
             <div class="lg:col-span-5 space-y-3">
-                <div class="aspect-[4/5] bg-darker border border-bordercol overflow-hidden relative group">
-                    <img id="pdpMainImg" src="" alt="Sản phẩm" class="w-full h-full object-cover filter contrast-110 transition-transform duration-500 group-hover:scale-105">
-                    <span id="pdpTagBadge" class="absolute top-3 left-3 text-[10px] font-extrabold tracking-widest px-2.5 py-1 bg-white text-black uppercase">
-                        BEST SELLER
-                    </span>
+                <div class="relative rounded-2xl overflow-hidden bg-white border border-gray-200 h-[380px] sm:h-[440px]">
+                    <div id="pdpFlip3DCanvas" class="w-full h-full"></div>
+                    <div class="absolute top-3 left-3 flex items-center gap-1.5 bg-[#F4F4F4] px-3 py-1 rounded-full text-[11px] font-bold text-[#1B050B]">
+                        <i class="fa-solid fa-hand-pointer text-[#B8966E]"></i> Kéo ngang lật 3D
+                    </div>
+                    <div class="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 bg-white/95 px-2 py-1 rounded-full border border-gray-200 shadow">
+                        <button onclick="turnPdpSide('front')" id="pdpSideFrontBtn" class="px-3.5 py-1 rounded-full text-[11px] font-bold bg-[#B8966E] text-white">Mặt Trước</button>
+                        <button onclick="turnPdpSide('back')" id="pdpSideBackBtn" class="px-3.5 py-1 rounded-full text-[11px] font-bold text-[#4C4C4C]">Mặt Sau</button>
+                    </div>
                 </div>
-                <div id="pdpThumbsGrid" class="grid grid-cols-4 gap-2">
-                    <!-- Thumbnails rendered dynamically -->
-                </div>
+                <div id="pdpPhotoSwitchers" class="flex items-center justify-center gap-3"></div>
             </div>
 
-            <!-- Cột phải: Thông tin & Đặt hàng (7 cols) -->
-            <div class="lg:col-span-7 space-y-6">
+            <div class="lg:col-span-4 space-y-4">
                 <div>
-                    <span id="pdpCategoryBadge" class="text-[10px] uppercase font-bold tracking-wider text-subtext bg-white/10 px-2.5 py-1 inline-block mb-2">ÁO THUN OVERSIZE</span>
-                    <h1 id="pdpTitle" class="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-tight text-white mb-3">
-                        Tên sản phẩm
-                    </h1>
-                    <div class="flex items-baseline gap-3">
-                        <span id="pdpPrice" class="font-display text-3xl font-black text-white">189.000đ</span>
-                        <span id="pdpOriginalPrice" class="text-sm text-gray-500 line-through">240.000đ</span>
-                        <span id="pdpDiscountBadge" class="text-xs font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded">-21%</span>
+                    <span id="pdpTag" class="inline-block px-3 py-1 rounded-full bg-[#F7F0E6] text-[#B8966E] text-[11px] font-extrabold uppercase tracking-wider mb-2">BEST SELLER</span>
+                    <h1 id="pdpTitle" class="font-display text-xl sm:text-2xl font-black text-[#1B050B] title-safe">Tên sản phẩm</h1>
+                    <div class="flex items-center gap-3 mt-2">
+                        <span id="pdpPrice" class="text-2xl font-black text-[#B8966E]">119.000 đ</span>
+                        <span id="pdpOriginalPrice" class="text-sm text-[#929292] line-through">155.000 đ</span>
+                        <span id="pdpDiscountBadge" class="px-2 py-0.5 rounded bg-[#EB1751] text-white text-xs font-bold">-23%</span>
                     </div>
                 </div>
 
-                <!-- Thông tin dáng người mẫu -->
-                <div class="p-3.5 bg-card border border-bordercol text-xs text-gray-300 flex items-start gap-3">
-                    <i class="fa-solid fa-user-check text-amber-400 text-sm mt-0.5"></i>
-                    <div>
-                        <strong class="text-white block mb-0.5">Form dáng thực tế:</strong>
-                        <span id="pdpModelInfo">Mẫu nam 1m74 - 63kg mặc Size L chuẩn form Oversize phủ mông nhẹ nhàng.</span>
-                    </div>
+                <p id="pdpDesc" class="text-xs sm:text-sm text-[#4C4C4C] leading-relaxed"></p>
+
+                <div>
+                    <label class="block text-xs font-extrabold uppercase text-[#1B050B] mb-2">Màu sắc: <span id="pdpSelectedColorName" class="text-[#EB1751]"></span></label>
+                    <div id="pdpColorSwatches" class="flex flex-wrap gap-2.5"></div>
                 </div>
 
-                <!-- Chọn kích cỡ (Size) kèm tồn kho từng size -->
-                <div class="space-y-2">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs uppercase font-bold text-gray-200">Chọn kích cỡ (Size):</span>
-                        <button type="button" onclick="togglePdpSizeTable()" class="text-xs text-gray-400 hover:text-white underline">
-                            <i class="fa-solid fa-ruler-combined mr-1"></i>Bảng thông số số đo áo
-                        </button>
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="text-xs font-extrabold uppercase text-[#1B050B]">Kích thước:</label>
+                        <span id="pdpStockStatus" class="text-xs font-bold text-emerald-600">Còn hàng</span>
                     </div>
-                    <div id="pdpSizesContainer" class="flex flex-wrap gap-2.5">
-                        <!-- Rendered by app.js -->
-                    </div>
+                    <div id="pdpSizesContainer" class="flex flex-wrap gap-2"></div>
+                    <p id="pdpModelInfo" class="text-xs text-[#929292] mt-2"></p>
                 </div>
 
-                <!-- Bảng số đo chi tiết (Ẩn/Hiện) -->
-                <div id="pdpSizeTableBox" class="hidden p-4 bg-darker border border-bordercol text-xs">
-                    <div class="font-bold uppercase text-white mb-2">Thông số đo sản phẩm chuẩn xưởng (cm):</div>
-                    <table class="w-full text-center text-xs text-gray-300">
-                        <thead>
-                            <tr class="border-b border-bordercol text-gray-400 font-bold">
-                                <th class="py-1.5">Size</th>
-                                <th class="py-1.5">Dài Áo</th>
-                                <th class="py-1.5">Vòng Ngực</th>
-                                <th class="py-1.5">Rộng Vai</th>
-                            </tr>
-                        </thead>
-                        <tbody id="pdpSizeTableBody">
-                            <!-- Rendered dynamically -->
-                        </tbody>
-                    </table>
-                </div>
-
-                <!-- TÍNH NĂNG THÔNG MINH: SMART SIZE FINDER TẠI CHỖ -->
-                <div class="p-4 bg-card border border-amber-400/30 rounded space-y-3">
-                    <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-300">
-                        <i class="fa-solid fa-wand-magic-sparkles"></i>
-                        <span>Smart Size Finder - Gợi Ý Size Chuẩn Form</span>
+                <div class="flex flex-wrap items-center gap-2.5 pt-2">
+                    <div class="flex items-center border border-gray-200 rounded-xl bg-[#F4F4F4] px-2 py-1">
+                        <button onclick="changePdpQuantity(-1)" class="w-8 h-8 font-bold text-[#1B050B]">-</button>
+                        <span id="pdpQuantityDisplay" class="w-8 text-center font-extrabold text-sm">1</span>
+                        <button onclick="changePdpQuantity(1)" class="w-8 h-8 font-bold text-[#1B050B]">+</button>
                     </div>
-                    <div class="grid grid-cols-2 gap-3 text-xs">
-                        <div>
-                            <label class="block text-gray-400 mb-1">Chiều cao (cm):</label>
-                            <input type="number" id="pdpFinderHeight" placeholder="VD: 172" class="w-full bg-darker border border-bordercol px-3 py-2 rounded text-white focus:border-white focus:outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-gray-400 mb-1">Cân nặng (kg):</label>
-                            <input type="number" id="pdpFinderWeight" placeholder="VD: 62" class="w-full bg-darker border border-bordercol px-3 py-2 rounded text-white focus:border-white focus:outline-none">
-                        </div>
-                    </div>
-                    <button type="button" onclick="calculatePdpSmartSize()" class="w-full py-2 bg-amber-400/10 hover:bg-amber-400 hover:text-black border border-amber-400/40 text-amber-300 text-xs font-bold uppercase tracking-wider transition-colors rounded">
-                        Gợi ý size phù hợp ngay
+                    <button onclick="addPdpToCart()" class="flex-1 py-3 px-5 rounded-xl bg-[#B8966E] hover:bg-[#9E7C55] text-white font-extrabold text-xs uppercase tracking-wider transition-colors shadow-sm">
+                        <i class="fa-solid fa-cart-plus mr-1.5"></i> THÊM VÀO GIỎ
                     </button>
-                    <div id="pdpFinderResult" class="hidden p-2.5 bg-darker border border-emerald-500/30 text-xs text-emerald-300 rounded font-semibold"></div>
-                </div>
-
-                <!-- Số lượng và Nút Mua -->
-                <div class="space-y-3 pt-2 border-t border-bordercol">
-                    <div class="flex items-center gap-3">
-                        <span class="text-xs uppercase font-bold text-gray-300">Số lượng:</span>
-                        <div class="flex items-center border border-bordercol bg-darker rounded">
-                            <button onclick="changePdpQuantity(-1)" class="px-3 py-1.5 text-gray-400 hover:text-white">-</button>
-                            <span id="pdpQuantityText" class="px-3 py-1.5 text-xs font-bold text-white">1</span>
-                            <button onclick="changePdpQuantity(1)" class="px-3 py-1.5 text-gray-400 hover:text-white">+</button>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                        <button onclick="addPdpToCart()" class="py-3.5 bg-card hover:bg-neutral-800 border border-white text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors">
-                            <i class="fa-solid fa-cart-plus text-emerald-400"></i> THÊM VÀO GIỎ HÀNG
-                        </button>
-                        <button onclick="buyPdpNow()" class="py-3.5 bg-white hover:bg-gray-200 text-black font-extrabold text-xs uppercase tracking-widest flex items-center justify-center gap-2 transition-colors shadow-lg">
-                            <i class="fa-solid fa-bolt text-amber-500"></i> MUA NGAY (FAST CHECKOUT)
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Cam kết chất lượng -->
-                <div class="grid grid-cols-3 gap-3 pt-4 border-t border-bordercol text-center text-[11px] text-gray-400">
-                    <div class="p-2 bg-darker border border-bordercol">
-                        <i class="fa-solid fa-truck-fast text-white text-sm mb-1 block"></i>
-                        <span>Freeship từ 2 sản phẩm</span>
-                    </div>
-                    <div class="p-2 bg-darker border border-bordercol">
-                        <i class="fa-solid fa-arrows-rotate text-white text-sm mb-1 block"></i>
-                        <span>Đổi trả 7 ngày Store Hải Hậu</span>
-                    </div>
-                    <div class="p-2 bg-darker border border-bordercol">
-                        <i class="fa-solid fa-shield-check text-emerald-400 text-sm mb-1 block"></i>
-                        <span>Kiểm tra hàng trước khi trả</span>
-                    </div>
-                </div>
-
-                <!-- Mô tả chi tiết -->
-                <div class="p-4 bg-card border border-bordercol text-xs space-y-2">
-                    <h3 class="font-bold uppercase text-white tracking-wider">Mô tả sản phẩm & Chất liệu:</h3>
-                    <p id="pdpDesc" class="text-gray-300 leading-relaxed"></p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Khối Đánh giá từ khách hàng (Customer Reviews) -->
-        <div class="border-t border-bordercol pt-12 mb-16">
-            <div class="flex items-center justify-between mb-8">
-                <div>
-                    <h2 class="font-display text-2xl font-extrabold uppercase tracking-tight text-white">ĐÁNH GIÁ TỪ KHÁCH HÀNG</h2>
-                    <p class="text-xs text-gray-400 mt-1">Đánh giá thực tế từ khách mua trực tiếp tại Yên Định & đặt hàng online</p>
-                </div>
-                <div class="flex items-center gap-2">
-                    <div class="flex text-amber-400 text-sm">
-                        <i class="fa-solid fa-star"></i>
-                        <i class="fa-solid fa-star"></i>
-                        <i class="fa-solid fa-star"></i>
-                        <i class="fa-solid fa-star"></i>
-                        <i class="fa-solid fa-star"></i>
-                    </div>
-                    <span class="text-sm font-bold text-white">5.0 / 5.0</span>
+                    <button onclick="tryPdpOnStudio()" class="py-3 px-4 rounded-xl bg-[#1B050B] hover:bg-[#EB1751] text-white font-extrabold text-xs uppercase tracking-wider transition-colors">
+                        <i class="fa-solid fa-shirt mr-1"></i> THỬ LÊN BÉ
+                    </button>
                 </div>
             </div>
 
-            <!-- Reviews List -->
-            <div id="pdpReviewsList" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-                <!-- Rendered by app.js -->
-            </div>
-
-            <!-- Gửi nhận xét -->
-            <div class="p-5 bg-card border border-bordercol text-xs">
-                <h4 class="font-bold uppercase text-white mb-3">Gửi cảm nhận của bạn về sản phẩm này:</h4>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
-                    <input type="text" id="reviewAuthorInput" placeholder="Họ tên của bạn (VD: Minh Tuấn - Hải Hậu)" class="bg-darker border border-bordercol px-3 py-2 rounded text-white focus:border-white focus:outline-none">
-                    <select id="reviewRatingInput" class="bg-darker border border-bordercol px-3 py-2 rounded text-white focus:border-white focus:outline-none">
-                        <option value="5">⭐⭐⭐⭐⭐ (Rất hài lòng)</option>
-                        <option value="4">⭐⭐⭐⭐ (Hài lòng)</option>
-                        <option value="3">⭐⭐⭐ (Bình thường)</option>
-                    </select>
+            <!-- Cột phải Chỉ Có Tại Kh_DTS (giống LitiBaby PDP) -->
+            <div class="lg:col-span-3 space-y-3">
+                <div class="rounded-2xl border border-[#B8966E]/40 bg-[#FAF6F0] p-4 space-y-2.5 text-xs">
+                    <div class="font-display font-extrabold text-[#B8966E] uppercase">Chỉ có tại Kh_DTS Kids</div>
+                    <div class="flex gap-2"><i class="fa-solid fa-check-circle text-[#B8966E] mt-0.5"></i><span>Chất liệu an toàn chuẩn da bé nhạy cảm</span></div>
+                    <div class="flex gap-2"><i class="fa-solid fa-check-circle text-[#B8966E] mt-0.5"></i><span>Đủ mẫu thiết kế riêng từng độ tuổi 1–6T</span></div>
+                    <div class="flex gap-2"><i class="fa-solid fa-check-circle text-[#B8966E] mt-0.5"></i><span>Đổi size dễ dàng trong vòng 7 ngày</span></div>
+                    <div class="flex gap-2"><i class="fa-solid fa-check-circle text-[#B8966E] mt-0.5"></i><span>Giao nhanh 2H Hải Hậu & toàn quốc</span></div>
                 </div>
-                <textarea id="reviewCommentInput" rows="2" placeholder="Cảm nhận về chất vải, form áo, tốc độ giao hàng..." class="w-full bg-darker border border-bordercol p-3 rounded text-white focus:border-white focus:outline-none mb-3"></textarea>
-                <button type="button" onclick="submitProductReview()" class="px-5 py-2.5 bg-white text-black font-extrabold text-xs uppercase tracking-wider rounded hover:bg-gray-200 transition-colors">
-                    Gửi Đánh Giá Ngay
+                <button onclick="openZaloModal()" class="w-full p-3.5 rounded-2xl bg-[#FFF8DB] border border-[#F3D878] text-left hover:shadow transition-all">
+                    <div class="text-[11px] font-bold text-[#8B6B00]">Hỗ trợ mua hàng & giữ size:</div>
+                    <div class="font-black text-sm text-[#1B050B] hotline-text mt-0.5">Nhắn Zalo Kh_DTS Kids →</div>
                 </button>
             </div>
         </div>
 
-        <!-- Khối Sản phẩm liên quan (Related Products) -->
-        <div class="border-t border-bordercol pt-12">
-            <div class="text-center mb-8">
-                <span class="text-xs font-bold tracking-widest text-subtext uppercase">GỢI Ý PHỐI ĐỒ CHUẨN GU</span>
-                <h2 class="font-display text-2xl font-extrabold uppercase tracking-tight text-white mt-1">CÁC MÓN ĐỒ TƯƠNG TỰ BẠN CÓ THỂ THÍCH</h2>
-            </div>
-            <div id="pdpRelatedGrid" class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <!-- Rendered by app.js -->
-            </div>
+        <div class="mt-8 bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
+            <h2 class="font-display text-lg font-black uppercase text-[#1B050B] mb-4">SẢN PHẨM TƯƠNG TỰ CHO BÉ</h2>
+            <div id="pdpRelatedProducts" class="grid grid-cols-2 sm:grid-cols-4 gap-4"></div>
         </div>
     </div>
 
-    <!-- VIEW 4: CẨM NANG THỜI TRANG & BLOG (BLOG HUB VIEW) -->
-    <div id="view-blog" class="page-view hidden py-8 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <nav class="flex items-center gap-2 text-xs text-gray-400 mb-6 font-semibold uppercase tracking-wider">
-            <a href="#/" class="hover:text-white">Trang Chủ</a>
-            <span>/</span>
-            <span class="text-white">Cẩm Nang Phối Đồ & Xu Hướng</span>
-        </nav>
-
-        <div class="text-center max-w-2xl mx-auto mb-10">
-            <span class="text-xs font-bold tracking-widest text-subtext uppercase">KH_DTS EDITORIAL & STREET STYLE</span>
-            <h1 class="font-display text-3xl sm:text-4xl font-extrabold uppercase tracking-tight text-white mt-1 mb-3">CẨM NANG PHỐI ĐỒ & XU HƯỚNG GEN Z</h1>
-            <p class="text-xs text-gray-400">Chia sẻ bí quyết mặc đẹp, bảo quản trang phục và cập nhật phong cách thời trang đường phố mới nhất.</p>
+    <!-- VIEW 4: BLOG (#/blog) -->
+    <div id="view-blog" class="page-view hidden py-8 max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="text-center max-w-2xl mx-auto mb-8">
+            <span class="text-xs font-extrabold uppercase tracking-widest text-[#B8966E]">BLOG CHIA SẺ KINH NGHIỆM</span>
+            <h1 class="font-display text-2xl sm:text-3xl font-black text-[#1B050B] mt-1">CHỌN SIZE & PHỐI ĐỒ CHO BÉ 1–6 TUỔI</h1>
         </div>
-
-        <!-- Category Tabs -->
-        <div class="flex flex-wrap items-center justify-center gap-2 mb-10 text-xs font-bold uppercase tracking-wider" id="blogCategoryTabs">
-            <!-- Rendered by app.js -->
-        </div>
-
-        <!-- Blog Articles Grid -->
-        <div id="blogArticlesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 mb-12">
-            <!-- Rendered by app.js -->
-        </div>
+        <div id="blogCatFilterContainer" class="flex flex-wrap justify-center gap-2 mb-8"></div>
+        <div id="blogGridContainer" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
     </div>
 
-    <!-- VIEW 5: CHI TIẾT BÀI VIẾT (ARTICLE DETAIL + SHOP THE LOOK) -->
-    <div id="view-article-detail" class="page-view hidden py-8 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <nav class="flex items-center gap-2 text-xs text-gray-400 mb-6 font-semibold uppercase tracking-wider flex-wrap">
-            <a href="#/" class="hover:text-white">Trang Chủ</a>
-            <span>/</span>
-            <a href="#/blog" class="hover:text-white">Cẩm Nang</a>
-            <span>/</span>
-            <span class="text-white line-clamp-1" id="artBreadcrumbTitle">Tiêu đề bài viết</span>
-        </nav>
-
-        <article class="space-y-6 mb-12">
-            <div class="space-y-3">
-                <div class="flex items-center gap-3 text-xs text-gray-400 font-semibold uppercase tracking-wider">
-                    <span id="artCategoryBadge" class="px-2.5 py-0.5 bg-white text-black font-extrabold">MIX & MATCH</span>
-                    <span id="artDateText">18/10/2026</span>
-                    <span>•</span>
-                    <span id="artReadTimeText">4 phút đọc</span>
-                </div>
-                <h1 id="artTitle" class="font-display text-2xl sm:text-4xl font-black uppercase tracking-tight text-white leading-tight">
-                    Tiêu đề bài viết
-                </h1>
-                <p id="artExcerpt" class="text-sm text-gray-300 leading-relaxed italic border-l-2 border-white pl-4 py-1">
-                    Tóm tắt bài viết...
-                </p>
-            </div>
-
-            <div class="aspect-video bg-darker border border-bordercol overflow-hidden rounded">
-                <img id="artCoverImg" src="" alt="Cover" class="w-full h-full object-cover">
-            </div>
-
-            <!-- Nội dung chính -->
-            <div id="artContentBody" class="prose prose-invert max-w-none text-xs sm:text-sm text-gray-300 leading-relaxed space-y-4">
-                <!-- Rendered by app.js -->
-            </div>
-        </article>
-
-        <!-- TÍNH NĂNG THÔNG MINH: SHOP THE LOOK WIDGET -->
-        <div id="artShopTheLookSection" class="p-6 bg-card border border-bordercol mb-12 rounded">
-            <div class="flex items-center justify-between mb-4 pb-3 border-b border-bordercol">
-                <div class="flex items-center gap-2 text-white font-display font-extrabold text-base uppercase tracking-wider">
-                    <i class="fa-solid fa-bag-shopping text-amber-400"></i>
-                    <span>SHOP THE LOOK - CÁC MÓN ĐỒ TRONG BÀI VIẾT NÀY</span>
-                </div>
-                <span class="text-xs text-gray-400 hidden sm:inline">Bấm xem đồ & mua ngay</span>
-            </div>
-            <div id="artShopTheLookGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-                <!-- Rendered by app.js -->
-            </div>
-        </div>
-
-        <div class="text-center pt-6 border-t border-bordercol">
-            <a href="#/blog" class="inline-flex items-center gap-2 px-6 py-3 bg-darker hover:bg-card border border-bordercol text-white text-xs font-bold uppercase tracking-wider transition-colors">
-                <i class="fa-solid fa-arrow-left"></i> Quay lại danh mục Cẩm Nang
-            </a>
-        </div>
+    <div id="view-article-detail" class="page-view hidden py-8 max-w-4xl mx-auto px-4 sm:px-6">
+        <a href="#/blog" class="inline-flex items-center gap-2 text-xs font-bold uppercase text-[#929292] hover:text-[#B8966E] mb-6">
+            <i class="fa-solid fa-arrow-left"></i> Quay lại Cẩm Nang
+        </a>
+        <article id="articleDetailBody" class="bg-white border border-gray-200 rounded-2xl p-6 sm:p-10 shadow-sm"></article>
     </div>
 
-    <!-- VIEW 6: TRANG GIỎ HÀNG TOÀN DIỆN (FULL CART VIEW) -->
-    <div id="view-cart" class="page-view hidden py-8 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        <nav class="flex items-center gap-2 text-xs text-gray-400 mb-6 font-semibold uppercase tracking-wider">
-            <a href="#/" class="hover:text-white">Trang Chủ</a>
-            <span>/</span>
-            <span class="text-white">Giỏ Hàng Của Bạn</span>
-        </nav>
-
-        <h1 class="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-tight text-white mb-6">
-            GIỎ HÀNG THỜI TRANG CỦA BẠN
-        </h1>
-
-        <!-- Thanh tiến trình Freeship thông minh -->
-        <div class="p-4 bg-card border border-bordercol mb-6 rounded space-y-2">
-            <div class="flex items-center justify-between text-xs font-bold">
-                <span id="cartProgressBarTitle" class="text-white flex items-center gap-1.5">
-                    <i class="fa-solid fa-truck-fast text-emerald-400"></i>
-                    <span>Chính sách Freeship Toàn Quốc</span>
-                </span>
-                <span id="cartProgressBarNotice" class="text-emerald-400">Thêm 1 sản phẩm để Freeship!</span>
+    <!-- VIEW 5: CART (#/cart) -->
+    <div id="view-cart" class="page-view hidden py-8 max-w-5xl mx-auto px-4 sm:px-6">
+        <h1 class="font-display text-2xl sm:text-3xl font-black uppercase text-[#1B050B] mb-6">GIỎ HÀNG CỦA BÉ</h1>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 shadow-sm">
+                <div id="fullCartFreeShipBar" class="mb-4 p-3 rounded-xl bg-[#F7F0E6] text-xs font-semibold text-[#1B050B]"></div>
+                <div id="fullCartItemsList" class="space-y-3"></div>
             </div>
-            <div class="w-full bg-darker h-2.5 rounded-full overflow-hidden border border-bordercol">
-                <div id="cartProgressFill" class="bg-gradient-to-r from-amber-400 to-emerald-400 h-full transition-all duration-500" style="width: 50%;"></div>
-            </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            <!-- Cột trái: Danh sách sản phẩm (7 cols) -->
-            <div class="lg:col-span-7 space-y-4">
-                <div id="fullCartItemsList" class="space-y-3">
-                    <!-- Rendered by app.js -->
-                </div>
-                <div class="pt-4 flex items-center justify-between">
-                    <a href="#/shop" class="text-xs text-gray-400 hover:text-white font-bold uppercase tracking-wider flex items-center gap-1.5">
-                        <i class="fa-solid fa-arrow-left"></i> Tiếp tục chọn đồ
-                    </a>
-                    <button onclick="clearCart()" class="text-xs text-gray-500 hover:text-rose-400">
-                        <i class="fa-solid fa-trash-can mr-1"></i> Xoá toàn bộ giỏ
-                    </button>
-                </div>
-            </div>
-
-            <!-- Cột phải: Tổng kết chi phí & Voucher (5 cols) -->
-            <div class="lg:col-span-5 space-y-5">
-                <!-- Chọn phương thức nhận hàng -->
-                <div class="p-4 bg-card border border-bordercol rounded space-y-3 text-xs">
-                    <span class="font-bold uppercase tracking-wider text-white block">Phương thức nhận hàng:</span>
-                    <label class="flex items-center justify-between p-2.5 bg-darker border border-bordercol rounded cursor-pointer hover:border-gray-400">
-                        <div class="flex items-center gap-2">
-                            <input type="radio" name="fullCartShipping" value="haihau" checked onchange="updateCartShipping(this.value); updateFullCartUI();" class="text-white">
-                            <span>Ship Hỏa Tốc Hải Hậu (2H)</span>
-                        </div>
-                        <span id="fullCartFeeHaiHau" class="font-bold text-emerald-400">15.000đ</span>
+            <div class="bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 h-fit space-y-4 shadow-sm">
+                <h3 class="font-display font-extrabold text-sm uppercase text-[#1B050B]">Tóm tắt đơn hàng</h3>
+                <div class="space-y-2 text-xs">
+                    <label class="flex items-center justify-between p-2.5 rounded-xl bg-[#F4F4F4] cursor-pointer">
+                        <span class="flex items-center gap-2"><input type="radio" name="fullShippingMethod" value="haihau" checked onchange="setShippingMethod('haihau')"> Ship Hỏa Tốc Hải Hậu (2H)</span>
+                        <strong>15.000đ</strong>
                     </label>
-                    <label class="flex items-center justify-between p-2.5 bg-darker border border-bordercol rounded cursor-pointer hover:border-gray-400">
-                        <div class="flex items-center gap-2">
-                            <input type="radio" name="fullCartShipping" value="nationwide" onchange="updateCartShipping(this.value); updateFullCartUI();" class="text-white">
-                            <span>Giao Tiêu Chuẩn Toàn Quốc</span>
-                        </div>
-                        <span id="fullCartFeeNationwide" class="font-bold text-gray-300">25.000đ</span>
+                    <label class="flex items-center justify-between p-2.5 rounded-xl bg-[#F4F4F4] cursor-pointer">
+                        <span class="flex items-center gap-2"><input type="radio" name="fullShippingMethod" value="nationwide" onchange="setShippingMethod('nationwide')"> Toàn Quốc</span>
+                        <strong>25.000đ</strong>
+                    </label>
+                </div>
+                <div class="flex gap-2">
+                    <input type="text" id="fullCartVoucherInput" placeholder="Mã KIDS10, FREESHIP..." class="flex-1 min-w-0 bg-[#F4F4F4] border border-gray-200 rounded-xl px-3 py-2 text-xs uppercase font-bold">
+                    <button onclick="applyFullCartVoucher()" class="whitespace-nowrap flex-shrink-0 px-4 py-2 rounded-xl bg-[#1B050B] text-white text-xs font-bold hover:bg-[#B8966E] transition-colors">Áp dụng</button>
+                </div>
+                <div id="fullCartVoucherMsg" class="text-xs hidden"></div>
+                <div class="border-t border-gray-200 pt-3 space-y-1.5 text-xs">
+                    <div class="flex justify-between"><span>Tạm tính:</span><strong id="fullCartSubtotal">0 đ</strong></div>
+                    <div class="flex justify-between"><span>Phí ship:</span><strong id="fullCartShipping">0 đ</strong></div>
+                    <div class="flex justify-between text-emerald-600 hidden" id="fullCartDiscountRow"><span>Giảm giá:</span><strong id="fullCartDiscount">-0 đ</strong></div>
+                    <div class="flex justify-between text-base font-black text-[#1B050B] pt-2 border-t border-gray-200"><span>Tổng cộng:</span><span id="fullCartFinalTotal" class="text-[#EB1751]">0 đ</span></div>
+                </div>
+                <a href="#/checkout" class="block w-full text-center py-3.5 rounded-xl bg-[#B8966E] hover:bg-[#9E7C55] text-white font-extrabold text-xs uppercase tracking-widest transition-colors">
+                    TIẾN HÀNH THANH TOÁN →
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- VIEW 6: CHECKOUT (#/checkout) -->
+    <div id="view-checkout" class="page-view hidden py-8 max-w-5xl mx-auto px-4 sm:px-6">
+        <h1 class="font-display text-2xl sm:text-3xl font-black uppercase text-[#1B050B] mb-6">THANH TOÁN ĐƠN HÀNG</h1>
+        <form onsubmit="submitFullCheckoutOrder(event)" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white border border-gray-200 rounded-2xl p-6 space-y-4 shadow-sm">
+                <h3 class="font-display font-bold text-sm uppercase text-[#1B050B]">Thông tin nhận đồ</h3>
+                <input type="text" id="chkCustomerName" required placeholder="Họ tên ba/mẹ (*)" class="w-full bg-[#F4F4F4] border border-gray-200 rounded-xl px-4 py-3 text-xs">
+                <input type="tel" id="chkCustomerPhone" required placeholder="Số điện thoại nhận hàng (*)" class="w-full bg-[#F4F4F4] border border-gray-200 rounded-xl px-4 py-3 text-xs">
+                <input type="text" id="chkCustomerAddress" required placeholder="Địa chỉ nhận hàng chi tiết (*)" class="w-full bg-[#F4F4F4] border border-gray-200 rounded-xl px-4 py-3 text-xs">
+                <textarea id="chkCustomerNote" rows="2" placeholder="Ghi chú tuổi/cân nặng của bé..." class="w-full bg-[#F4F4F4] border border-gray-200 rounded-xl px-4 py-3 text-xs"></textarea>
+
+                <div class="space-y-2 pt-2">
+                    <label class="flex items-center gap-2.5 p-3 rounded-xl bg-[#F4F4F4] text-xs font-bold cursor-pointer">
+                        <input type="radio" name="chkPaymentMethod" value="vietqr" checked onchange="toggleChkPaymentDisplay('vietqr')"> Chuyển khoản VietQR Napas 24/7
+                    </label>
+                    <label class="flex items-center gap-2.5 p-3 rounded-xl bg-[#F4F4F4] text-xs font-bold cursor-pointer">
+                        <input type="radio" name="chkPaymentMethod" value="cod" onchange="toggleChkPaymentDisplay('cod')"> Thanh toán tiền mặt khi nhận hàng (COD)
                     </label>
                 </div>
 
-                <!-- Voucher Box -->
-                <div class="p-4 bg-card border border-bordercol rounded space-y-3 text-xs">
-                    <span class="font-bold uppercase tracking-wider text-white block">Mã giảm giá Voucher:</span>
-                    <div class="flex gap-2">
-                        <input type="text" id="fullCartVoucherInput" placeholder="Nhập mã (KHDTS10, FREESHIP...)" class="flex-1 bg-darker border border-bordercol px-3 py-2 rounded text-white uppercase font-bold focus:border-white focus:outline-none">
-                        <button onclick="applyFullCartVoucher()" class="px-4 py-2 bg-white text-black font-extrabold uppercase rounded hover:bg-gray-200 transition-colors">
-                            Áp Dụng
-                        </button>
-                    </div>
-                    <div id="fullCartVoucherMsg" class="hidden font-semibold"></div>
-                </div>
-
-                <!-- Chi tiết hóa đơn -->
-                <div class="p-5 bg-card border border-bordercol rounded space-y-3 text-xs">
-                    <div class="flex justify-between text-gray-400">
-                        <span>Tiền hàng:</span>
-                        <span id="fullCartSubtotal" class="text-white font-medium">0đ</span>
-                    </div>
-                    <div class="flex justify-between text-gray-400">
-                        <span>Phí vận chuyển:</span>
-                        <span id="fullCartShippingFee" class="text-white font-medium">15.000đ</span>
-                    </div>
-                    <div id="fullCartDiscountRow" class="flex justify-between text-emerald-400 hidden">
-                        <span>Giảm giá Voucher:</span>
-                        <span id="fullCartDiscountAmount" class="font-bold">-0đ</span>
-                    </div>
-                    <div class="flex justify-between text-base font-bold pt-3 border-t border-bordercol text-white">
-                        <span>Tổng thanh toán:</span>
-                        <span id="fullCartFinalTotal" class="font-display text-2xl text-white">0đ</span>
-                    </div>
-
-                    <a href="#/checkout" class="w-full py-4 bg-white text-black font-extrabold text-xs uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-gray-200 transition-colors shadow-lg block text-center mt-3">
-                        TIẾN HÀNH THANH TOÁN <i class="fa-solid fa-arrow-right"></i>
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- VIEW 7: TRANG THANH TOÁN CHUYÊN BIỆT (CHECKOUT VIEW) -->
-    <div id="view-checkout" class="page-view hidden py-8 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        <nav class="flex items-center gap-2 text-xs text-gray-400 mb-6 font-semibold uppercase tracking-wider">
-            <a href="#/" class="hover:text-white">Trang Chủ</a>
-            <span>/</span>
-            <a href="#/cart" class="hover:text-white">Giỏ Hàng</a>
-            <span>/</span>
-            <span class="text-white">Thanh Toán & Đặt Hàng</span>
-        </nav>
-
-        <div class="text-center max-w-xl mx-auto mb-8">
-            <span class="text-[10px] font-bold tracking-widest uppercase bg-white/10 px-3 py-1 text-gray-300">ONE-PAGE CHECKOUT</span>
-            <h1 class="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-tight text-white mt-2">THÔNG TIN GIAO HÀNG & THANH TOÁN</h1>
-        </div>
-
-        <form id="fullCheckoutForm" onsubmit="submitFullCheckoutOrder(event)" class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            <!-- Cột trái: Form thông tin & Phương thức thanh toán (7 cols) -->
-            <div class="lg:col-span-7 space-y-6">
-                <!-- 1. Người nhận -->
-                <div class="p-5 bg-card border border-bordercol rounded space-y-4 text-xs">
-                    <h3 class="font-bold uppercase tracking-wider text-white border-b border-bordercol pb-2 flex items-center gap-2">
-                        <span class="w-5 h-5 rounded-full bg-white text-black flex items-center justify-center text-[10px] font-black">1</span>
-                        <span>Thông tin người nhận hàng:</span>
-                    </h3>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                            <label class="block font-bold text-gray-300 mb-1">Họ và tên (*):</label>
-                            <input type="text" id="chkCustomerName" required placeholder="Ví dụ: Nguyễn Văn Khá" class="w-full bg-darker border border-bordercol px-3.5 py-2.5 rounded text-white focus:border-white focus:outline-none">
-                        </div>
-                        <div>
-                            <label class="block font-bold text-gray-300 mb-1">Số điện thoại (*):</label>
-                            <input type="tel" id="chkCustomerPhone" required placeholder="Ví dụ: 0912345678" class="w-full bg-darker border border-bordercol px-3.5 py-2.5 rounded text-white focus:border-white focus:outline-none font-mono">
-                        </div>
-                    </div>
-                    <div>
-                        <label class="block font-bold text-gray-300 mb-1">Địa chỉ chi tiết (Số nhà/Xóm, Xã, Huyện, Tỉnh) (*):</label>
-                        <input type="text" id="chkCustomerAddress" required placeholder="Ví dụ: Xóm 4, xã Hải Phương, Hải Hậu, Nam Định" class="w-full bg-darker border border-bordercol px-3.5 py-2.5 rounded text-white focus:border-white focus:outline-none">
-                    </div>
-                    <div>
-                        <label class="block font-bold text-gray-300 mb-1">Ghi chú giao hàng:</label>
-                        <input type="text" id="chkCustomerNote" placeholder="Ví dụ: Giao chiều sau 17h, gọi trước khi giao..." class="w-full bg-darker border border-bordercol px-3.5 py-2 rounded text-white focus:border-white focus:outline-none">
-                    </div>
-                </div>
-
-                <!-- 2. Phương thức thanh toán -->
-                <div class="p-5 bg-card border border-bordercol rounded space-y-4 text-xs">
-                    <h3 class="font-bold uppercase tracking-wider text-white border-b border-bordercol pb-2 flex items-center gap-2">
-                        <span class="w-5 h-5 rounded-full bg-white text-black flex items-center justify-center text-[10px] font-black">2</span>
-                        <span>Phương thức thanh toán:</span>
-                    </h3>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <label class="flex items-center gap-3 p-3 bg-darker border border-bordercol rounded cursor-pointer hover:border-gray-400">
-                            <input type="radio" name="chkPaymentMethod" value="vietqr" checked onchange="toggleChkPaymentDisplay('vietqr')" class="text-white">
-                            <div>
-                                <strong class="text-xs block text-white flex items-center gap-1.5">
-                                    <i class="fa-solid fa-qrcode text-emerald-400"></i> Quét VietQR Napas 24/7
-                                </strong>
-                                <span class="text-[10px] text-gray-400">App ngân hàng quét mã chuyển tiền</span>
-                            </div>
-                        </label>
-                        <label class="flex items-center gap-3 p-3 bg-darker border border-bordercol rounded cursor-pointer hover:border-gray-400">
-                            <input type="radio" name="chkPaymentMethod" value="cod" onchange="toggleChkPaymentDisplay('cod')" class="text-white">
-                            <div>
-                                <strong class="text-xs block text-white flex items-center gap-1.5">
-                                    <i class="fa-solid fa-hand-holding-dollar text-amber-400"></i> Thanh toán khi nhận (COD)
-                                </strong>
-                                <span class="text-[10px] text-gray-400">Kiểm tra áo rồi trả tiền mặt</span>
-                            </div>
-                        </label>
-                    </div>
-
-                    <!-- Khung VietQR động -->
-                    <div id="chkVietqrBox" class="p-4 bg-darker border border-emerald-500/30 rounded text-center space-y-3">
-                        <div class="text-xs text-gray-300">
-                            Mã VietQR tự động thanh toán: <strong id="chkVietqrAmountText" class="text-emerald-400 text-sm">0đ</strong>
-                        </div>
-                        <div class="inline-block p-2 bg-white rounded-lg shadow-md">
-                            <img id="chkVietqrImage" src="" alt="Mã VietQR" class="w-48 h-48 sm:w-56 sm:h-56 object-contain mx-auto">
-                        </div>
-                        <div class="text-[11px] text-gray-400 space-y-1">
-                            <div>Ngân hàng: <strong id="chkVietqrBankName" class="text-white">MBBank</strong> • STK: <strong id="chkVietqrAccountNo" class="text-white font-mono">0389999999</strong></div>
-                            <div>Chủ tài khoản: <strong id="chkVietqrAccountName" class="text-white">NGUYEN VAN KHA</strong></div>
-                            <div>Nội dung: <strong id="chkVietqrMemo" class="text-amber-400 font-mono">DTS-ORDER</strong></div>
-                        </div>
-                    </div>
+                <div id="chkVietqrBox" class="p-4 rounded-xl bg-[#F4F4F4] text-center space-y-2">
+                    <img id="chkVietqrImage" src="" alt="VietQR" class="w-44 h-44 mx-auto rounded-xl bg-white p-1.5 border border-gray-200">
+                    <div class="text-xs"><strong id="chkVietqrBankName">Ngân hàng</strong> • <span id="chkVietqrAccountNo" class="font-mono font-bold"></span></div>
+                    <div class="text-xs">Chủ TK: <strong id="chkVietqrAccountName"></strong> • Số tiền: <strong id="chkVietqrAmountText" class="text-[#EB1751]"></strong></div>
+                    <div class="text-[11px] text-[#929292]">Nội dung CK: <strong id="chkVietqrMemo" class="text-[#1B050B] font-mono"></strong></div>
                 </div>
             </div>
 
-            <!-- Cột phải: Tóm tắt đơn hàng & Hoàn tất (5 cols) -->
-            <div class="lg:col-span-5 space-y-5">
-                <div class="p-5 bg-card border border-bordercol rounded space-y-4 text-xs">
-                    <h3 class="font-bold uppercase tracking-wider text-white border-b border-bordercol pb-2">
-                        Đơn hàng của bạn:
-                    </h3>
-                    <div id="chkItemsSummaryList" class="space-y-2.5 max-h-60 overflow-y-auto pr-1">
-                        <!-- Rendered by app.js -->
-                    </div>
-
-                    <div class="space-y-2 pt-3 border-t border-bordercol">
-                        <div class="flex justify-between text-gray-400">
-                            <span>Tiền hàng:</span>
-                            <span id="chkSubtotalText" class="text-white font-medium">0đ</span>
-                        </div>
-                        <div class="flex justify-between text-gray-400">
-                            <span>Phí vận chuyển:</span>
-                            <span id="chkShippingText" class="text-white font-medium">15.000đ</span>
-                        </div>
-                        <div id="chkDiscountRow" class="flex justify-between text-emerald-400 hidden">
-                            <span>Giảm giá:</span>
-                            <span id="chkDiscountText" class="font-bold">-0đ</span>
-                        </div>
-                        <div class="flex justify-between text-base font-bold pt-2 border-t border-bordercol text-white">
-                            <span>Tổng cộng:</span>
-                            <span id="chkFinalTotalText" class="font-display text-2xl text-white">0đ</span>
-                        </div>
-                    </div>
-
-                    <button type="submit" class="w-full py-4 bg-white text-black font-extrabold text-xs uppercase tracking-widest hover:bg-gray-200 transition-colors shadow-lg flex items-center justify-center gap-2 mt-4">
-                        <i class="fa-solid fa-check"></i> XÁC NHẬN HOÀN TẤT ĐƠN HÀNG
-                    </button>
+            <div class="bg-white border border-gray-200 rounded-2xl p-6 space-y-4 h-fit shadow-sm">
+                <h3 class="font-display font-bold text-sm uppercase text-[#1B050B]">Sản phẩm đã chọn</h3>
+                <div id="chkItemsSummaryList" class="space-y-2 max-h-72 overflow-y-auto"></div>
+                <div class="border-t border-gray-200 pt-3 space-y-1.5 text-xs">
+                    <div class="flex justify-between"><span>Tạm tính:</span><strong id="chkSubtotalText">0 đ</strong></div>
+                    <div class="flex justify-between"><span>Vận chuyển:</span><strong id="chkShippingText">0 đ</strong></div>
+                    <div id="chkDiscountRow" class="flex justify-between text-emerald-600 hidden"><span>Giảm giá:</span><strong id="chkDiscountText">-0 đ</strong></div>
+                    <div class="flex justify-between text-lg font-black pt-2 border-t border-gray-200"><span>Tổng cộng:</span><span id="chkFinalTotalText" class="text-[#EB1751]">0 đ</span></div>
                 </div>
+                <button type="submit" class="w-full py-4 rounded-xl bg-[#B8966E] hover:bg-[#9E7C55] text-white font-extrabold text-xs uppercase tracking-widest transition-colors shadow">XÁC NHẬN ĐẶT HÀNG NGAY</button>
             </div>
         </form>
     </div>
 
-    <!-- VIEW 8: TRANG TRA CỨU TIẾN TRÌNH ĐƠN HÀNG (ORDER TRACKING VIEW) -->
-    <div id="view-tracking" class="page-view hidden py-8 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <nav class="flex items-center gap-2 text-xs text-gray-400 mb-6 font-semibold uppercase tracking-wider">
-            <a href="#/" class="hover:text-white">Trang Chủ</a>
-            <span>/</span>
-            <span class="text-white">Tra Cứu Đơn Hàng</span>
-        </nav>
-
-        <div class="text-center max-w-xl mx-auto mb-8">
-            <div class="w-12 h-12 rounded-full bg-amber-400/10 text-amber-300 flex items-center justify-center text-xl mx-auto mb-3 border border-amber-400/30">
-                <i class="fa-solid fa-truck-fast"></i>
+    <!-- VIEW 7: TRACKING (#/tracking) -->
+    <div id="view-tracking" class="page-view hidden py-10 max-w-4xl mx-auto px-4 sm:px-6">
+        <div class="bg-white border border-gray-200 rounded-2xl p-6 sm:p-10 shadow-sm">
+            <div class="text-center max-w-lg mx-auto mb-6">
+                <span class="text-xs font-extrabold uppercase tracking-widest text-[#B8966E]">THEO DÕI VẬN ĐƠN</span>
+                <h1 class="font-display text-2xl sm:text-3xl font-black text-[#1B050B] mt-1">TRA CỨU ĐƠN HÀNG KH_DTS</h1>
+                <p class="text-xs text-[#929292] mt-1">Nhập Mã đơn hàng hoặc Số điện thoại đặt hàng</p>
             </div>
-            <h1 class="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-tight text-white mb-2">TRA CỨU TIẾN TRÌNH ĐƠN HÀNG</h1>
-            <p class="text-xs text-gray-400">Nhập Số điện thoại hoặc Mã đơn hàng (Ví dụ: DTS-...) để theo dõi tình trạng đơn hàng thời gian thực.</p>
-        </div>
-
-        <!-- Search Box -->
-        <div class="p-5 bg-card border border-bordercol rounded mb-8 max-w-xl mx-auto">
-            <form onsubmit="searchOrderTracking(event)" class="flex gap-2 text-xs">
-                <input type="text" id="trackingSearchInput" required placeholder="Nhập Số điện thoại hoặc Mã đơn (DTS-...)" class="flex-1 bg-darker border border-bordercol px-4 py-3 rounded text-white focus:border-white focus:outline-none font-bold">
-                <button type="submit" class="px-6 py-3 bg-white text-black font-extrabold uppercase tracking-wider rounded hover:bg-gray-200 transition-colors">
-                    Tra Cứu
-                </button>
+            <form onsubmit="searchOrderTracking(event)" class="flex flex-col sm:flex-row gap-3 mb-6">
+                <input type="text" id="trackingSearchInput" placeholder="Nhập SĐT hoặc Mã đơn..." class="flex-1 bg-[#F4F4F4] border border-gray-200 rounded-full px-5 py-3 text-sm">
+                <button type="submit" class="px-7 py-3 rounded-full bg-[#B8966E] hover:bg-[#9E7C55] text-white font-extrabold text-xs uppercase tracking-widest">TRA CỨU</button>
             </form>
-        </div>
-
-        <!-- Results Area -->
-        <div id="trackingResultsContainer" class="space-y-6">
-            <!-- Rendered by app.js -->
+            <div id="trackingResultsContainer"></div>
         </div>
     </div>
 
-    <!-- Footer Section -->
-    <footer class="bg-darker text-gray-400 text-xs py-14">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
-                <!-- Col 1: About & Logo -->
-                <div class="space-y-4">
-                    <img id="footerLogoImg" src="assets/logo.png" alt="Kh_DTS Logo" class="h-10 w-auto object-contain">
-                    <p class="text-xs text-gray-400 leading-relaxed">
-                        Thương hiệu thời trang nam Streetwear hàng đầu cho giới trẻ tại Hải Hậu - Nam Định. Tự tin thể hiện cá tính riêng với các thiết kế độc bản, chất lượng cao và mức giá hợp lý nhất.
-                    </p>
-                    <div class="flex items-center space-x-3 text-white text-base">
-                        <a id="footerSocialTiktok" href="https://tiktok.com" target="_blank" class="w-8 h-8 rounded-full bg-card border border-bordercol flex items-center justify-center hover:bg-white hover:text-black transition-colors" title="TikTok">
-                            <i class="fa-brands fa-tiktok"></i>
-                        </a>
-                        <a id="footerSocialShopee" href="https://shopee.vn" target="_blank" class="w-8 h-8 rounded-full bg-card border border-bordercol flex items-center justify-center hover:bg-white hover:text-black transition-colors" title="Shopee">
-                            <i class="fa-solid fa-bag-shopping"></i>
-                        </a>
-                        <a id="footerSocialFacebook" href="https://facebook.com" target="_blank" class="w-8 h-8 rounded-full bg-card border border-bordercol flex items-center justify-center hover:bg-white hover:text-black transition-colors" title="Facebook">
-                            <i class="fa-brands fa-facebook-f"></i>
-                        </a>
-                        <a id="footerSocialZalo" href="https://zalo.me/545654254245" target="_blank" class="w-8 h-8 rounded-full bg-card border border-bordercol flex items-center justify-center hover:bg-white hover:text-black transition-colors" title="Zalo">
-                            <i class="fa-solid fa-comment-dots"></i>
-                        </a>
+    <!-- MODAL (VIDEO 2 REPLAY): CHI TIẾT MẶT TRƯỚC/SAU + CHỌN MÀU -->
+    <div id="garmentInspectorModal" class="fixed inset-0 z-50 hidden bg-black/55 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+        <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-gray-200 animate-fade-in relative">
+            <div class="px-5 pt-4 pb-2 flex items-center justify-between border-b border-gray-100">
+                <button onclick="closeGarmentInspectorModal()" class="w-9 h-9 rounded-full bg-[#F4F4F4] flex items-center justify-center text-[#1B050B]" aria-label="Đóng">
+                    <i class="fa-solid fa-chevron-left text-xs"></i>
+                </button>
+                <div class="text-center">
+                    <span class="font-display font-extrabold text-sm text-[#1B050B]">Kh_DTS Kids</span>
+                    <span class="block text-[10px] uppercase tracking-widest text-[#B8966E]">Studio Hang & Flip 3D</span>
+                </div>
+                <button onclick="tryInspectorItemOnStudio()" class="px-3 py-1.5 rounded-full bg-[#B8966E] text-white text-[11px] font-extrabold hover:bg-[#1B050B] transition-colors shadow-sm">
+                    Thử Lên Bé
+                </button>
+            </div>
+
+            <div class="relative h-[320px] sm:h-[350px] bg-white">
+                <div id="modalInspector3DCanvas" class="w-full h-full"></div>
+                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#F4F4F4] text-[10px] font-bold text-[#1B050B]">
+                    <i class="fa-solid fa-hand-pointer text-[#B8966E] mr-1"></i> Vuốt ngang lật 3D
+                </span>
+                <div id="inspectorColorSwatches" class="absolute right-3.5 top-1/2 -translate-y-1/2 flex flex-col gap-2 bg-white/95 p-2 rounded-full border border-gray-200 shadow-md z-10"></div>
+            </div>
+
+            <div class="p-5 space-y-3.5 border-t border-gray-100">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <h3 id="inspectorTitle" class="font-display font-extrabold text-base text-[#1B050B] title-safe">Tên sản phẩm</h3>
+                        <div class="flex items-center gap-2">
+                            <span id="inspectorPrice" class="text-base font-black text-[#EB1751]">119.000 đ</span>
+                            <span id="inspectorColorName" class="text-[11px] font-bold text-[#929292]">• Kem Vàng</span>
+                        </div>
                     </div>
+                    <div class="text-right text-[11px] font-bold text-amber-500">★★★★★</div>
                 </div>
 
-                <!-- Col 2: Danh Mục Nhanh -->
-                <div>
-                    <h4 class="text-white font-bold uppercase tracking-wider mb-4">DANH MỤC</h4>
-                    <ul class="space-y-2.5">
-                        <li><a href="#/shop/tshirt" class="hover:text-white transition-colors">Áo thun Oversize</a></li>
-                        <li><a href="#/shop/hoodie" class="hover:text-white transition-colors">Hoodie & Áo Nỉ</a></li>
-                        <li><a href="#/shop/accessory" class="hover:text-white transition-colors">Mũ & Phụ Kiện Street</a></li>
-                        <li><a href="#/shop" class="hover:text-white transition-colors">Toàn bộ sản phẩm</a></li>
-                    </ul>
+                <div class="flex items-center justify-center gap-2">
+                    <button onclick="turnInspectorSide('front')" id="inspSideFrontBtn" class="px-4 py-1.5 rounded-full text-[11px] font-bold bg-[#B8966E] text-white transition-all">Mặt Trước</button>
+                    <button onclick="turnInspectorSide('back')" id="inspSideBackBtn" class="px-4 py-1.5 rounded-full text-[11px] font-bold bg-[#F4F4F4] text-[#4C4C4C] border border-gray-200 transition-all">Mặt Sau • Lật 3D</button>
                 </div>
 
-                <!-- Col 3: Hỗ Trợ Khách Hàng -->
                 <div>
-                    <h4 class="text-white font-bold uppercase tracking-wider mb-4">TRẢI NGHIỆM & HỖ TRỢ</h4>
-                    <ul class="space-y-2.5">
-                        <li><a href="#/blog" class="hover:text-white transition-colors">Cẩm nang phối đồ & Xu hướng</a></li>
-                        <li><a href="#/tracking" class="hover:text-white transition-colors">Tra cứu tiến trình đơn hàng</a></li>
-                        <li><a href="#/cart" class="hover:text-white transition-colors">Giỏ hàng & Khuyến mãi</a></li>
-                        <li><a href="admin.html" class="text-amber-400 hover:underline"><i class="fa-solid fa-sliders mr-1"></i>Hệ thống Quản Trị (CMS Admin)</a></li>
-                    </ul>
-                </div>
-
-                <!-- Col 4: Thông Tin Liên Hệ -->
-                <div>
-                    <h4 class="text-white font-bold uppercase tracking-wider mb-4">LIÊN HỆ TRỰC TIẾP</h4>
-                    <div class="space-y-3">
-                        <p class="flex items-center gap-2">
-                            <i class="fa-solid fa-phone text-white"></i>
-                            <span>Hotline: <strong class="text-white hotline-text">545654254245</strong></span>
-                        </p>
-                        <p class="flex items-start gap-2">
-                            <i class="fa-solid fa-map-pin text-white mt-0.5"></i>
-                            <span id="footerAddressText">TT. Yên Định, Hải Hậu, Nam Định</span>
-                        </p>
-                        <p class="flex items-center gap-2">
-                            <i class="fa-solid fa-shield-halved text-emerald-400"></i>
-                            <span>Cam kết chất lượng 100% Cotton</span>
-                        </p>
+                    <div class="flex justify-between text-[11px] text-[#929292] mb-1.5">
+                        <span class="font-bold uppercase text-[#1B050B]">Chọn Size (1–6 tuổi)</span>
+                        <span id="inspectorSizeMeasure">Dài 41cm • Ngực 64cm</span>
                     </div>
+                    <div id="inspectorSizeButtons" class="grid grid-cols-5 gap-1.5"></div>
+                </div>
+
+                <button id="inspectorAddBtn" onclick="addInspectorToCart()" class="w-full py-3 rounded-xl bg-[#B8966E] hover:bg-[#9E7C55] text-white font-extrabold text-xs uppercase tracking-widest transition-all flex items-center justify-center gap-2 shadow-sm">
+                    <i class="fa-solid fa-cart-plus"></i>
+                    <span>Thêm Vào Giỏ Hàng</span>
+                </button>
+                <p id="inspectorDesc" class="text-[11px] text-[#929292] text-center line-clamp-2"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- CART DRAWER & ORDER SUCCESS MODAL -->
+    <div id="cartDrawer" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex justify-end">
+        <div class="bg-white w-full max-w-md h-full flex flex-col justify-between p-6 shadow-2xl">
+            <div class="flex items-center justify-between pb-4 border-b border-gray-200">
+                <h3 class="font-display font-extrabold text-lg text-[#1B050B]">GIỎ HÀNG CỦA BÉ (<span id="drawerCartCount">0</span>)</h3>
+                <button onclick="closeCartDrawer()" class="w-9 h-9 rounded-full bg-[#F4F4F4] flex items-center justify-center text-[#1B050B]"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="cartItemsContainer" class="flex-1 overflow-y-auto py-4 space-y-3"></div>
+            <div class="pt-4 border-t border-gray-200 space-y-3">
+                <div class="flex justify-between text-sm font-extrabold text-[#1B050B]">
+                    <span>Tạm tính:</span>
+                    <span id="cartSubtotalText" class="text-[#EB1751]">0 đ</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <a href="#/cart" onclick="closeCartDrawer()" class="text-center py-3 rounded-xl border border-gray-300 text-xs font-extrabold uppercase text-[#1B050B]">Xem Giỏ</a>
+                    <a href="#/checkout" onclick="closeCartDrawer()" class="text-center py-3 rounded-xl bg-[#B8966E] hover:bg-[#9E7C55] text-white text-xs font-extrabold uppercase">Thanh Toán</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="orderSuccessModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 text-center space-y-4 border border-gray-200 shadow-2xl">
+            <div class="w-14 h-14 mx-auto rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl"><i class="fa-solid fa-check"></i></div>
+            <h3 class="font-display text-xl font-black text-[#1B050B]">ĐẶT HÀNG THÀNH CÔNG!</h3>
+            <p class="text-xs text-[#929292]">Mã đơn hàng: <strong id="successOrderCode" class="text-[#1B050B] font-mono"></strong></p>
+            <div class="p-3 bg-[#F4F4F4] rounded-xl text-xs space-y-1">
+                <div>Tổng thanh toán: <strong id="successOrderTotal" class="text-[#EB1751]"></strong></div>
+                <div>Hình thức: <strong id="successPaymentMethod"></strong></div>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2 pt-2">
+                <button onclick="printOrderInvoice()" class="flex-1 py-2.5 rounded-xl border border-gray-200 text-xs font-bold text-[#1B050B]">In Hóa Đơn</button>
+                <button onclick="closeSuccessModal()" class="flex-1 py-2.5 rounded-xl bg-[#B8966E] text-white text-xs font-bold">Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER CHUẨN LITIBABY (#B8966E BORDER TOP) -->
+    <footer class="bg-white border-t-4 border-[#B8966E] py-10">
+        <div class="max-w-[1400px] mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-4 gap-8 text-xs">
+            <div class="space-y-3">
+                <div class="flex items-center gap-2.5">
+                    <img src="assets/logo.png" alt="Kh_DTS" class="h-9 bg-[#1B050B] p-1 rounded-lg">
+                    <span class="font-display font-black text-base text-[#1B050B]">Kh_DTS Kids</span>
+                </div>
+                <p class="text-[#4C4C4C] leading-relaxed">Thời trang trẻ em 1–6 tuổi (Bé Tập Đi • Mầm Non • Mẫu Giáo Lớn) với phòng thử đồ 3D trực tiếp tại Hải Hậu, Nam Định.</p>
+                <div class="flex items-center gap-2 pt-1">
+                    <a id="footerSocialTiktok" href="#/" class="w-8 h-8 rounded-full bg-[#F4F4F4] flex items-center justify-center text-[#1B050B] hover:bg-[#B8966E] hover:text-white"><i class="fa-brands fa-tiktok"></i></a>
+                    <a id="footerSocialShopee" href="#/" class="w-8 h-8 rounded-full bg-[#F4F4F4] flex items-center justify-center text-[#1B050B] hover:bg-[#EB1751] hover:text-white"><i class="fa-solid fa-bag-shopping"></i></a>
+                    <a id="footerSocialFacebook" href="#/" class="w-8 h-8 rounded-full bg-[#F4F4F4] flex items-center justify-center text-[#1B050B] hover:bg-blue-600 hover:text-white"><i class="fa-brands fa-facebook-f"></i></a>
+                    <a id="footerSocialZalo" href="#/" class="w-8 h-8 rounded-full bg-[#F4F4F4] flex items-center justify-center text-[#1B050B] hover:bg-[#0068FF] hover:text-white"><i class="fa-solid fa-comment-dots"></i></a>
                 </div>
             </div>
 
-            <div class="pt-8 border-t border-bordercol flex flex-col sm:flex-row items-center justify-between text-[11px] text-subtext gap-4">
-                <p>© 2026 Kh_DTS Fashion Store. All rights reserved. Designed for Youth in Hai Hau, Nam Dinh.</p>
-                <div class="flex items-center space-x-6">
-                    <a href="admin.html" class="text-gray-400 hover:text-white flex items-center gap-1.5"><i class="fa-solid fa-lock text-[10px]"></i> Đăng nhập Quản trị</a>
-                    <span>•</span>
-                    <span>BE YOURSELF</span>
-                    <span>•</span>
-                    <span>STREET CULTURE</span>
-                </div>
+            <div class="space-y-2">
+                <h4 class="font-display font-extrabold uppercase text-[#1B050B]">Hỗ Trợ Khách Hàng</h4>
+                <a href="#/" class="block text-[#4C4C4C] hover:text-[#B8966E]">Phòng Thử Đồ 3D Trực Tiếp</a>
+                <a href="#/shop" class="block text-[#4C4C4C] hover:text-[#B8966E]">Tủ Đồ Theo Độ Tuổi (1–6T)</a>
+                <a href="#/blog" class="block text-[#4C4C4C] hover:text-[#B8966E]">Hướng Dẫn Chọn Size Cho Bé</a>
+                <a href="#/tracking" class="block text-[#4C4C4C] hover:text-[#B8966E]">Tra Cứu Đơn Hàng</a>
             </div>
+
+            <div class="space-y-2">
+                <h4 class="font-display font-extrabold uppercase text-[#1B050B]">Chính Sách Kh_DTS</h4>
+                <a href="#size-guide" onclick="scrollToSection('size-guide'); return false;" class="block text-[#4C4C4C] hover:text-[#B8966E]">Chính sách đổi size 7 ngày</a>
+                <a href="#/cart" class="block text-[#4C4C4C] hover:text-[#B8966E]">Chính sách giao hàng Hải Hậu & TQ</a>
+                <a href="#/blog" class="block text-[#4C4C4C] hover:text-[#B8966E]">Cam kết chất liệu an toàn trẻ nhỏ</a>
+            </div>
+
+            <div class="space-y-2">
+                <h4 class="font-display font-extrabold uppercase text-[#1B050B]">Thông Tin Liên Hệ</h4>
+                <div id="footerAddressText" class="text-[#4C4C4C]">Thị trấn Yên Định, Hải Hậu, Nam Định</div>
+                <div class="text-[#4C4C4C]">Hotline: <strong class="text-[#1B050B] hotline-text">Chưa cập nhật</strong></div>
+                <a href="admin.html" class="inline-flex items-center gap-1.5 text-[#B8966E] font-bold hover:underline pt-1"><i class="fa-solid fa-lock"></i> Đăng nhập Quản trị CMS</a>
+            </div>
+        </div>
+        <div class="max-w-[1400px] mx-auto px-4 sm:px-6 mt-8 pt-5 border-t border-gray-100 text-[11px] text-[#929292] flex flex-wrap justify-between gap-2">
+            <span>© 2026 Kh_DTS Kids Fashion Studio • Hải Hậu, Nam Định.</span>
+            <span>Interactive 3D Direct-Fit Studio & Hanging Rack</span>
         </div>
     </footer>
 
-    <!-- MODAL: Điều Hướng Chốt Đơn Đa Kênh (TikTok Shop, Shopee, Zalo) -->
-    <div id="checkoutModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-card border border-bordercol max-w-md w-full p-6 relative transform transition-all">
-            <button onclick="closeCheckoutModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white text-lg">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-
-            <div class="text-center mb-6">
-                <span class="text-[10px] font-bold tracking-widest uppercase bg-white/10 px-2.5 py-1 text-gray-300">ĐIỀU HƯỚNG MUA HÀNG NHANH</span>
-                <h3 class="font-display text-xl font-bold uppercase tracking-tight mt-2 text-white">CHỌN NỀN TẢNG ĐẶT HÀNG</h3>
-                <p class="text-xs text-gray-400 mt-1">Chọn kênh mua hàng quen thuộc của bạn để hưởng freeship & voucher</p>
-            </div>
-
-            <!-- Product Summary inside modal -->
-            <div id="modalProductSummary" class="flex items-center gap-4 p-3 bg-darker border border-bordercol mb-6">
-                <img id="modalProductImg" src="" alt="Sản phẩm" class="w-16 h-16 object-cover">
-                <div class="flex-1 text-left">
-                    <h4 id="modalProductName" class="text-xs font-bold text-white line-clamp-1">Tên sản phẩm</h4>
-                    <div class="flex items-center gap-2 mt-1">
-                        <span id="modalProductPrice" class="text-sm font-extrabold text-white">180.000đ</span>
-                        <span id="modalProductSize" class="text-[10px] px-2 py-0.5 bg-white/10 text-gray-300 font-semibold">Size L</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 3 Kênh Chốt Đơn -->
-            <div class="space-y-3">
-                <!-- Shopee Button -->
-                <button onclick="redirectToPlatform('shopee')" class="w-full flex items-center justify-between p-3.5 bg-[#EE4D2D] hover:bg-[#d63f20] text-white font-bold text-xs uppercase tracking-wider transition-colors shadow">
-                    <span class="flex items-center gap-3">
-                        <i class="fa-solid fa-bag-shopping text-base"></i>
-                        <span>Đặt qua Shopee (Voucher & Freeship Xtra)</span>
-                    </span>
-                    <i class="fa-solid fa-arrow-right"></i>
-                </button>
-
-                <!-- TikTok Shop Button -->
-                <button onclick="redirectToPlatform('tiktok')" class="w-full flex items-center justify-between p-3.5 bg-black hover:bg-neutral-900 border border-bordercol text-white font-bold text-xs uppercase tracking-wider transition-colors">
-                    <span class="flex items-center gap-3">
-                        <i class="fa-brands fa-tiktok text-base"></i>
-                        <span>Đặt qua TikTok Shop (Freeship Đơn Đầu)</span>
-                    </span>
-                    <i class="fa-solid fa-arrow-right"></i>
-                </button>
-
-                <!-- Zalo Direct Chat Button -->
-                <button onclick="redirectToPlatform('zalo')" class="w-full flex items-center justify-between p-3.5 bg-[#0068FF] hover:bg-[#0052cc] text-white font-bold text-xs uppercase tracking-wider transition-colors">
-                    <span class="flex items-center gap-3">
-                        <i class="fa-solid fa-comment-dots text-base"></i>
-                        <span>Nhắn Zalo tư vấn & Chốt đơn trực tiếp</span>
-                    </span>
-                    <i class="fa-solid fa-arrow-right"></i>
-                </button>
-            </div>
-
-            <div class="mt-4 pt-4 border-t border-bordercol text-center">
-                <p class="text-[11px] text-gray-400">
-                    Khách tại Nam Định muốn thử đồ: Gọi ngay <a href="tel:545654254245" class="text-white font-bold hotline-text">545654254245</a> (TT. Yên Định)
-                </p>
-            </div>
-        </div>
-    </div>
-
-    <!-- CART DRAWER (Bảng giỏ đồ nâng cao: Tính ship Hải Hậu, Voucher & Chốt đơn VietQR) -->
-    <div id="cartDrawer" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm">
-        <div class="absolute right-0 top-0 bottom-0 max-w-md w-full bg-darker border-l border-bordercol p-5 sm:p-6 flex flex-col justify-between overflow-y-auto">
-            <div>
-                <div class="flex items-center justify-between pb-4 border-b border-bordercol">
-                    <div class="flex items-center gap-2">
-                        <i class="fa-solid fa-bag-shopping text-white"></i>
-                        <h3 class="font-display text-lg font-bold uppercase tracking-wider text-white">GIỎ HÀNG CỦA BẠN</h3>
-                    </div>
-                    <button onclick="closeCartDrawer()" class="text-gray-400 hover:text-white text-lg p-1">
-                        <i class="fa-solid fa-xmark"></i>
-                    </button>
-                </div>
-
-                <!-- Danh sách sản phẩm trong giỏ -->
-                <div id="cartItemsList" class="py-4 space-y-3 max-h-[35vh] overflow-y-auto pr-1">
-                    <!-- Rendered by app.js -->
-                </div>
-
-                <!-- Lựa chọn hình thức vận chuyển -->
-                <div class="py-3 border-t border-bordercol space-y-2 text-xs">
-                    <span class="font-bold uppercase tracking-wider text-gray-300 block text-[11px]">Phương thức nhận hàng:</span>
-                    <label class="flex items-center justify-between p-2.5 bg-card border border-bordercol rounded cursor-pointer hover:border-gray-500 transition-colors">
-                        <div class="flex items-center gap-2">
-                            <input type="radio" name="shippingMethod" value="haihau" checked onchange="updateCartShipping(this.value)" class="text-white">
-                            <span>Ship Hỏa Tốc Hải Hậu (2H)</span>
-                        </div>
-                        <span id="shippingFeeHaiHauText" class="font-bold text-emerald-400">15.000đ</span>
-                    </label>
-                    <label class="flex items-center justify-between p-2.5 bg-card border border-bordercol rounded cursor-pointer hover:border-gray-500 transition-colors">
-                        <div class="flex items-center gap-2">
-                            <input type="radio" name="shippingMethod" value="nationwide" onchange="updateCartShipping(this.value)" class="text-white">
-                            <span>Giao Tiêu Chuẩn Toàn Quốc</span>
-                        </div>
-                        <span id="shippingFeeNationwideText" class="font-bold text-gray-300">25.000đ</span>
-                    </label>
-                </div>
-
-                <!-- Ô nhập Mã Voucher & Gợi ý mã có sẵn -->
-                <div class="py-3 border-t border-bordercol space-y-2">
-                    <span class="font-bold uppercase tracking-wider text-gray-300 block text-[11px]">Mã giảm giá / Voucher:</span>
-                    <div class="flex gap-2">
-                        <input type="text" id="cartVoucherInput" placeholder="Nhập mã (KHDTS10, FREESHIP...)" class="flex-1 bg-card border border-bordercol px-3 py-2 text-xs text-white uppercase rounded focus:border-white focus:outline-none font-bold">
-                        <button onclick="applyCartVoucher()" class="px-3.5 py-2 bg-white text-black text-xs font-bold uppercase rounded hover:bg-gray-200 transition-colors">
-                            Áp Dụng
-                        </button>
-                    </div>
-                    <!-- Quick voucher pills -->
-                    <div class="flex flex-wrap gap-1.5 pt-1 text-[10px]">
-                        <button type="button" onclick="quickApplyVoucher('KHDTS10')" class="px-2 py-0.5 rounded bg-white/10 hover:bg-white hover:text-black text-gray-300 border border-bordercol font-mono font-bold transition-colors">
-                            🎟️ KHDTS10 (-10k)
-                        </button>
-                        <button type="button" onclick="quickApplyVoucher('FREESHIP')" class="px-2 py-0.5 rounded bg-white/10 hover:bg-white hover:text-black text-gray-300 border border-bordercol font-mono font-bold transition-colors">
-                            🚚 FREESHIP
-                        </button>
-                        <button type="button" onclick="quickApplyVoucher('HAIHAU2H')" class="px-2 py-0.5 rounded bg-white/10 hover:bg-white hover:text-black text-gray-300 border border-bordercol font-mono font-bold transition-colors">
-                            ⚡ HAIHAU2H
-                        </button>
-                    </div>
-                    <div id="cartVoucherMsg" class="text-[11px] font-semibold hidden"></div>
-                </div>
-            </div>
-
-            <!-- Tổng kết tiền & Nút chốt đơn -->
-            <div class="pt-4 border-t border-bordercol space-y-3">
-                <div class="space-y-1.5 text-xs">
-                    <div class="flex justify-between text-gray-400">
-                        <span>Tiền hàng:</span>
-                        <span id="cartSubtotalText" class="text-white font-medium">0đ</span>
-                    </div>
-                    <div class="flex justify-between text-gray-400">
-                        <span>Phí vận chuyển:</span>
-                        <span id="cartShippingText" class="text-white font-medium">15.000đ</span>
-                    </div>
-                    <div id="cartDiscountRow" class="flex justify-between text-emerald-400 hidden">
-                        <span>Giảm giá Voucher:</span>
-                        <span id="cartDiscountText" class="font-bold">-0đ</span>
-                    </div>
-                    <div class="flex justify-between text-sm font-bold pt-2 border-t border-bordercol text-white">
-                        <span>Tổng thanh toán:</span>
-                        <span id="cartFinalTotalText" class="font-display text-xl text-white">0đ</span>
-                    </div>
-                </div>
-
-                <div class="space-y-2 pt-1">
-                    <button onclick="openDirectCheckoutModal()" class="w-full py-3.5 bg-white text-black font-extrabold text-xs uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-gray-200 transition-colors shadow-lg">
-                        <i class="fa-solid fa-bolt text-amber-500"></i> ĐẶT HÀNG NGAY (VIETQR / COD)
-                    </button>
-                    <div class="grid grid-cols-2 gap-2">
-                        <button onclick="checkoutCart('zalo')" class="py-2.5 bg-[#0068FF] hover:bg-[#0056d6] text-white font-bold text-[11px] uppercase tracking-wider flex items-center justify-center gap-1.5 rounded-none">
-                            <i class="fa-solid fa-comment-dots"></i> Nhắn Zalo
-                        </button>
-                        <button onclick="checkoutCart('shopee')" class="py-2.5 bg-[#EE4D2D] hover:bg-[#d63f20] text-white font-bold text-[11px] uppercase tracking-wider flex items-center justify-center gap-1.5 rounded-none">
-                            <i class="fa-solid fa-bag-shopping"></i> Qua Shopee
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- MODAL: XEM CHI TIẾT SẢN PHẨM (Quick View Modal / PDP) -->
-    <div id="productDetailModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-        <div class="bg-card border border-bordercol max-w-3xl w-full p-5 sm:p-7 relative max-h-[92vh] overflow-y-auto rounded-none">
-            <button onclick="closeProductDetailModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white text-xl z-10">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
-                <!-- Cột trái: Thư viện ảnh sản phẩm -->
-                <div>
-                    <div class="aspect-[4/5] bg-darker overflow-hidden border border-bordercol mb-3">
-                        <img id="detailMainImg" src="" alt="Sản phẩm" class="w-full h-full object-cover filter contrast-110">
-                    </div>
-                    <div id="detailThumbnailsGrid" class="grid grid-cols-4 gap-2">
-                        <!-- Rendered by app.js -->
-                    </div>
-                </div>
-
-                <!-- Cột phải: Thông tin, Tồn kho & Đặt mua -->
-                <div class="flex flex-col justify-between">
+    <!-- CỤM LIÊN HỆ TEAL CHUẨN LITIBABY (#B8966E) + CHATBOT TƯ VẤN SIZE -->
+    <div id="floatingAssistWidget" class="fixed bottom-24 right-2.5 sm:right-3 z-40 flex flex-col items-end gap-2">
+        <div id="kidsChatbotPanel" class="hidden w-[336px] max-w-[calc(100vw-2rem)] bg-white border-2 border-[#B8966E] rounded-3xl shadow-2xl overflow-hidden flex flex-col mb-1">
+            <div class="bg-[#B8966E] text-white px-4 py-3 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-full bg-white text-[#B8966E] flex items-center justify-center text-sm shadow">🧸</div>
                     <div>
-                        <div class="flex items-center gap-2 mb-2">
-                            <span id="detailCategoryBadge" class="text-[10px] uppercase font-bold text-subtext tracking-wider bg-white/10 px-2 py-0.5">ÁO THUN</span>
-                            <span id="detailTagBadge" class="text-[10px] font-extrabold uppercase px-2 py-0.5 bg-white text-black">BEST SELLER</span>
-                        </div>
-
-                        <h2 id="detailTitle" class="font-display text-lg sm:text-xl font-bold uppercase tracking-tight text-white mb-3">
-                            Tên sản phẩm
-                        </h2>
-
-                        <!-- Giá & Tiết kiệm -->
-                        <div class="flex items-baseline gap-3 mb-4">
-                            <span id="detailPrice" class="text-2xl font-black text-white font-display">189.000đ</span>
-                            <span id="detailOriginalPrice" class="text-sm text-gray-500 line-through">240.000đ</span>
-                            <span id="detailDiscountPercent" class="text-[11px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5">-21%</span>
-                        </div>
-
-                        <!-- Gợi ý form người mẫu mặc -->
-                        <div class="p-3 bg-darker border border-bordercol rounded mb-4 text-xs text-gray-300 flex items-start gap-2.5">
-                            <i class="fa-solid fa-user-check text-amber-400 mt-0.5"></i>
-                            <div>
-                                <strong class="text-white block mb-0.5">Thông tin dáng mẫu:</strong>
-                                <span id="detailModelInfo">Mẫu nam 1m74 - 63kg mặc Size L chuẩn form Oversize phủ mông nhẹ.</span>
-                            </div>
-                        </div>
-
-                        <!-- Chọn Size kèm số lượng tồn kho từng size -->
-                        <div class="mb-4">
-                            <div class="flex items-center justify-between mb-2">
-                                <label class="text-xs uppercase font-bold text-gray-300">Chọn Size & Tồn kho:</label>
-                                <button type="button" onclick="toggleDetailSizeChart()" class="text-[11px] text-gray-400 hover:text-white underline">
-                                    <i class="fa-solid fa-ruler-combined mr-1"></i>Bảng số đo áo
-                                </button>
-                            </div>
-                            <div id="detailSizesContainer" class="flex flex-wrap gap-2">
-                                <!-- Rendered by app.js: Size kèm (còn X cái) -->
-                            </div>
-                        </div>
-
-                        <!-- Bảng số đo chi tiết (Ẩn/Hiện) -->
-                        <div id="detailSizeChartBox" class="hidden p-3 bg-darker border border-gray-700 text-xs mb-4">
-                            <div class="font-bold uppercase text-gray-300 mb-2">Thông số đo sản phẩm (cm):</div>
-                            <table class="w-full text-center text-[11px] text-gray-300">
-                                <thead>
-                                    <tr class="border-b border-bordercol text-gray-400 font-bold">
-                                        <th class="py-1">Size</th>
-                                        <th class="py-1">Dài Áo</th>
-                                        <th class="py-1">Vòng Ngực</th>
-                                        <th class="py-1">Rộng Vai</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="detailSizeChartBody">
-                                    <!-- Rendered dynamically -->
-                                </tbody>
-                            </table>
-                        </div>
-
-                        <!-- Mô tả chất liệu -->
-                        <div class="text-xs text-gray-300 leading-relaxed mb-6">
-                            <strong class="text-white block mb-1">Mô tả chi tiết:</strong>
-                            <p id="detailDesc">Cotton 100% 2 chiều định lượng 250gsm, hiệu ứng wash acid cá tính...</p>
-                        </div>
+                        <div class="font-display font-extrabold text-xs tracking-wide">Trợ Lý Kh_DTS Kids</div>
+                        <div class="text-[10px] text-white/90 flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-300 inline-block"></span> Tư vấn theo tuổi 1–6T & Thử đồ</div>
                     </div>
-
-                    <!-- Nút hành động -->
-                    <div class="space-y-2.5 pt-4 border-t border-bordercol">
-                        <div class="grid grid-cols-2 gap-3">
-                            <button onclick="addCurrentDetailToCart()" class="py-3 bg-card hover:bg-neutral-800 border border-white text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors">
-                                <i class="fa-solid fa-cart-plus"></i> THÊM VÀO GIỎ
-                            </button>
-                            <button onclick="buyCurrentDetailNow()" class="py-3 bg-white hover:bg-gray-200 text-black font-extrabold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors shadow">
-                                <i class="fa-solid fa-bolt text-amber-500"></i> MUA NGAY
-                            </button>
-                        </div>
-                        <button onclick="openPlatformModal()" class="w-full text-[11px] text-gray-400 hover:text-white py-1.5 text-center block">
-                            Hoặc đặt qua <strong class="text-[#EE4D2D]">Shopee</strong> / <strong class="text-white">TikTok Shop</strong> / <strong class="text-[#0068FF]">Zalo</strong> →
-                        </button>
+                </div>
+                <button onclick="toggleChatbot(false)" class="w-7 h-7 rounded-full hover:bg-white/20 flex items-center justify-center text-xs"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="chatbotMessages" class="p-3.5 space-y-2.5 max-h-68 overflow-y-auto bg-[#F8F9FA] text-xs">
+                <div class="flex items-start gap-2">
+                    <span class="w-6 h-6 rounded-full bg-[#B8966E]/15 text-[#B8966E] flex items-center justify-center flex-shrink-0 text-xs">🧸</span>
+                    <div class="bg-white border border-gray-200 rounded-2xl rounded-tl-sm px-3 py-2 text-[#1B050B] leading-relaxed shadow-sm">
+                        Chào ba mẹ! Kh_DTS chia sẵn sản phẩm cho bé <strong>1–2T</strong>, <strong>3–4T</strong> và <strong>5–6T</strong>. Ba mẹ nhập tuổi hoặc cân nặng của bé để em chọn size & mẫu chuẩn nhé!
                     </div>
                 </div>
             </div>
-        </div>
-    </div>
-
-    <!-- MODAL: CHỐT ĐƠN TRỰC TIẾP & QUÉT MÃ VIETQR (Direct Checkout Modal) -->
-    <div id="directCheckoutModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-        <div class="bg-card border border-bordercol max-w-2xl w-full p-5 sm:p-7 relative max-h-[92vh] overflow-y-auto rounded-none">
-            <button onclick="closeDirectCheckoutModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white text-xl">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-
-            <div class="text-center mb-6">
-                <span class="text-[10px] font-bold tracking-widest uppercase bg-white/10 px-2.5 py-1 text-gray-300">ĐẶT HÀNG TRỰC TIẾP</span>
-                <h3 class="font-display text-xl sm:text-2xl font-bold uppercase tracking-tight mt-2 text-white">XÁC NHẬN ĐƠN HÀNG</h3>
-                <p class="text-xs text-gray-400 mt-1">Giao hỏa tốc tại Hải Hậu trong 2h hoặc chuyển phát toàn quốc</p>
+            <div class="px-3 py-2 bg-white border-t border-gray-100 flex flex-wrap gap-1.5">
+                <button onclick="askChatbotPreset('Bé 1 tuổi 10kg mặc đồ gì?')" class="px-2.5 py-1 rounded-full bg-[#F7F0E6] hover:bg-[#B8966E] hover:text-white border border-[#E6D5BF] text-[11px] font-bold transition-colors">👶 Bé 1–2T 10kg</button>
+                <button onclick="askChatbotPreset('Bé 3 tuổi 15kg mặc size nào?')" class="px-2.5 py-1 rounded-full bg-[#F7F0E6] hover:bg-[#B8966E] hover:text-white border border-[#E6D5BF] text-[11px] font-bold transition-colors">🧒 Bé 3–4T 15kg</button>
+                <button onclick="askChatbotPreset('Bé 5 tuổi 20kg đi chơi')" class="px-2.5 py-1 rounded-full bg-[#F7F0E6] hover:bg-[#B8966E] hover:text-white border border-[#E6D5BF] text-[11px] font-bold transition-colors">🎒 Bé 5–6T 20kg</button>
             </div>
-
-            <form id="directCheckoutForm" onsubmit="submitDirectOrder(event)" class="space-y-5">
-                <!-- Thông tin khách hàng -->
-                <div class="space-y-3">
-                    <h4 class="text-xs font-bold uppercase tracking-wider text-white border-b border-bordercol pb-2">1. Thông tin người nhận:</h4>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-[11px] font-bold text-gray-300 mb-1">Họ và tên (*):</label>
-                            <input type="text" id="orderCustomerName" required placeholder="Ví dụ: Nguyễn Văn Khá" class="w-full bg-darker border border-bordercol px-3.5 py-2.5 text-xs text-white rounded focus:border-white focus:outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-bold text-gray-300 mb-1">Số điện thoại nhận hàng (*):</label>
-                            <input type="tel" id="orderCustomerPhone" required placeholder="Ví dụ: 0912345678" class="w-full bg-darker border border-bordercol px-3.5 py-2.5 text-xs text-white rounded focus:border-white focus:outline-none font-mono">
-                        </div>
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-bold text-gray-300 mb-1">Địa chỉ chi tiết (Thôn/Xóm, Xã/Thị trấn, Huyện, Tỉnh) (*):</label>
-                        <input type="text" id="orderCustomerAddress" required placeholder="Ví dụ: Xóm 4, xã Hải Phương, Hải Hậu, Nam Định" class="w-full bg-darker border border-bordercol px-3.5 py-2.5 text-xs text-white rounded focus:border-white focus:outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-bold text-gray-300 mb-1">Ghi chú cho shop (không bắt buộc):</label>
-                        <input type="text" id="orderCustomerNote" placeholder="Ví dụ: Giao ngoài giờ hành chính, gọi trước khi ship..." class="w-full bg-darker border border-bordercol px-3.5 py-2 text-xs text-white rounded focus:border-white focus:outline-none">
-                    </div>
-                </div>
-
-                <!-- Phương thức thanh toán -->
-                <div class="space-y-3 pt-2">
-                    <h4 class="text-xs font-bold uppercase tracking-wider text-white border-b border-bordercol pb-2">2. Phương thức thanh toán:</h4>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <label class="flex items-center gap-3 p-3 bg-darker border border-bordercol rounded cursor-pointer hover:border-gray-400 transition-colors">
-                            <input type="radio" name="orderPaymentMethod" value="vietqr" checked onchange="togglePaymentDisplay('vietqr')" class="text-white">
-                            <div>
-                                <strong class="text-xs block text-white flex items-center gap-1.5">
-                                    <i class="fa-solid fa-qrcode text-emerald-400"></i> Quét Mã VietQR (Napas 24/7)
-                                </strong>
-                                <span class="text-[10px] text-gray-400">Chuyển khoản qua App mọi ngân hàng</span>
-                            </div>
-                        </label>
-                        <label class="flex items-center gap-3 p-3 bg-darker border border-bordercol rounded cursor-pointer hover:border-gray-400 transition-colors">
-                            <input type="radio" name="orderPaymentMethod" value="cod" onchange="togglePaymentDisplay('cod')" class="text-white">
-                            <div>
-                                <strong class="text-xs block text-white flex items-center gap-1.5">
-                                    <i class="fa-solid fa-hand-holding-dollar text-amber-400"></i> Thanh toán khi nhận (COD)
-                                </strong>
-                                <span class="text-[10px] text-gray-400">Kiểm tra đồ rồi thanh toán tiền mặt</span>
-                            </div>
-                        </label>
-                    </div>
-
-                    <!-- Khung VietQR động -->
-                    <div id="vietqrPreviewBox" class="p-4 bg-darker border border-emerald-500/30 rounded text-center space-y-3">
-                        <div class="text-xs text-gray-300">
-                            Mã VietQR tự động theo số tiền đơn hàng: <strong id="vietqrAmountText" class="text-emerald-400 text-sm">0đ</strong>
-                        </div>
-                        <div class="inline-block p-2 bg-white rounded-lg shadow-md">
-                            <img id="vietqrImage" src="" alt="Mã VietQR Ngân Hàng" class="w-48 h-48 sm:w-56 sm:h-56 object-contain mx-auto">
-                        </div>
-                        <div class="text-[11px] text-gray-400 space-y-1">
-                            <div>Ngân hàng: <strong id="vietqrBankName" class="text-white">MBBank</strong> • STK: <strong id="vietqrAccountNo" class="text-white font-mono">0389999999</strong></div>
-                            <div>Chủ tài khoản: <strong id="vietqrAccountName" class="text-white">NGUYEN VAN KHA</strong></div>
-                            <div>Nội dung chuyển khoản: <strong id="vietqrMemo" class="text-amber-400 font-mono">DTS-ORDER</strong></div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Tóm tắt số tiền & Nút xác nhận -->
-                <div class="p-4 bg-darker border border-bordercol rounded space-y-2 text-xs">
-                    <div class="flex justify-between text-gray-400">
-                        <span>Tiền hàng:</span>
-                        <span id="orderSubtotalText" class="text-white font-medium">0đ</span>
-                    </div>
-                    <div class="flex justify-between text-gray-400">
-                        <span>Phí vận chuyển:</span>
-                        <span id="orderShippingText" class="text-white font-medium">15.000đ</span>
-                    </div>
-                    <div id="orderDiscountRow" class="flex justify-between text-emerald-400 hidden">
-                        <span>Giảm giá Voucher:</span>
-                        <span id="orderDiscountText" class="font-bold">-0đ</span>
-                    </div>
-                    <div class="flex justify-between text-base font-bold pt-2 border-t border-bordercol text-white">
-                        <span>Tổng thanh toán:</span>
-                        <span id="orderFinalTotalText" class="font-display text-xl text-white">0đ</span>
-                    </div>
-                </div>
-
-                <button type="submit" class="w-full py-3.5 bg-white text-black font-extrabold text-xs uppercase tracking-widest hover:bg-gray-200 transition-colors shadow flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-check"></i> XÁC NHẬN HOÀN TẤT ĐẶT HÀNG
-                </button>
+            <form onsubmit="sendChatbotMessage(event)" class="p-2.5 bg-white border-t border-gray-200 flex items-center gap-2">
+                <input id="chatbotInput" type="text" placeholder="VD: Bé gái 4 tuổi 15kg, giày, balo..." class="flex-1 bg-[#F4F4F4] border border-gray-200 rounded-full px-3.5 py-2 text-xs focus:border-[#B8966E] focus:outline-none">
+                <button type="submit" class="w-9 h-9 rounded-full bg-[#B8966E] hover:bg-[#9E7C55] text-white flex items-center justify-center text-xs transition-colors flex-shrink-0"><i class="fa-solid fa-paper-plane"></i></button>
             </form>
         </div>
+
+        <!-- Nút Lên Đầu Trang -->
+        <button onclick="window.scrollTo({top:0, behavior:'smooth'})" title="Lên đầu trang" class="w-10 h-10 rounded-full bg-[#B8966E] hover:bg-[#9E7C55] text-white shadow-lg flex items-center justify-center border-2 border-white transition-transform hover:scale-105">
+            <i class="fa-solid fa-chevron-up text-xs"></i>
+        </button>
+
+        <!-- Thanh Nổi Teal Bo Góc (Hotline + Zalo + Tư Vấn Chatbot) Giống LitiBaby -->
+        <div class="bg-[#B8966E] rounded-l-2xl rounded-r-2xl px-2 py-2 shadow-xl border-2 border-white flex flex-col sm:flex-row items-center gap-2">
+            <button onclick="openZaloModal()" title="Hotline Cửa Hàng" class="w-10 h-10 rounded-full border-2 border-white bg-white/15 hover:bg-white hover:text-[#B8966E] text-white flex items-center justify-center transition-colors">
+                <i class="fa-solid fa-phone text-sm"></i>
+            </button>
+            <button id="zaloFloatBtn" onclick="openZaloModal()" title="Chat Zalo" class="w-10 h-10 rounded-full border-2 border-white bg-[#0068FF] hover:bg-[#0052CC] text-white font-black text-xs flex items-center justify-center transition-colors">
+                Zalo
+            </button>
+            <button id="chatbotToggleBtn" onclick="toggleChatbot()" title="Trợ Lý Tư Vấn Size" class="h-10 px-3 rounded-full border-2 border-white bg-[#EB1751] hover:bg-[#C91043] text-white text-xs font-extrabold flex items-center gap-1.5 transition-colors">
+                <i class="fa-solid fa-comments"></i>
+                <span>Tư Vấn</span>
+            </button>
+        </div>
     </div>
 
-    <!-- MODAL: ĐẶT HÀNG THÀNH CÔNG (Order Success Modal) -->
-    <div id="orderSuccessModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
-        <div class="bg-card border border-bordercol max-w-md w-full p-6 sm:p-8 text-center rounded-none relative animate-fade-in">
-            <div class="w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-3xl mx-auto mb-4 border border-emerald-500/40">
-                <i class="fa-solid fa-check"></i>
+    <div id="zaloContactModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center space-y-4 border border-gray-200 shadow-2xl">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-[#0068FF] text-white font-black text-2xl flex items-center justify-center shadow">Zalo</div>
+            <h3 class="font-display text-lg font-black text-[#1B050B]">KẾT NỐI ZALO KH_DTS KIDS</h3>
+            <p class="text-xs text-[#4C4C4C] leading-relaxed">Nhắn trực tiếp với shop tại <strong>TT. Yên Định, Hải Hậu, Nam Định</strong> để xem ảnh thật, giữ size và giao nhanh.</p>
+            <div class="p-3.5 bg-[#F4F4F4] rounded-2xl text-xs space-y-1.5">
+                <div>Hotline / Zalo Shop: <strong id="zaloModalHotline" class="text-[#0068FF] font-black hotline-text">Chưa cập nhật</strong></div>
+                <div class="text-[11px] text-[#929292]">Vào Quản Trị &rarr; Cài Đặt để gắn link Zalo `https://zalo.me/...` cho nút mở thẳng.</div>
             </div>
-
-            <span class="text-[10px] font-bold uppercase tracking-widest text-emerald-400 bg-emerald-500/10 px-3 py-1">ĐẶT HÀNG THÀNH CÔNG</span>
-            <h3 class="font-display text-2xl font-black uppercase tracking-tight text-white mt-2 mb-1">CẢM ƠN BẠN!</h3>
-            <p class="text-xs text-gray-400 mb-6">Đơn hàng của bạn đã được chuyển tới shop Kh_DTS tại Hải Hậu.</p>
-
-            <div class="p-4 bg-darker border border-bordercol text-left text-xs space-y-2 mb-6">
-                <div class="flex justify-between">
-                    <span class="text-gray-400">Mã đơn hàng:</span>
-                    <strong id="successOrderCode" class="text-amber-400 font-mono text-sm">#DTS-12345</strong>
-                </div>
-                <div class="flex justify-between">
-                    <span class="text-gray-400">Tổng tiền:</span>
-                    <strong id="successOrderTotal" class="text-white text-sm font-bold">189.000đ</strong>
-                </div>
-                <div class="flex justify-between">
-                    <span class="text-gray-400">Hình thức:</span>
-                    <span id="successPaymentMethod" class="text-gray-300 font-medium">Chuyển khoản VietQR</span>
-                </div>
-                <div class="flex justify-between">
-                    <span class="text-gray-400">Trạng thái:</span>
-                    <span class="text-emerald-400 font-semibold">Đã ghi nhận vào hệ thống</span>
-                </div>
-            </div>
-
-            <div class="space-y-2.5">
-                <button onclick="confirmOrderWithZalo()" class="w-full py-3 bg-[#0068FF] hover:bg-[#0056d6] text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors">
-                    <i class="fa-solid fa-comment-dots"></i> NHẮN ZALO SHOP ĐỂ GIỮ ĐỒ NHANH
-                </button>
-                <button onclick="printOrderInvoice()" class="w-full py-2.5 bg-darker hover:bg-neutral-800 border border-bordercol text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors">
-                    <i class="fa-solid fa-receipt"></i> XEM & IN BIÊN NHẬN HÓA ĐƠN
-                </button>
-                <button onclick="closeSuccessModal()" class="w-full py-2 text-xs text-gray-400 hover:text-white transition-colors">
-                    Tiếp tục xem các mẫu khác →
-                </button>
+            <div class="flex gap-2">
+                <button onclick="document.getElementById('zaloContactModal').classList.add('hidden'); toggleChatbot(true);" class="flex-1 py-2.5 rounded-xl bg-[#B8966E] hover:bg-[#9E7C55] text-white text-xs font-bold">Mở Trợ Lý Chat</button>
+                <button onclick="document.getElementById('zaloContactModal').classList.add('hidden')" class="px-5 py-2.5 rounded-xl border border-gray-200 text-xs font-bold text-[#1B050B]">Đóng</button>
             </div>
         </div>
     </div>
 
-    <!-- Floating Quick Contact Buttons for Mobile -->
-    <div class="fixed bottom-5 right-5 z-40 flex flex-col gap-3">
-        <a href="tel:545654254245" class="w-12 h-12 rounded-full bg-white text-black shadow-2xl flex items-center justify-center hover:scale-110 transition-transform duration-200 hotline-href" title="Gọi Hotline">
-            <i class="fa-solid fa-phone text-lg"></i>
-        </a>
-        <button onclick="openZaloModal()" class="w-12 h-12 rounded-full bg-[#0068FF] text-white shadow-2xl flex items-center justify-center hover:scale-110 transition-transform duration-200" title="Chat Zalo">
-            <i class="fa-solid fa-comment-dots text-lg"></i>
-        </button>
+    <div id="toastNotification" class="fixed bottom-24 right-5 z-50 hidden bg-[#1B050B] text-white px-4 py-3 rounded-2xl shadow-xl text-xs font-bold flex items-center gap-2">
+        <i class="fa-solid fa-circle-check text-[#CBB08E]"></i>
+        <span id="toastMessage">Đã cập nhật!</span>
     </div>
 
-    <!-- Scripts -->
     <script src="data.js"></script>
+    <script src="studio3d.js"></script>
     <script src="app.js"></script>
 </body>
 </html>

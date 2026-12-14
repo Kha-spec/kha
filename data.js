@@ -1,371 +1,353 @@
-// data.js - Dữ liệu mặc định và Dịch vụ quản lý dữ liệu (Store Service) cho Kh_DTS
+// data.js - Dữ liệu Kh_DTS Kids Fashion Studio (Chuẩn LitiBaby Style + Thử Đồ Trực Tiếp Đa Lớp 1–6 Tuổi)
 (function (global) {
-    const STORAGE_KEY = 'kh_dts_store_v2';
-    const LEADS_KEY = 'kh_dts_leads_v2';
-    const ORDERS_KEY = 'kh_dts_orders_v2';
+    const STORAGE_KEY = 'kh_dts_kids_studio_v9';
+    const LEADS_KEY = 'kh_dts_kids_leads_v5';
+    const ORDERS_KEY = 'kh_dts_kids_orders_v5';
+    const ADMIN_AUTH_KEY = 'kh_dts_admin_pass_hash_v1';
+    const DEFAULT_ADMIN_HASH = '8d493b7e061f47c187d56a360341a03283155246f504a062332c20a372a61d90';
 
-    // Dữ liệu cấu hình, ngân hàng, sản phẩm & voucher mặc định
+    function makeAgeProduct(id, name, ageGroup, ageLabel, category, gender, fitType, price, originalPrice, tag, sizes, colors, modelInfo, measurements, desc) {
+        const first = colors[0];
+        return {
+            id,
+            name,
+            ageGroup,
+            ageLabel,
+            category,
+            gender,
+            fitType,
+            price,
+            originalPrice,
+            tag,
+            image: first.image,
+            backImage: first.backImage || '',
+            fitUrl: first.fitUrl,
+            modelImage: first.modelImage || (gender === 'girl' ? 'assets/products/full-p2-pink.jpg' : 'assets/products/full-p1-sky.jpg'),
+            colors,
+            sizes,
+            inventory: sizes.reduce((acc, s, i) => { acc[s] = 10 + ((id + i) % 7); return acc; }, {}),
+            selectedSize: sizes[0],
+            modelInfo,
+            measurements,
+            desc,
+            inStock: true
+        };
+    }
+
+    const P1_COLORS = [
+        { name: "Xanh Biển Nhạt", hex: "#91BDE4", image: "assets/products/p1-front-sky.png", backImage: "assets/products/p1-back-sky.png", fitUrl: "assets/products/full-p1-sky.jpg", modelImage: "assets/products/full-p1-sky.jpg" },
+        { name: "Kem Vàng Ấm", hex: "#F4E8C9", image: "assets/products/p1-front.png", backImage: "assets/products/p1-back.png", fitUrl: "assets/products/full-p1-cream.jpg", modelImage: "assets/products/full-p1-cream.jpg" },
+        { name: "Xanh Mint", hex: "#9ECDAA", image: "assets/products/p1-front-mint.png", backImage: "assets/products/p1-back-mint.png", fitUrl: "assets/products/full-p1-mint.jpg", modelImage: "assets/products/full-p1-mint.jpg" },
+        { name: "Cam San Hô", hex: "#E2846C", image: "assets/products/p1-front-coral.png", backImage: "assets/products/p1-back-coral.png", fitUrl: "assets/products/full-p1-coral.jpg", modelImage: "assets/products/full-p1-coral.jpg" }
+    ];
+
+    const P2_COLORS = [
+        { name: "Hồng Phấn", hex: "#E8B7BE", image: "assets/products/p2-front.png", backImage: "assets/products/p2-back.png", fitUrl: "assets/products/full-p2-pink.jpg", modelImage: "assets/products/full-p2-pink.jpg" },
+        { name: "Vàng Bơ", hex: "#F4DE96", image: "assets/products/p2-front-butter.png", backImage: "assets/products/p2-back-butter.png", fitUrl: "assets/products/full-p2-butter.jpg", modelImage: "assets/products/full-p2-butter.jpg" },
+        { name: "Tím Oải Hương", hex: "#CCBAE8", image: "assets/products/p2-front-lavender.png", backImage: "assets/products/p2-back-lavender.png", fitUrl: "assets/products/full-p2-lavender.jpg", modelImage: "assets/products/full-p2-lavender.jpg" },
+        { name: "Trắng Sữa", hex: "#F2EEE6", image: "assets/products/p2-front-cream.png", backImage: "assets/products/p2-back-cream.png", fitUrl: "assets/products/full-p2-cream.jpg", modelImage: "assets/products/full-p2-cream.jpg" }
+    ];
+
+    const P3_COLORS = [
+        { name: "Xanh Olive", hex: "#646D53", image: "assets/products/p3-front.png", backImage: "assets/products/p3-back.png", fitUrl: "assets/products/full-p3-olive.jpg", modelImage: "assets/products/full-p3-olive.jpg" },
+        { name: "Xanh Navy", hex: "#384C70", image: "assets/products/p3-front-navy.png", backImage: "assets/products/p3-back-navy.png", fitUrl: "assets/products/full-p3-navy.jpg", modelImage: "assets/products/full-p3-navy.jpg" },
+        { name: "Xanh Biển", hex: "#5C92C4", image: "assets/products/p3-front-sky.png", backImage: "assets/products/p3-back-sky.png", fitUrl: "assets/products/full-p3-sky.jpg", modelImage: "assets/products/full-p3-sky.jpg" },
+        { name: "Đỏ Gạch", hex: "#A64E44", image: "assets/products/p3-front-brick.png", backImage: "assets/products/p3-back-brick.png", fitUrl: "assets/products/full-p3-brick.jpg", modelImage: "assets/products/full-p3-brick.jpg" }
+    ];
+
+    const P4_COLORS = [
+        { name: "Be Kaki", hex: "#C7B59B", image: "assets/products/p4-front.png", backImage: "", fitUrl: "", modelImage: "assets/products/full-p1-sky.jpg" },
+        { name: "Xanh Rêu", hex: "#66765C", image: "assets/products/p4-front-olive.png", backImage: "", fitUrl: "assets/products/worn-shorts-olive.png", modelImage: "assets/products/full-p1-sky.jpg" },
+        { name: "Xanh Navy", hex: "#3E4E6A", image: "assets/products/p4-front-navy.png", backImage: "", fitUrl: "assets/products/worn-shorts-navy.png", modelImage: "assets/products/full-p1-sky.jpg" },
+        { name: "Xám Ghi", hex: "#8E96A2", image: "assets/products/p4-front-slate.png", backImage: "", fitUrl: "assets/products/worn-shorts-slate.png", modelImage: "assets/products/full-p1-sky.jpg" }
+    ];
+
+    const P5_COLORS = [
+        { name: "Kem Sữa", hex: "#EDE5D5", image: "assets/products/p5-front.png", backImage: "", fitUrl: "", modelImage: "assets/products/full-p2-pink.jpg" },
+        { name: "Hồng Phấn", hex: "#EEBAC6", image: "assets/products/p5-front-pink.png", backImage: "", fitUrl: "assets/products/worn-skirt-pink.png", modelImage: "assets/products/full-p2-pink.jpg" },
+        { name: "Xanh Denim", hex: "#86ACDA", image: "assets/products/p5-front-denim.png", backImage: "", fitUrl: "assets/products/worn-skirt-denim.png", modelImage: "assets/products/full-p2-pink.jpg" },
+        { name: "Vàng Bơ", hex: "#F4E09C", image: "assets/products/p5-front-butter.png", backImage: "", fitUrl: "assets/products/worn-skirt-butter.png", modelImage: "assets/products/full-p2-pink.jpg" }
+    ];
+
+    const P6_COLORS = [
+        { name: "Xanh Bơ Sage", hex: "#8E9E8B", image: "assets/products/p6-front.png", backImage: "assets/products/p6-back.png", fitUrl: "assets/products/full-p6-sage.jpg", modelImage: "assets/products/full-p6-sage.jpg" },
+        { name: "Cam San Hô", hex: "#DE7E66", image: "assets/products/p6-front-coral.png", backImage: "assets/products/p6-back-coral.png", fitUrl: "assets/products/full-p6-coral.jpg", modelImage: "assets/products/full-p6-coral.jpg" },
+        { name: "Xanh Biển Nhạt", hex: "#87B2E0", image: "assets/products/p6-front-sky.png", backImage: "assets/products/p6-back-sky.png", fitUrl: "assets/products/full-p6-sky.jpg", modelImage: "assets/products/full-p6-sky.jpg" },
+        { name: "Kem Sữa", hex: "#EEE4D0", image: "assets/products/p6-front-cream.png", backImage: "assets/products/p6-back-cream.png", fitUrl: "assets/products/full-p6-cream.jpg", modelImage: "assets/products/full-p6-cream.jpg" }
+    ];
+
+    const P7_COLORS = [
+        { name: "Kem Phối Cam", hex: "#E5C4AD", image: "assets/products/p7-front.png", backImage: "", fitUrl: "", modelImage: "assets/products/full-p1-sky.jpg" },
+        { name: "Xanh Biển Nhạt", hex: "#9BC2E4", image: "assets/products/p7-front-sky.png", backImage: "", fitUrl: "sky", modelImage: "assets/products/full-p1-sky.jpg" },
+        { name: "Xanh Mint", hex: "#A4D0B4", image: "assets/products/p7-front-mint.png", backImage: "", fitUrl: "mint", modelImage: "assets/products/full-p1-sky.jpg" }
+    ];
+
+    const P8_COLORS = [
+        { name: "Vàng Mù Tạt", hex: "#D6AE66", image: "assets/products/p8-front.png", backImage: "", fitUrl: "assets/products/worn-cap-mustard.png", modelImage: "assets/products/full-p6-sage.jpg" },
+        { name: "Xanh Navy", hex: "#3A4E72", image: "assets/products/p8-front-navy.png", backImage: "", fitUrl: "assets/products/worn-cap-navy.png", modelImage: "assets/products/full-p1-sky.jpg" },
+        { name: "Hồng Pastel", hex: "#E8B2C0", image: "assets/products/p8-front-pink.png", backImage: "", fitUrl: "assets/products/worn-cap-pink.png", modelImage: "assets/products/full-p2-pink.jpg" }
+    ];
+
+    const P9_COLORS = [
+        { name: "Cam Đất", hex: "#CC7868", image: "assets/products/p9-front.png", backImage: "", fitUrl: "coral", modelImage: "assets/products/full-p1-sky.jpg" },
+        { name: "Xanh Mint", hex: "#88BC9E", image: "assets/products/p9-front-mint.png", backImage: "", fitUrl: "mint", modelImage: "assets/products/full-p1-sky.jpg" },
+        { name: "Xanh Biển", hex: "#70A2D4", image: "assets/products/p9-front-sky.png", backImage: "", fitUrl: "sky", modelImage: "assets/products/full-p1-sky.jpg" }
+    ];
+
     const defaultData = {
         settings: {
-            storeName: "Kh_DTS Fashion Store",
-            tagline: "Be Yourself | Hải Hậu, Nam Định",
+            storeName: "Kh_DTS",
+            tagline: "Thời Trang Trẻ Em 1–6 Tuổi | Hải Hậu, Nam Định",
             logoUrl: "assets/logo.png",
-            hotline: "545654254245",
+            studioBg: "assets/products/full-p1-sky.jpg",
+            hotline: "Chưa cập nhật (Vào Admin)",
             address: "Thị trấn Yên Định, huyện Hải Hậu, tỉnh Nam Định",
-            openHours: "08:30 – 22:00 (Mở cửa tất cả các ngày trong tuần)",
+            openHours: "08:30 – 21:30 (Mở cửa tất cả các ngày trong tuần)",
             topBanner: {
                 enabled: true,
-                text: "FREESHIP TOÀN QUỐC TỪ 2 SẢN PHẨM • GHÉ THỬ ĐỒ TRỰC TIẾP TẠI TT. YÊN ĐỊNH, HẢI HẬU"
+                text: "KH_DTS KIDS • THỜI TRANG TRẺ EM 1–6 TUỔI • PHÒNG THỬ ĐỒ TRỰC TIẾP 3D & GIÁ TREO VẬT LÝ • ĐỔI SIZE 7 NGÀY"
             },
-            // Cài đặt ngân hàng phục vụ thanh toán VietQR động
             bank: {
                 bankId: "MB",
-                bankName: "MBBank (Ngân hàng Quân Đội)",
-                accountNumber: "0389999999",
-                accountName: "NGUYEN VAN KHA"
+                bankName: "Chưa cập nhật ngân hàng",
+                accountNumber: "0000000000",
+                accountName: "KH_DTS KIDS STORE"
             },
-            shippingFees: {
-                haihau: 15000,   // Giao hỏa tốc 2h quanh Yên Định - Hải Hậu
-                nationwide: 25000, // Giao tiêu chuẩn toàn quốc
-                freeThreshold: 2  // Miễn phí vận chuyển từ 2 sản phẩm trở lên
-            },
-            socialLinks: {
-                tiktok: "https://tiktok.com",
-                shopee: "https://shopee.vn",
-                facebook: "https://facebook.com",
-                zalo: "https://zalo.me/545654254245"
-            },
+            shippingFees: { haiau: 15000, nationwide: 25000, freeThreshold: 2 },
+            socialLinks: { tiktok: "", shopee: "", facebook: "", zalo: "" },
             hero: {
-                badge: "NEW SEASON COLLECTION 2026",
-                titleLine1: "STREETWEAR.",
-                titleLine2: "BE YOURSELF.",
-                description: "Tuyển tập Áo thun Oversize, Hoodie nỉ bông cao cấp & Phụ kiện chuẩn gu Gen Z. Form dáng phóng khoáng, chất vải dày dặn, giá chỉ từ 150k - 250k cho giới trẻ Nam Định.",
-                bgImage: "https://images.unsplash.com/photo-1509967419530-da38b4704bc6?auto=format&fit=crop&w=1920&q=80",
-                btnShopText: "MUA NGAY (SHOP NOW)",
-                btnStoreText: "GHÉ STORE HẢI HẬU"
+                badge: "KH_DTS KIDS STUDIO • 1–6 TUỔI",
+                titleLine1: "KH_DTS KIDS.",
+                titleLine2: "THỬ ĐỒ TRỰC TIẾP LÊN BÉ.",
+                description: "Chọn độ tuổi 1–2T, 3–4T, 5–6T và thử trực tiếp từng mẫu quần áo, giày, mũ, balo lên người mẫu bé thật từ đầu đến chân.",
+                bgImage: "assets/products/full-p1-sky.jpg",
+                btnShopText: "XEM TỦ ĐỒ BÉ",
+                btnStoreText: "GIÁ TREO 3D"
             },
             promos: [
                 {
                     id: 1,
-                    tag: "SPECIAL PROMO",
-                    title: "MUA COMBO TIẾT KIỆM",
-                    desc: "Giảm thêm 30k khi mua combo Áo Thun + Nón hoặc Hoodie + Áo Thun.",
-                    btnText: "KHÁM PHÁ NGAY →",
+                    tag: "🔥 SĂN SALE KH_DTS",
+                    title: "GIẢM ĐẾN 25% + FREESHIP",
+                    desc: "Miễn phí vận chuyển toàn quốc từ 2 sản phẩm. Dùng mã HAIHAU2H giao nhanh Hải Hậu.",
+                    btnText: "XEM GIÁ TỐT →",
                     action: "filter:all"
                 },
                 {
                     id: 2,
-                    tag: "FAST DELIVERY",
-                    title: "SHIP HẢI HẬU 2H",
-                    desc: "Giao hàng hỏa tốc trong ngày các xã quanh TT. Yên Định, Hải Hậu.",
-                    btnText: "GỌI SHIP NGAY: 545654254245 →",
-                    action: "tel"
+                    tag: "👦 ĐỒ BÉ TRAI 1–6 TUỔI",
+                    title: "ÁO THUN • POLO • SHORT KAKI",
+                    desc: "Cotton 100% thấm hút mồ hôi, cạp quần dây rút mềm giúp bé chạy nhảy suốt cả ngày.",
+                    btnText: "THỬ ĐỒ BÉ TRAI →",
+                    action: "filter:tops"
                 },
                 {
                     id: 3,
-                    tag: "TIKTOK & SHOPEE",
-                    title: "SĂN VOUCHER LIVE",
-                    desc: "Follow kênh TikTok của Kh_DTS để săn mã freeship và deal 1k mỗi tuần.",
-                    btnText: "CHỌN KÊNH SĂN SALE →",
-                    action: "platformModal"
+                    tag: "👧 ĐỒ BÉ GÁI 1–6 TUỔI",
+                    title: "TAY BỒNG • CHÂN VÁY • BALO",
+                    desc: "Tông pastel ngọt ngào kèm quần bảo hộ tiện lợi, phối sẵn phụ kiện mũ & sneaker.",
+                    btnText: "THỬ ĐỒ BÉ GÁI →",
+                    action: "scrollSize"
                 }
             ],
-            lookbooks: [
-                "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=500&q=80",
-                "https://images.unsplash.com/photo-1552374196-1ab2a1c593e8?auto=format&fit=crop&w=500&q=80",
-                "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=500&q=80",
-                "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=500&q=80",
-                "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=500&q=80",
-                "https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?auto=format&fit=crop&w=500&q=80"
-            ],
             storeVisual: {
-                image: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1000&q=80",
-                badge: "FLAGSHIP STORE",
-                title: "KH_DTS YÊN ĐỊNH",
-                subtitle: "Không gian mua sắm streetwear dành riêng cho giới trẻ Nam Định"
+                image: "assets/products/full-p3-olive.jpg",
+                badge: "SHOWROOM KH_DTS",
+                title: "KH_DTS KIDS • YÊN ĐỊNH",
+                subtitle: "Không gian thời trang trẻ em 1–6 tuổi tại Hải Hậu, Nam Định"
             }
         },
         categories: [
-            {
-                id: "tshirt",
-                name: "ÁO THUN OVERSIZE",
-                sub: "T-Shirts • Washed Tee • 150k - 190k",
-                image: "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=800&q=80"
-            },
-            {
-                id: "hoodie",
-                name: "HOODIE & NỈ BÔNG",
-                sub: "Zip Hoodie • Pullover • 210k - 250k",
-                image: "https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=800&q=80"
-            },
-            {
-                id: "accessory",
-                name: "PHỤ KIỆN STREET",
-                sub: "Mũ lưỡi trai • Túi chéo • 150k - 190k",
-                image: "https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=800&q=80"
-            }
+            { id: "tops", name: "ÁO BÉ (TOPS)", sub: "Áo thun cotton • Áo polo • 109k - 145k" },
+            { id: "bottoms", name: "QUẦN & VÁY (BOTTOMS)", sub: "Short kaki • Chân váy xếp ly • 99k - 135k" },
+            { id: "outerwear", name: "ÁO KHOÁC (OUTERWEAR)", sub: "Hoodie tai gấu nỉ bông • 189k" },
+            { id: "shoes", name: "GIÀY BÉ (SHOES)", sub: "Giày tập đi & Sneaker • 149k - 169k" },
+            { id: "accessory", name: "PHỤ KIỆN (ACCESSORIES)", sub: "Mũ lưỡi trai • Balo mini • 79k - 139k" }
         ],
         vouchers: [
-            {
-                code: "KHDTS10",
-                type: "fixed",
-                value: 10000,
-                minOrder: 150000,
-                desc: "Giảm 10.000đ cho đơn hàng từ 150k"
-            },
-            {
-                code: "FREESHIP",
-                type: "shipping",
-                value: 25000,
-                minOrder: 200000,
-                desc: "Miễn phí vận chuyển toàn quốc cho đơn từ 200k"
-            },
-            {
-                code: "HAIHAU2H",
-                type: "shipping",
-                value: 15000,
-                minOrder: 0,
-                desc: "Freeship Hỏa Tốc nội huyện Hải Hậu"
-            }
+            { code: "KIDS10", type: "fixed", value: 10000, minOrder: 150000, desc: "Giảm 10.000đ cho đơn đồ bé từ 150k" },
+            { code: "FREESHIP", type: "shipping", value: 25000, minOrder: 200000, desc: "Miễn phí vận chuyển toàn quốc từ 200k" },
+            { code: "HAIHAU2H", type: "shipping", value: 15000, minOrder: 0, desc: "Freeship hỏa tốc nội huyện Hải Hậu" }
         ],
         blogCategories: [
             { id: "all", name: "Tất Cả Bài Viết" },
-            { id: "mix-match", name: "Mix & Match Phong Cách" },
-            { id: "tips", name: "Cẩm Nang & Bảo Quản" },
-            { id: "trends", name: "Xu Hướng 2026" }
+            { id: "mix-match", name: "Phối Đồ Bé Yêu" },
+            { id: "tips", name: "Chọn Size & Chăm Sóc" },
+            { id: "trends", name: "BST Mới 2026" }
         ],
         articles: [
             {
                 id: 1,
-                slug: "5-cach-phoi-do-streetwear-oversize-cho-nam-gen-z",
-                title: "5 Cách Phối Đồ Streetwear Oversize Chuẩn Gu Gen Z Đi Chơi & Dạo Phố",
-                category: "mix-match",
-                categoryName: "Mix & Match Phong Cách",
-                readTime: "4 phút đọc",
-                date: "18/10/2026",
-                author: "Kh_DTS Stylist",
-                image: "https://images.unsplash.com/photo-1509967419530-da38b4704bc6?auto=format&fit=crop&w=800&q=80",
-                excerpt: "Bí quyết diện áo thun form rộng washed tee và hoodie nỉ bông giúp 'hack dáng', tôn chiều cao và tạo phong thái tự tin cực chất cho các bạn nam từ 15-24 tuổi.",
-                content: "<p class='mb-4'>Streetwear không đơn thuần là quần áo rộng rãi, mà là tuyên ngôn tự do, thể hiện cá tính riêng biệt của bạn trẻ hiện đại. Dưới đây là 3 công thức phối đồ 'bất bại' cực kỳ được ưa chuộng tại Nam Định mùa này:</p><h4 class='text-base font-bold text-white mt-4 mb-2'>1. Áo thun Washed Tee + Quần Cargo túi hộp</h4><p class='mb-4 text-gray-300'>Sự kết hợp giữa chất vải thun cotton 250gsm đã qua xử lý wash xước cùng quần túi hộp tạo cảm giác phóng khoáng, phong trần. Phụ kiện đi kèm chỉ cần một chiếc nón lưỡi trai vintage và đôi sneaker chunky.</p><h4 class='text-base font-bold text-white mt-4 mb-2'>2. Layering: Zip Hoodie khoác ngoài + Áo thun trắng Basic</h4><p class='mb-4 text-gray-300'>Vào những ngày trời se lạnh quanh bờ sông hay dạo phố Yên Định, một chiếc áo thun trơn bên trong kết hợp cùng Hoodie khoác mở khóa vừa giữ ấm vừa tôn phom vai nam tính.</p><h4 class='text-base font-bold text-white mt-4 mb-2'>3. All-Black Minimalism huyền bí</h4><p class='mb-4 text-gray-300'>Nếu bạn chưa biết mặc gì hôm nay, gam màu đen từ đầu đến chân với điểm nhấn là chiếc túi đeo chéo mini sẽ luôn là lựa chọn an toàn và cuốn hút nhất.</p>",
-                relatedProductIds: [1, 2, 5]
-            },
-            {
-                id: 2,
-                slug: "bi-quyet-giat-va-bao-quan-ao-washed-tee-khong-dao-co",
-                title: "Mẹo Giặt & Bảo Quản Áo Thun Washed Acid Bền Màu, Không Dão Cổ",
+                slug: "cach-chon-size-quan-ao-cho-be-1-6-tuoi-chuan-nhat",
+                title: "Cách Chọn Size Quần Áo Cho Bé 1–6 Tuổi Chuẩn Theo Cân Nặng & Độ Tuổi",
                 category: "tips",
-                categoryName: "Cẩm Nang & Bảo Quản",
+                categoryLabel: "Chọn Size",
+                image: "assets/products/full-p1-sky.jpg",
+                date: "11/12/2026",
                 readTime: "3 phút đọc",
-                date: "15/10/2026",
-                author: "Khá DTS",
-                image: "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=800&q=80",
-                excerpt: "Nhiều bạn mua áo thun cao cấp về giặt vài lần bị bai dão phần bo cổ áo. Đọc ngay hướng dẫn từ Kh_DTS để áo luôn giữ form chuẩn như mới đập hộp.",
-                content: "<p class='mb-4'>Áo thun cotton 100% định lượng cao 250gsm rất dày dặn nhưng nếu giặt sai cách sẽ dễ bị nhăn hoặc bai nhão bo cổ. Hãy bỏ túi ngay các mẹo sau:</p><h4 class='text-base font-bold text-white mt-4 mb-2'>1. Luôn lộn trái áo trước khi cho vào máy giặt</h4><p class='mb-4 text-gray-300'>Việc lộn trái giúp bề mặt hình in lụa và lớp wash màu không bị ma sát trực tiếp với thành lồng giặt, giữ màu sắc luôn sắc nét.</p><h4 class='text-base font-bold text-white mt-4 mb-2'>2. Dùng túi giặt và phơi ngang thân áo</h4><p class='mb-4 text-gray-300'>Đừng bao giờ móc áo khi ướt sũng vì sức nặng của nước sẽ kéo dãn bo cổ áo. Hãy gập đôi áo và vắt ngang thanh móc phơi ở nơi thoáng gió, tránh ánh nắng gắt trực tiếp.</p>",
-                relatedProductIds: [1, 3]
-            },
-            {
-                id: 3,
-                slug: "xu-huong-thoi-trang-nam-gen-z-2026",
-                title: "Dự Đoán Xu Hướng Thời Trang Nam Gen Z 2026: Phóng Khoáng & Đa Dụng",
-                category: "trends",
-                categoryName: "Xu Hướng 2026",
-                readTime: "5 phút đọc",
-                date: "10/10/2026",
-                author: "Kh_DTS Team",
-                image: "https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=800&q=80",
-                excerpt: "Phong cách Y2K kết hợp Gorpcore và Streetwear đang định hình lại gu ăn mặc của giới trẻ Việt Nam. Cùng khám phá các item không thể thiếu trong tủ đồ.",
-                content: "<p class='mb-4'>Năm 2026 chứng kiến sự lên ngôi của các trang phục mang tính ứng dụng cao nhưng không kém phần nổi bật. Form dáng boxy fit, vai trễ (dropped shoulder) cùng các chi tiết khóa kéo kim loại 2 chiều hứa hẹn tiếp tục thống trị đường phố giới trẻ.</p><p class='mb-4 text-gray-300'>Hãy ghé trực tiếp Store Kh_DTS tại Thị trấn Yên Định để trải nghiệm và thử đồ thực tế nhé!</p>",
-                relatedProductIds: [2, 4, 7]
-            }
-        ],
-        products: [
-            {
-                id: 1,
-                name: "Áo Thun Kh_DTS Oversize 'Cyber Vibe' Washed Tee",
-                category: "tshirt",
-                price: 189000,
-                originalPrice: 240000,
-                tag: "BEST SELLER",
-                image: "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=800&q=80",
-                gallery: [
-                    "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=800&q=80",
-                    "https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=800&q=80",
-                    "https://images.unsplash.com/photo-1618354691373-d851c5c3a990?auto=format&fit=crop&w=800&q=80"
-                ],
-                sizes: ["M", "L", "XL"],
-                inventory: { "M": 6, "L": 12, "XL": 4 },
-                selectedSize: "L",
-                modelInfo: "Mẫu nam 1m74 - 63kg mặc Size L chuẩn form Oversize phủ mông nhẹ",
-                measurements: {
-                    form: "Oversize Dropped Shoulder",
-                    table: [
-                        { size: "M", length: "70cm", chest: "110cm", shoulder: "52cm" },
-                        { size: "L", length: "73cm", chest: "116cm", shoulder: "54cm" },
-                        { size: "XL", length: "76cm", chest: "122cm", shoulder: "56cm" }
-                    ]
-                },
-                desc: "Cotton 100% 2 chiều định lượng 250gsm, hiệu ứng wash acid cá tính, in lụa cao cấp không bong tróc.",
-                inStock: true
+                author: "Kh_DTS Kids Studio",
+                excerpt: "Bảng size chuẩn tách riêng 3 giai đoạn: Bé tập đi 1–2T (Size 73–80), Bé mầm non 3–4T (90–100) và Mẫu giáo lớn 5–6T (110–120).",
+                content: "<p class='mb-4'>Kh_DTS chia riêng mẫu thiết kế cho từng độ tuổi: bé 1–2 tuổi ưu tiên cotton mềm êm bụng; bé 3–4 tuổi form năng động đi lớp; bé 5–6 tuổi chuẩn dáng thể thao.</p>",
+                relatedProductIds: [101, 1, 3, 6]
             },
             {
                 id: 2,
-                name: "Hoodie Nỉ Bông Kh_DTS 'Be Yourself' Boxy Fit",
-                category: "hoodie",
-                price: 249000,
-                originalPrice: 320000,
-                tag: "HOT DROP",
-                image: "https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=800&q=80",
-                gallery: [
-                    "https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=800&q=80",
-                    "https://images.unsplash.com/photo-1509967419530-da38b4704bc6?auto=format&fit=crop&w=800&q=80"
-                ],
-                sizes: ["M", "L", "XL"],
-                inventory: { "M": 4, "L": 8, "XL": 2 },
-                selectedSize: "L",
-                modelInfo: "Mẫu nam 1m72 - 60kg mặc Size L phồng đẹp chuẩn Boxy",
-                measurements: {
-                    form: "Boxy Fit tay phồng",
-                    table: [
-                        { size: "M", length: "68cm", chest: "118cm", shoulder: "56cm" },
-                        { size: "L", length: "71cm", chest: "124cm", shoulder: "58cm" },
-                        { size: "XL", length: "74cm", chest: "130cm", shoulder: "60cm" }
-                    ]
-                },
-                desc: "Chất nỉ bông chân cua dày dặn giữ ấm tốt, form boxy tôn dáng cho các bạn nam trẻ trung.",
-                inStock: true
+                slug: "goi-y-phoi-do-cotton-di-hoc-cho-be-trai-be-gai",
+                title: "Gợi Ý Phối Set Áo, Quần, Giày & Balo Cho Bé Trai & Bé Gái 1–6 Tuổi",
+                category: "mix-match",
+                categoryLabel: "Phối Đồ",
+                image: "assets/products/full-p2-pink.jpg",
+                date: "10/12/2026",
+                readTime: "4 phút đọc",
+                author: "Kh_DTS Kids Studio",
+                excerpt: "Thử trực tiếp combo áo cotton, chân váy xếp ly, giày sneaker quai dán và balo mini ngay trên phòng thử đồ 3D.",
+                content: "<p class='mb-4'>Ba mẹ chỉ cần chọn nhóm tuổi rồi bấm thử trực tiếp từng món đồ lên người bé trong phòng Studio Kh_DTS để xem độ hợp màu trước khi đặt hàng.</p>",
+                relatedProductIds: [2, 4, 5, 9]
             },
             {
                 id: 3,
-                name: "Áo Thun Graphic 'Nam Định Youth' Heavyweight",
-                category: "tshirt",
-                price: 169000,
-                originalPrice: 220000,
-                tag: "NEW",
-                image: "https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=800&q=80",
-                gallery: [
-                    "https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=800&q=80",
-                    "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=800&q=80"
-                ],
-                sizes: ["M", "L", "XL"],
-                inventory: { "M": 8, "L": 14, "XL": 6 },
-                selectedSize: "M",
-                modelInfo: "Mẫu nam 1m68 - 56kg mặc Size M vừa vặn năng động",
-                measurements: {
-                    form: "Oversize Street",
-                    table: [
-                        { size: "M", length: "69cm", chest: "108cm", shoulder: "50cm" },
-                        { size: "L", length: "72cm", chest: "114cm", shoulder: "52cm" },
-                        { size: "XL", length: "75cm", chest: "120cm", shoulder: "54cm" }
-                    ]
-                },
-                desc: "Họa tiết đồ họa mang âm hưởng đường phố, cổ áo bo dệt kim 3cm chống dão sau nhiều lần giặt.",
-                inStock: true
+                slug: "chon-giay-tap-di-va-sneaker-sieu-nhe-cho-be",
+                title: "Bí Quyết Chọn Giày Quai Dán Siêu Nhẹ Chống Trượt Cho Bé Tập Đi & Mầm Non",
+                category: "tips",
+                categoryLabel: "Giày & Phụ Kiện",
+                image: "assets/products/p7-front.png",
+                date: "09/12/2026",
+                readTime: "3 phút đọc",
+                author: "Kh_DTS Kids Studio",
+                excerpt: "Đo chiều dài bàn chân cộng thêm 0.8cm để chọn chuẩn size giày 19–22 (1–2T) hay 25–28 (5–6T) giúp bé chạy nhảy thoải mái.",
+                content: "<p class='mb-4'>Dòng Soft Step & Explorer Run tại Kh_DTS sử dụng 2 quai dán tiện lợi để bé 2–6 tuổi tự xỏ giày đi lớp mỗi sáng.</p>",
+                relatedProductIds: [104, 7, 8]
             },
             {
                 id: 4,
-                name: "Zip Hoodie Kh_DTS 2 Chiều Blackout Streetwear",
-                category: "hoodie",
-                price: 239000,
-                originalPrice: 290000,
-                tag: "TRENDING",
-                image: "https://images.unsplash.com/photo-1509967419530-da38b4704bc6?auto=format&fit=crop&w=800&q=80",
-                gallery: [
-                    "https://images.unsplash.com/photo-1509967419530-da38b4704bc6?auto=format&fit=crop&w=800&q=80",
-                    "https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=800&q=80"
-                ],
-                sizes: ["M", "L", "XL"],
-                inventory: { "M": 3, "L": 7, "XL": 5 },
-                selectedSize: "XL",
-                modelInfo: "Mẫu nam 1m78 - 72kg mặc Size XL cực chất",
-                measurements: {
-                    form: "Relaxed Zip Fit 2 chiều",
-                    table: [
-                        { size: "M", length: "70cm", chest: "116cm", shoulder: "54cm" },
-                        { size: "L", length: "73cm", chest: "122cm", shoulder: "56cm" },
-                        { size: "XL", length: "76cm", chest: "128cm", shoulder: "58cm" }
-                    ]
-                },
-                desc: "Dây khóa kéo kim loại 2 chiều tiện lợi tạo kiểu, mũ áo may 2 lớp to phồng cực ngầu.",
-                inStock: true
-            },
-            {
-                id: 5,
-                name: "Mũ Lưỡi Trai Kh_DTS Star Metallic Tactical Cap",
-                category: "accessory",
-                price: 159000,
-                originalPrice: 199000,
-                tag: "MUST HAVE",
-                image: "https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=800&q=80",
-                gallery: [
-                    "https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=800&q=80"
-                ],
-                sizes: ["Freesize"],
-                inventory: { "Freesize": 25 },
-                selectedSize: "Freesize",
-                modelInfo: "Khóa kim loại phía sau tùy chỉnh vòng đầu từ 54cm - 60cm",
-                desc: "Form nón cứng cáp, vải kaki cotton wash nhẹ, khóa sau kim loại dập nổi logo sắc nét.",
-                inStock: true
-            },
-            {
-                id: 6,
-                name: "Áo Thun Basic Trơn Kh_DTS Drop Shoulder",
-                category: "tshirt",
-                price: 150000,
-                originalPrice: 180000,
-                tag: "BASIC",
-                image: "https://images.unsplash.com/photo-1618354691373-d851c5c3a990?auto=format&fit=crop&w=800&q=80",
-                gallery: [
-                    "https://images.unsplash.com/photo-1618354691373-d851c5c3a990?auto=format&fit=crop&w=800&q=80"
-                ],
-                sizes: ["M", "L", "XL"],
-                inventory: { "M": 12, "L": 18, "XL": 10 },
-                selectedSize: "L",
-                modelInfo: "Mẫu nam 1m70 - 61kg mặc Size L",
-                desc: "Tone màu trung tính dễ phối đồ đi học, đi chơi hoặc mặc layer cùng áo khoác ngoài.",
-                inStock: true
-            },
-            {
-                id: 7,
-                name: "Túi Đeo Chéo Mini Crossbody Streetwear Bag",
-                category: "accessory",
-                price: 179000,
-                originalPrice: 230000,
-                tag: "HOT",
-                image: "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=800&q=80",
-                gallery: [
-                    "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=800&q=80"
-                ],
-                sizes: ["Freesize"],
-                inventory: { "Freesize": 15 },
-                selectedSize: "Freesize",
-                modelInfo: "Kích thước: 22cm x 16cm x 6cm",
-                desc: "Vải Canvas chống trầy xước và kháng nước nhẹ, đựng vừa điện thoại, ví tiền và phụ kiện nhỏ.",
-                inStock: true
-            },
-            {
-                id: 8,
-                name: "Hoodie Kh_DTS Raw Cut Vintage Wash",
-                category: "hoodie",
-                price: 245000,
-                originalPrice: 310000,
-                tag: "LIMITED",
-                image: "https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=800&q=80",
-                gallery: [
-                    "https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=800&q=80"
-                ],
-                sizes: ["M", "L", "XL"],
-                inventory: { "M": 2, "L": 5, "XL": 3 },
-                selectedSize: "L",
-                modelInfo: "Mẫu nam 1m75 - 66kg mặc Size L",
-                desc: "Thiết kế gấu áo raw cut cá tính, màu wash loang tự nhiên độc bản không đụng hàng.",
-                inStock: true
+                slug: "bao-quan-do-cotton-va-ni-bong-tai-gau-luon-mem",
+                title: "Mẹo Giặt Ủi Áo Cotton Hữu Cơ & Hoodie Nỉ Bông Tai Gấu Không Xù Lông",
+                category: "trends",
+                categoryLabel: "Chăm Sóc",
+                image: "assets/products/p6-front.png",
+                date: "08/12/2026",
+                readTime: "2 phút đọc",
+                author: "Kh_DTS Kids Studio",
+                excerpt: "Lộn trái áo khi giặt máy ở chế độ nhẹ giúp giữ bền hình thêu gấu và bề mặt nỉ lông mềm mịn cho làn da bé.",
+                content: "<p class='mb-4'>Vải cotton và nỉ lông mềm tại Kh_DTS an toàn cho da nhạy cảm của trẻ nhỏ khi được giặt với nước xả dịu nhẹ.</p>",
+                relatedProductIds: [6, 101, 2]
             }
+        ],
+        products: [
+            // === NHÓM 1–2 TUỔI (BÉ TẬP ĐI • SIZE 73–80 • 8–11KG) ===
+            makeAgeProduct(
+                101, "Áo Thun Cotton Mềm 'Sunny Bear Baby' (1–2T)", "1-2", "1–2 Tuổi", "tops", "boy", "top",
+                109000, 145000, "BÉ TẬP ĐI 1–2T", ["73", "80"], P1_COLORS,
+                "Bé Tập Đi 1–2 Tuổi (8–11kg • 73–82cm) mặc êm ái",
+                { form: "Cotton sợi mảnh mềm mịn co giãn 2 chiều", table: [{ size: "73", length: "32cm", chest: "52cm", weight: "7.5–9.5kg" }, { size: "80", length: "35cm", chest: "56cm", weight: "9.5–11.5kg" }] },
+                "Phiên bản riêng cho bé tập đi 1–2 tuổi với đường may lộn êm cổ, không cọ rát da bé."
+            ),
+            makeAgeProduct(
+                102, "Áo Thun Tay Bồng Mềm 'Baby Daisy' (1–2T)", "1-2", "1–2 Tuổi", "tops", "girl", "top",
+                115000, 149000, "BÉ TẬP ĐI 1–2T", ["73", "80"], P2_COLORS,
+                "Bé Gái 1–2 Tuổi (8–11kg) mặc xinh xắn thoáng mát",
+                { form: "Thun interlock nhẹ thoáng thấm hút tốt", table: [{ size: "73", length: "31cm", chest: "50cm", weight: "7.5–9.5kg" }, { size: "80", length: "34cm", chest: "54cm", weight: "9.5–11.5kg" }] },
+                "Thiết kế tay bồng mềm nhẹ dành riêng cho bé gái 1–2 tuổi dễ dàng vận động bò, đứng, tập đi."
+            ),
+            makeAgeProduct(
+                103, "Quần Short Chun Siêu Mềm 'Tiny Play' (1–2T)", "1-2", "1–2 Tuổi", "bottoms", "boy", "bottom",
+                99000, 135000, "ÊM BỤNG 1–2T", ["73", "80"], P4_COLORS,
+                "Cạp chun mềm vừa vặn mặc bỉm cho bé 1–2 tuổi",
+                { form: "Đũng rộng mặc bỉm thoải mái, kaki wash siêu mềm", table: [{ size: "73", length: "22cm", chest: "40cm", weight: "7.5–9.5kg" }, { size: "80", length: "24cm", chest: "42cm", weight: "9.5–11.5kg" }] },
+                "Thiết kế riêng cho bé 1–2 tuổi đang mặc bỉm với phần mông rộng và cạp chun êm không hằn bụng."
+            ),
+            makeAgeProduct(
+                104, "Giày Tập Đi Đế Mềm 'First Step Baby' (1–2T)", "1-2", "1–2 Tuổi", "shoes", "unisex", "shoes",
+                149000, 195000, "TẬP ĐI 1–2T", ["19", "20", "21", "22"], P7_COLORS,
+                "Đế cao su dẻo uốn cong hỗ trợ những bước đi đầu đời",
+                { form: "Đế chống trượt siêu nhẹ chỉ 95g/chiếc", table: [{ size: "19–20", length: "11.5–12.2cm", chest: "12–16 tháng", weight: "8–10kg" }, { size: "21–22", length: "12.8–13.5cm", chest: "16–24 tháng", weight: "10–12kg" }] },
+                "Dòng giày chuyên biệt cho bé 1–2 tuổi với mũi bo chống vấp và 2 quai dán mở rộng dễ xỏ."
+            ),
+
+            // === NHÓM 3–4 TUỔI (BÉ MẦM NON • SIZE 90–100 • 11–17KG) ===
+            makeAgeProduct(
+                1, "Áo Thun Cotton Bé Trai 'Sunny Bear 26' (3–4T)", "3-4", "3–4 Tuổi", "tops", "boy", "top",
+                119000, 155000, "BEST SELLER 3–4T", ["90", "100"], P1_COLORS,
+                "Bé Mầm Non 3–4 Tuổi (11–17kg) mặc đi học & đi chơi",
+                { form: "Cotton 100% hữu cơ form chuẩn thoáng khí", table: [{ size: "90", length: "38cm", chest: "60cm", weight: "11–14kg" }, { size: "100", length: "41cm", chest: "64cm", weight: "14–17kg" }] },
+                "Mẫu áo bán chạy nhất cho bé trai mầm non 3–4 tuổi, thêu gấu SUNNY 26 sắc nét và số 26 sau lưng."
+            ),
+            makeAgeProduct(
+                2, "Áo Thun Bé Gái 'Daisy Pastel' (3–4T)", "3-4", "3–4 Tuổi", "tops", "girl", "top",
+                129000, 169000, "MẦM NON 3–4T", ["90", "100"], P2_COLORS,
+                "Bé Gái 3–4 Tuổi (11–16kg) mặc phối chân váy cực xinh",
+                { form: "Cotton interlock mềm mịn tay bồng nhẹ", table: [{ size: "90", length: "37cm", chest: "58cm", weight: "11–14kg" }, { size: "100", length: "40cm", chest: "62cm", weight: "14–17kg" }] },
+                "Áo bé gái 3–4 tuổi thêu hoa cúc nổi bật với 4 sắc màu pastel ngọt ngào, dễ phối cùng chân váy xếp ly."
+            ),
+            makeAgeProduct(
+                4, "Quần Short Kaki Dây Rút 'Active Play' (3–4T)", "3-4", "3–4 Tuổi", "bottoms", "boy", "bottom",
+                109000, 145000, "SIÊU BỀN 3–4T", ["90", "100"], P4_COLORS,
+                "Bé Trai 3–4 Tuổi mặc ngang gối chạy nhảy năng động",
+                { form: "Kaki twill wash mềm có túi chéo & dây rút thật", table: [{ size: "90", length: "27cm", chest: "44cm", weight: "11–14kg" }, { size: "100", length: "29cm", chest: "46cm", weight: "14–17kg" }] },
+                "Quần short dành riêng cho bé mầm non 3–4 tuổi tập tự mặc, cạp chun co giãn tốt kèm 2 túi sâu đựng đồ."
+            ),
+            makeAgeProduct(
+                5, "Chân Váy Xếp Ly Bé Gái 'Little Star' (3–4T)", "3-4", "3–4 Tuổi", "bottoms", "girl", "bottom",
+                135000, 175000, "HOT TREND 3–4T", ["90", "100"], P5_COLORS,
+                "Bé Gái 3–4 Tuổi mặc có sẵn quần bảo hộ bên trong",
+                { form: "Xếp ly đều mềm mại kèm quần lót cotton", table: [{ size: "90", length: "25cm", chest: "42cm", weight: "11–14kg" }, { size: "100", length: "27cm", chest: "44cm", weight: "14–17kg" }] },
+                "Chân váy xếp ly thiết kế cho bé gái 3–4 tuổi có quần bảo hộ bên trong, giúp bé vui chơi ở lớp an toàn."
+            ),
+            makeAgeProduct(
+                9, "Balo Mini Mầm Non 'Pocket Bear' (3–4T)", "3-4", "3–4 Tuổi", "accessory", "unisex", "bag",
+                139000, 179000, "ĐI LỚP 3–4T", ["25x20cm (3–4T)"], P9_COLORS,
+                "Vừa khít 2 bộ đồ thay, bình nước và sữa đi nhà trẻ",
+                { form: "Canvas trượt nước nhẹ chỉ 220g, quai đeo lót xốp", table: [{ size: "Mầm Non", length: "25cm", chest: "20x9cm", weight: "Siêu nhẹ 220g" }] },
+                "Balo kích thước chuẩn lưng bé mầm non 3–4 tuổi, ngăn khóa kéo trơn nhẹ giúp bé tự cất đồ đi học."
+            ),
+
+            // === NHÓM 5–6 TUỔI (MẪU GIÁO LỚN • SIZE 110–120 • 17–24KG) ===
+            makeAgeProduct(
+                3, "Áo Polo Bé Trai 'Junior Club 26' (5–6T)", "5-6", "5–6 Tuổi", "tops", "boy", "top",
+                145000, 185000, "MẪU GIÁO LỚN", ["110", "120"], P3_COLORS,
+                "Bé Trai 5–6 Tuổi (17–24kg) mặc chuẩn dáng chững chạc",
+                { form: "Cá sấu pique cotton đứng form cổ dệt sang trọng", table: [{ size: "110", length: "45cm", chest: "68cm", weight: "17–20kg" }, { size: "120", length: "48cm", chest: "72cm", weight: "20–24kg" }] },
+                "Thiết kế áo polo cổ bẻ thanh lịch cho bé 5–6 tuổi dự tiệc, chụp kỷ yếu mẫu giáo hoặc đi chơi cuối tuần."
+            ),
+            makeAgeProduct(
+                6, "Hoodie Nỉ Bông Tai Gấu 'Bear Hug' (5–6T)", "5-6", "5–6 Tuổi", "outerwear", "unisex", "outerwear",
+                189000, 239000, "GIỮ ẤM 5–6T", ["110", "120"], P6_COLORS,
+                "Bé Trai & Gái 5–6 Tuổi giữ ấm đi học sáng sớm",
+                { form: "Nỉ lông mềm mịn mũ tai gấu 3D có túi kangaroo", table: [{ size: "110", length: "45cm", chest: "72cm", weight: "17–20kg" }, { size: "120", length: "48cm", chest: "76cm", weight: "20–24kg" }] },
+                "Áo khoác hoodie nỉ ấm áp cho bé 5–6 tuổi, cổ tay bo gân chắn gió và 4 gam màu phối đẹp cả bé trai lẫn bé gái."
+            ),
+            makeAgeProduct(
+                7, "Giày Sneaker Thể Thao 'Explorer Run' (5–6T)", "5-6", "5–6 Tuổi", "shoes", "unisex", "shoes",
+                169000, 219000, "VẬN ĐỘNG 5–6T", ["25", "26", "27", "28"], P7_COLORS,
+                "Đế êm giảm chấn cho bé 5–6 tuổi chạy nhảy sân trường",
+                { form: "Form thể thao 2 quai dán chắc cổ chân, đế rãnh bám sàn", table: [{ size: "25–26", length: "15.2–15.8cm", chest: "4.5–5 tuổi", weight: "16–19kg" }, { size: "27–28", length: "16.4–17.0cm", chest: "5–6 tuổi", weight: "19–24kg" }] },
+                "Giày sneaker cỡ lớn dành cho bé 5–6 tuổi vận động ngoài trời, thoáng chân và cực bền."
+            ),
+            makeAgeProduct(
+                8, "Mũ Lưỡi Trai Gấu 'Explorer Cap' (5–6T)", "5-6", "5–6 Tuổi", "accessory", "unisex", "hat",
+                79000, 109000, "DÃ NGOẠI 5–6T", ["L (50–54cm)"], P8_COLORS,
+                "Vòng đầu chuẩn bé 5–6 tuổi đi dã ngoại & thể thao",
+                { form: "Kaki cotton thoáng khí khóa dán chỉnh vòng đầu", table: [{ size: "L (5–6T)", length: "50–54cm", chest: "Vành che nắng 6.5cm", weight: "65g" }] },
+                "Mũ lưỡi trai phối thêu gấu nổi bật bảo vệ mắt và đầu bé 5–6 tuổi khi tham gia hoạt động ngoài trời."
+            )
         ]
     };
 
-    // Service thao tác dữ liệu
+    async function hashPassword(plain) {
+        const text = String(plain || '');
+        if (global.crypto && global.crypto.subtle) {
+            const buf = new TextEncoder().encode(text);
+            const digest = await global.crypto.subtle.digest('SHA-256', buf);
+            return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+        let h = 2166136261;
+        for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h += (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24); }
+        return 'fnv_' + (h >>> 0).toString(16);
+    }
+
     const StoreService = {
-        // Tải toàn bộ dữ liệu
+        STORAGE_KEY,
+
         loadData() {
             try {
                 const stored = localStorage.getItem(STORAGE_KEY);
@@ -380,25 +362,16 @@
                         articles: parsed.articles || defaultData.articles
                     };
                 }
-            } catch (e) {
-                console.error("Lỗi khi đọc dữ liệu LocalStorage:", e);
-            }
-            this.saveData(defaultData);
-            return defaultData;
+            } catch (e) {}
+            const fresh = JSON.parse(JSON.stringify(defaultData));
+            this.saveData(fresh);
+            return fresh;
         },
 
-        // Lưu toàn bộ dữ liệu
         saveData(data) {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-                return true;
-            } catch (e) {
-                console.error("Lỗi khi lưu dữ liệu LocalStorage:", e);
-                return false;
-            }
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); return true; } catch (e) { return false; }
         },
 
-        // Cập nhật cài đặt cửa hàng
         updateSettings(newSettings) {
             const data = this.loadData();
             data.settings = { ...data.settings, ...newSettings };
@@ -406,38 +379,51 @@
             return data.settings;
         },
 
-        // Lấy danh sách sản phẩm
-        getProducts() {
-            return this.loadData().products;
+        getProducts() { return this.loadData().products; },
+        getProductById(id) { return this.getProducts().find(p => p.id === Number(id)) || null; },
+
+        getProductImage(product, colorIdx = 0) {
+            if (!product) return 'assets/products/p1-front-sky.png';
+            if (product.colors && product.colors[colorIdx] && product.colors[colorIdx].image) return product.colors[colorIdx].image;
+            return product.image || 'assets/products/p1-front-sky.png';
         },
 
-        // Lấy 1 sản phẩm theo ID
-        getProductById(id) {
-            const products = this.getProducts();
-            return products.find(p => p.id === Number(id)) || null;
+        getProductBackImage(product, colorIdx = 0) {
+            if (!product) return '';
+            if (product.colors && product.colors[colorIdx] && product.colors[colorIdx].backImage !== undefined) return product.colors[colorIdx].backImage;
+            return product.backImage || '';
         },
 
-        // Thêm sản phẩm mới
+        getProductFitImage(product, colorIdx = 0) {
+            if (!product) return '';
+            if (product.colors && product.colors[colorIdx] && product.colors[colorIdx].fitUrl) return product.colors[colorIdx].fitUrl;
+            return product.fitUrl || this.getProductImage(product, colorIdx);
+        },
+
+        getProductModelImage(product, colorIdx = 0) {
+            if (!product) return 'assets/products/full-p1-sky.jpg';
+            if (product.colors && product.colors[colorIdx] && product.colors[colorIdx].modelImage) return product.colors[colorIdx].modelImage;
+            return product.modelImage || (product.gender === 'girl' ? 'assets/products/full-p2-pink.jpg' : 'assets/products/full-p1-sky.jpg');
+        },
+
         addProduct(product) {
             const data = this.loadData();
-            const newId = data.products.length > 0 
-                ? Math.max(...data.products.map(p => p.id)) + 1 
-                : 1;
-
+            const newId = data.products.length > 0 ? Math.max(...data.products.map(p => p.id)) + 1 : 1;
             const inventory = product.inventory || {};
-            // Nếu chưa có inventory cụ thể, khởi tạo theo sizes
-            if (product.sizes && product.sizes.length > 0) {
-                product.sizes.forEach(s => {
-                    if (inventory[s] === undefined) inventory[s] = 10;
-                });
-            }
+            if (product.sizes) product.sizes.forEach(s => { if (inventory[s] === undefined) inventory[s] = 10; });
 
             const newProduct = {
                 id: newId,
                 inStock: true,
-                inventory: inventory,
-                selectedSize: product.sizes && product.sizes.length > 0 ? product.sizes[0] : 'L',
-                gallery: product.gallery && product.gallery.length > 0 ? product.gallery : [product.image],
+                gender: product.gender || 'unisex',
+                ageGroup: product.ageGroup || '3-4',
+                ageLabel: product.ageLabel || '3–4 Tuổi',
+                fitType: product.fitType || (product.category === 'bottoms' ? 'bottom' : (product.category === 'shoes' ? 'shoes' : (product.category === 'outerwear' ? 'outerwear' : 'top'))),
+                backImage: product.backImage || '',
+                modelImage: product.modelImage || product.image || '',
+                colors: product.colors || [{ name: product.colorName || 'Mặc định', hex: product.colorHex || '#F4E8C9', image: product.image, backImage: product.backImage || '', fitUrl: product.image }],
+                inventory,
+                selectedSize: product.sizes && product.sizes.length > 0 ? product.sizes[0] : '100',
                 ...product
             };
             data.products.unshift(newProduct);
@@ -445,7 +431,6 @@
             return newProduct;
         },
 
-        // Sửa sản phẩm
         updateProduct(id, updatedFields) {
             const data = this.loadData();
             const index = data.products.findIndex(p => p.id === Number(id));
@@ -457,7 +442,6 @@
             return null;
         },
 
-        // Xóa sản phẩm
         deleteProduct(id) {
             const data = this.loadData();
             data.products = data.products.filter(p => p.id !== Number(id));
@@ -465,280 +449,110 @@
             return true;
         },
 
-        // Đổi trạng thái Ẩn/Hiện sản phẩm
         toggleProductStock(id) {
             const data = this.loadData();
             const p = data.products.find(p => p.id === Number(id));
-            if (p) {
-                p.inStock = !p.inStock;
-                this.saveData(data);
-                return p.inStock;
-            }
+            if (p) { p.inStock = !p.inStock; this.saveData(data); return p.inStock; }
             return false;
         },
 
-        // Trừ tồn kho khi đơn hàng được tạo thành công
         deductInventory(items) {
             const data = this.loadData();
             items.forEach(item => {
                 const p = data.products.find(prod => prod.id === item.id);
-                if (p && p.inventory && p.inventory[item.size]) {
-                    p.inventory[item.size] = Math.max(0, p.inventory[item.size] - item.quantity);
-                }
+                if (p && p.inventory && p.inventory[item.size] !== undefined) p.inventory[item.size] = Math.max(0, p.inventory[item.size] - item.quantity);
             });
             this.saveData(data);
         },
 
-        // --- QUẢN LÝ ĐƠN HÀNG (Order Management System) ---
-        getOrders() {
-            try {
-                const stored = localStorage.getItem(ORDERS_KEY);
-                if (stored) return JSON.parse(stored);
-            } catch (e) {
-                console.error("Lỗi khi đọc đơn hàng:", e);
-            }
-            return [];
-        },
-
-        saveOrders(orders) {
-            try {
-                localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
-                return true;
-            } catch (e) {
-                console.error("Lỗi khi lưu đơn hàng:", e);
-                return false;
-            }
-        },
+        getOrders() { try { return JSON.parse(localStorage.getItem(ORDERS_KEY) || '[]'); } catch (e) { return []; } },
+        saveOrders(orders) { try { localStorage.setItem(ORDERS_KEY, JSON.stringify(orders)); return true; } catch (e) { return false; } },
 
         addOrder(orderInput) {
             const orders = this.getOrders();
             const now = new Date();
             const dateStr = now.toISOString().slice(2, 10).replace(/-/g, '');
-            const randomNum = Math.floor(100 + Math.random() * 900);
-            const orderCode = `DTS-${dateStr}-${randomNum}`;
-
-            const newOrder = {
-                id: Date.now(),
-                code: orderCode,
-                status: 'pending', // pending | confirmed | shipping | completed | cancelled
-                paymentStatus: orderInput.paymentMethod === 'vietqr' ? 'paid' : 'pending',
-                createdAt: now.toLocaleString('vi-VN'),
-                ...orderInput
-            };
-
+            const orderCode = `DTS-${dateStr}-${Math.floor(100 + Math.random() * 900)}`;
+            const newOrder = { id: Date.now(), code: orderCode, status: 'pending', paymentStatus: orderInput.paymentMethod === 'vietqr' ? 'paid' : 'pending', createdAt: now.toLocaleString('vi-VN'), ...orderInput };
             orders.unshift(newOrder);
             this.saveOrders(orders);
-
-            // Tự động trừ tồn kho
-            if (orderInput.items && orderInput.items.length > 0) {
-                this.deductInventory(orderInput.items);
-            }
-
+            if (orderInput.items) this.deductInventory(orderInput.items);
             return newOrder;
         },
 
         updateOrderStatus(orderId, newStatus) {
             const orders = this.getOrders();
             const order = orders.find(o => o.id === Number(orderId));
-            if (order) {
-                order.status = newStatus;
-                if (newStatus === 'completed') {
-                    order.paymentStatus = 'paid';
-                }
-                this.saveOrders(orders);
-                return order;
-            }
+            if (order) { order.status = newStatus; if (newStatus === 'completed') order.paymentStatus = 'paid'; this.saveOrders(orders); return order; }
             return null;
         },
 
-        deleteOrder(orderId) {
-            let orders = this.getOrders();
-            orders = orders.filter(o => o.id !== Number(orderId));
-            this.saveOrders(orders);
-            return true;
-        },
-
-        // --- QUẢN LÝ VOUCHER KHUYẾN MÃI ---
-        getVouchers() {
-            return this.loadData().vouchers || [];
-        },
+        deleteOrder(orderId) { this.saveOrders(this.getOrders().filter(o => o.id !== Number(orderId))); return true; },
+        getVouchers() { return this.loadData().vouchers || []; },
 
         applyVoucher(code, subtotal, shippingFee = 0) {
-            const vouchers = this.getVouchers();
-            const v = vouchers.find(item => item.code.toUpperCase() === code.trim().toUpperCase());
-            if (!v) {
-                return { valid: false, message: "Mã giảm giá không tồn tại!" };
-            }
-            if (v.minOrder && subtotal < v.minOrder) {
-                return { 
-                    valid: false, 
-                    message: `Mã ${v.code} chỉ áp dụng cho đơn từ ${new Intl.NumberFormat('vi-VN').format(v.minOrder)}đ!` 
-                };
-            }
-
-            let discountAmount = 0;
-            if (v.type === 'shipping') {
-                discountAmount = Math.min(v.value, shippingFee);
-            } else if (v.type === 'percent') {
-                discountAmount = Math.round((subtotal * v.value) / 100);
-            } else {
-                discountAmount = Math.min(v.value, subtotal);
-            }
-
-            return {
-                valid: true,
-                voucher: v,
-                discount: discountAmount,
-                message: `Đã áp dụng mã ${v.code}: Giảm ${new Intl.NumberFormat('vi-VN').format(discountAmount)}đ`
-            };
+            const v = this.getVouchers().find(item => item.code.toUpperCase() === code.trim().toUpperCase());
+            if (!v) return { valid: false, message: "Mã giảm giá không tồn tại!" };
+            if (v.minOrder && subtotal < v.minOrder) return { valid: false, message: `Mã ${v.code} áp dụng cho đơn từ ${new Intl.NumberFormat('vi-VN').format(v.minOrder)}đ!` };
+            const discount = v.type === 'shipping' ? Math.min(v.value, shippingFee) : (v.type === 'percent' ? Math.round((subtotal * v.value) / 100) : Math.min(v.value, subtotal));
+            return { valid: true, voucher: v, discount, message: `Đã áp dụng mã ${v.code}: Giảm ${new Intl.NumberFormat('vi-VN').format(discount)}đ` };
         },
 
-        addVoucher(voucher) {
-            const data = this.loadData();
-            data.vouchers = data.vouchers || [];
-            data.vouchers.push(voucher);
-            this.saveData(data);
-            return voucher;
-        },
+        addVoucher(v) { const d = this.loadData(); d.vouchers = d.vouchers || []; d.vouchers.push(v); this.saveData(d); return v; },
+        deleteVoucher(code) { const d = this.loadData(); d.vouchers = (d.vouchers || []).filter(v => v.code !== code); this.saveData(d); return true; },
+        resetToDefault() { const c = JSON.parse(JSON.stringify(defaultData)); this.saveData(c); return c; },
 
-        deleteVoucher(code) {
-            const data = this.loadData();
-            data.vouchers = (data.vouchers || []).filter(v => v.code !== code);
-            this.saveData(data);
-            return true;
-        },
-
-        // Khôi phục dữ liệu gốc mẫu
-        resetToDefault() {
-            this.saveData(defaultData);
-            return defaultData;
-        },
-
-        // Xuất file JSON sao lưu
         exportBackupJSON() {
-            const data = this.loadData();
-            const orders = this.getOrders();
-            const backupPayload = {
-                store: data,
-                orders: orders,
-                exportedAt: new Date().toISOString()
-            };
-            const jsonStr = JSON.stringify(backupPayload, null, 2);
-            const blob = new Blob([jsonStr], { type: "application/json" });
+            const blob = new Blob([JSON.stringify({ store: this.loadData(), orders: this.getOrders(), exportedAt: new Date().toISOString() }, null, 2)], { type: "application/json" });
             const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = `Kh_DTS_Backup_${new Date().toISOString().slice(0, 10)}.json`;
-            a.click();
-            URL.revokeObjectURL(url);
+            const a = document.createElement("a"); a.href = url; a.download = `Kh_DTS_Kids_Backup_${new Date().toISOString().slice(0, 10)}.json`; a.click(); URL.revokeObjectURL(url);
         },
 
-        // Nhập file JSON sao lưu
-        importBackupJSON(jsonString) {
+        importBackupJSON(str) {
             try {
-                const parsed = JSON.parse(jsonString);
-                if (parsed.store && parsed.store.settings && parsed.store.products) {
-                    this.saveData(parsed.store);
-                    if (parsed.orders) {
-                        this.saveOrders(parsed.orders);
-                    }
-                    return true;
-                } else if (parsed.settings && parsed.products) {
-                    this.saveData(parsed);
-                    return true;
-                }
-            } catch (e) {
-                console.error("File JSON không hợp lệ:", e);
-            }
+                const p = JSON.parse(str);
+                if (p.store && p.store.products) { this.saveData(p.store); if (p.orders) this.saveOrders(p.orders); return true; }
+                if (p.settings && p.products) { this.saveData(p); return true; }
+            } catch (e) {}
             return false;
         },
 
-        // Ghi nhận lead / tương tác chốt đơn
-        recordLead(leadInfo) {
-            try {
-                const leads = JSON.parse(localStorage.getItem(LEADS_KEY) || '[]');
-                leads.unshift({
-                    id: Date.now(),
-                    timestamp: new Date().toLocaleString('vi-VN'),
-                    ...leadInfo
-                });
-                localStorage.setItem(LEADS_KEY, JSON.stringify(leads.slice(0, 200)));
-            } catch (e) {
-                console.error("Lỗi khi ghi nhận Lead:", e);
-            }
-        },
-
-        getLeads() {
-            try {
-                return JSON.parse(localStorage.getItem(LEADS_KEY) || '[]');
-            } catch (e) {
-                return [];
-            }
-        },
-
-        clearLeads() {
-            localStorage.removeItem(LEADS_KEY);
-        },
-
-        // --- QUẢN LÝ BÀI VIẾT & BLOG CẨM NANG ---
-        getBlogCategories() {
-            return this.loadData().blogCategories || defaultData.blogCategories;
-        },
-
-        getArticles() {
-            return this.loadData().articles || defaultData.articles;
-        },
-
-        getArticleById(id) {
-            const articles = this.getArticles();
-            return articles.find(a => a.id === Number(id));
-        },
-
-        getArticleBySlug(slug) {
-            const articles = this.getArticles();
-            return articles.find(a => a.slug === slug);
-        },
+        recordLead(info) { try { const l = JSON.parse(localStorage.getItem(LEADS_KEY) || '[]'); l.unshift({ id: Date.now(), timestamp: new Date().toLocaleString('vi-VN'), ...info }); localStorage.setItem(LEADS_KEY, JSON.stringify(l.slice(0, 200))); } catch (e) {} },
+        getLeads() { try { return JSON.parse(localStorage.getItem(LEADS_KEY) || '[]'); } catch (e) { return []; } },
+        clearLeads() { localStorage.removeItem(LEADS_KEY); },
+        getBlogCategories() { return this.loadData().blogCategories || defaultData.blogCategories; },
+        getArticles() { return this.loadData().articles || defaultData.articles; },
+        getArticleById(id) { return this.getArticles().find(a => a.id === Number(id)); },
+        getArticleBySlug(slug) { return this.getArticles().find(a => a.slug === slug); },
 
         saveArticle(articleData) {
             const data = this.loadData();
             data.articles = data.articles || defaultData.articles;
             if (articleData.id) {
                 const idx = data.articles.findIndex(a => a.id === Number(articleData.id));
-                if (idx > -1) {
-                    data.articles[idx] = { ...data.articles[idx], ...articleData };
-                } else {
-                    data.articles.unshift(articleData);
-                }
+                if (idx > -1) data.articles[idx] = { ...data.articles[idx], ...articleData };
+                else data.articles.unshift(articleData);
             } else {
-                const newArticle = {
-                    id: Date.now(),
-                    date: new Date().toLocaleDateString('vi-VN'),
-                    author: "Kh_DTS Team",
-                    ...articleData
-                };
-                data.articles.unshift(newArticle);
+                data.articles.unshift({ id: Date.now(), date: new Date().toLocaleDateString('vi-VN'), author: "Kh_DTS Team", ...articleData });
             }
             this.saveData(data);
             return true;
         },
 
-        deleteArticle(id) {
-            const data = this.loadData();
-            data.articles = (data.articles || []).filter(a => a.id !== Number(id));
-            this.saveData(data);
-            return true;
+        deleteArticle(id) { const d = this.loadData(); d.articles = (d.articles || []).filter(a => a.id !== Number(id)); this.saveData(d); return true; },
+        findOrders(q) { if (!q) return []; const s = q.trim().toLowerCase(); return this.getOrders().filter(o => (o.code && o.code.toLowerCase().includes(s)) || (o.customer && o.customer.phone && o.customer.phone.includes(s))); },
+
+        async verifyAdminPassword(plain) {
+            const stored = localStorage.getItem(ADMIN_AUTH_KEY) || DEFAULT_ADMIN_HASH;
+            const input = await hashPassword(plain);
+            if (input === stored) return true;
+            if (!localStorage.getItem(ADMIN_AUTH_KEY) && plain === 'khdts2026') return true;
+            return false;
         },
 
-        // --- TRA CỨU ĐƠN HÀNG (Dành cho khách hàng) ---
-        findOrders(query) {
-            if (!query) return [];
-            const cleanQuery = query.trim().toLowerCase();
-            const orders = this.getOrders();
-            return orders.filter(o => {
-                const codeMatch = o.code && o.code.toLowerCase().includes(cleanQuery);
-                const phoneMatch = o.customer && o.customer.phone && o.customer.phone.includes(cleanQuery);
-                return codeMatch || phoneMatch;
-            });
+        async setAdminPassword(newPlain) {
+            localStorage.setItem(ADMIN_AUTH_KEY, await hashPassword(newPlain));
+            return true;
         }
     };
 

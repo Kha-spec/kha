@@ -282,8 +282,8 @@
         document.querySelectorAll('.studio-age-btn').forEach(btn => {
             const active = btn.getAttribute('data-studio-age') === studioAge;
             btn.className = active
-                ? 'studio-age-btn px-3 py-1 rounded-full text-[11px] font-extrabold whitespace-nowrap transition-all bg-[#B8966E] text-white shadow'
-                : 'studio-age-btn px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition-all text-ink/80 hover:text-ink';
+                ? 'studio-age-btn px-3 py-1 rounded-full text-[11px] font-extrabold whitespace-nowrap bg-[#8C6B47] text-white shadow'
+                : 'studio-age-btn px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap text-ink hover:text-[#7A5B3A]';
         });
         const badge = document.getElementById('studioAgeBadgeLabel');
         if (badge) {
@@ -298,14 +298,14 @@
         if (studioCategory === 'all') {
             studioGender = 'all';
             document.querySelectorAll('.studio-gender-btn').forEach(btn => {
-                btn.className = 'studio-gender-btn px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap transition-all text-ink/80 hover:text-ink border-l border-ink/15 ml-0.5';
+                btn.className = 'studio-gender-btn px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap text-ink hover:text-[#7A5B3A] border-l border-ink/15 ml-0.5';
             });
         }
         document.querySelectorAll('.studio-cat-btn').forEach(btn => {
             const active = btn.getAttribute('data-studio-cat') === studioCategory;
             btn.className = active
-                ? 'studio-cat-btn px-3.5 py-1.5 rounded-full text-[11px] font-extrabold whitespace-nowrap transition-all bg-[#B8966E] text-white shadow'
-                : 'studio-cat-btn px-3.5 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap transition-all text-ink/80 hover:text-ink';
+                ? 'studio-cat-btn px-3.5 py-1.5 rounded-full text-[11px] font-extrabold whitespace-nowrap bg-[#8C6B47] text-white shadow'
+                : 'studio-cat-btn px-3.5 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap text-ink hover:text-[#7A5B3A]';
         });
         applyStudioFilters(false);
     }
@@ -318,8 +318,8 @@
         document.querySelectorAll('.studio-gender-btn').forEach(btn => {
             const isMatch = btn.getAttribute('data-studio-gender') === studioGender;
             btn.className = isMatch
-                ? 'studio-gender-btn px-3 py-1.5 rounded-full text-[11px] font-extrabold whitespace-nowrap transition-all bg-[#EB1751] text-white shadow border-l border-ink/15 ml-0.5'
-                : 'studio-gender-btn px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap transition-all text-ink/80 hover:text-ink border-l border-ink/15 ml-0.5';
+                ? 'studio-gender-btn px-3 py-1.5 rounded-full text-[11px] font-extrabold whitespace-nowrap bg-[#C81144] text-white shadow border-l border-ink/15 ml-0.5'
+                : 'studio-gender-btn px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap text-ink hover:text-[#7A5B3A] border-l border-ink/15 ml-0.5';
         });
         applyStudioFilters(false);
         renderLiveOutfitLayers();
@@ -493,11 +493,11 @@
                     <div class="relative rounded-2xl overflow-hidden bg-[#FAF6F0] aspect-[4/4.1] mb-2 flex items-center justify-center border border-[#EAEAEA]">
                         <img src="${imgSrc}" alt="${p.name}" width="480" height="593" decoding="async" class="w-full h-full object-contain p-1">
                         <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-white/95 border border-[#EAEAEA] text-[9px] font-extrabold text-[#7A5B3A]">${getAgeShortTag(p.ageGroup)}</span>
-                        ${isActive ? `<span class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-[#EB1751] text-white text-[9px] font-extrabold uppercase tracking-wider shadow">ĐANG THỬ</span>` : ''}
+                        ${isActive ? `<span class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-[#C81144] text-white text-[9px] font-extrabold uppercase tracking-wider shadow">ĐANG THỬ</span>` : ''}
                     </div>
                     <div class="text-xs font-extrabold text-ink line-clamp-1 title-safe">${p.name}</div>
                     <div class="flex items-center justify-between mt-0.5">
-                        <span class="text-xs font-black text-[#EB1751]">${formatCurrency(p.price)}</span>
+                        <span class="text-xs font-black text-[#C81144]">${formatCurrency(p.price)}</span>
                         <span class="text-[10px] text-muted font-bold">${(p.colors || []).length} màu</span>
                     </div>
                 </div>
@@ -543,7 +543,7 @@
         if (colorBox) {
             colorBox.innerHTML = colors.map((c, idx) => {
                 const active = idx === studioSelectedColorIndex;
-                return `<button onclick="selectStudioColor(${idx})" title="${c.name}" aria-label="Màu ${c.name}" class="w-5 h-5 rounded-full border-2 transition-transform ${active ? 'border-[#B8966E] scale-125 shadow' : 'border-white hover:scale-110'}" style="background-color:${c.hex};"></button>`;
+                return `<button onclick="selectStudioColor(${idx})" title="${c.name}" aria-label="Màu ${c.name}" class="w-6 h-6 rounded-full flex items-center justify-center"><span class="w-5 h-5 rounded-full border-2 block transition-transform ${active ? 'border-[#8C6B47] scale-115 shadow' : 'border-white hover:scale-110'}" style="background-color:${c.hex};"></span></button>`;
             }).join('');
         }
     }
@@ -576,8 +576,8 @@
         document.querySelectorAll('.studio-age-btn').forEach(btn => {
             const active = btn.getAttribute('data-studio-age') === 'all';
             btn.className = active
-                ? 'studio-age-btn px-3 py-1 rounded-full text-[11px] font-extrabold whitespace-nowrap transition-all bg-[#B8966E] text-white shadow'
-                : 'studio-age-btn px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition-all text-ink/80 hover:text-ink';
+                ? 'studio-age-btn px-3 py-1 rounded-full text-[11px] font-extrabold whitespace-nowrap bg-[#8C6B47] text-white shadow'
+                : 'studio-age-btn px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap text-ink hover:text-[#7A5B3A]';
         });
         applyStudioFilters(false);
         const idx = studioFilteredProducts.findIndex(item => item.id === p.id);
@@ -658,7 +658,7 @@
         if (dotsBox) {
             dotsBox.innerHTML = products.map((item, idx) => {
                 const active = item.id === p.id;
-                return `<button onclick="selectRackDot(${item.id}, ${idx})" class="h-2 rounded-full transition-all ${active ? 'w-6 bg-[#B8966E]' : 'w-2 bg-[#E6D5BF] hover:bg-[#B8966E]/50'}" aria-label="${item.name}"></button>`;
+                return `<button onclick="selectRackDot(${item.id}, ${idx})" class="w-6 h-6 flex items-center justify-center rounded-full" aria-label="${item.name}"><span class="block h-2 rounded-full ${active ? 'w-5 bg-[#8C6B47]' : 'w-2 bg-[#D6C3AA] hover:bg-[#8C6B47]'}"></span></button>`;
             }).join('');
         }
 
@@ -771,8 +771,8 @@
 
     function selectInspectorSize(sz) { inspectorSelectedSize = sz; renderInspectorMeta(); }
     function updateInspectorSideButtons(side) {
-        document.getElementById('inspSideFrontBtn').className = side === 'front' ? 'px-4 py-1.5 rounded-full text-[11px] font-bold bg-[#B8966E] text-white transition-all' : 'px-4 py-1.5 rounded-full text-[11px] font-bold bg-[#FAF6F0] text-ink/80 hover:text-ink border border-[#EAEAEA] transition-all';
-        document.getElementById('inspSideBackBtn').className = side === 'back' ? 'px-4 py-1.5 rounded-full text-[11px] font-bold bg-[#B8966E] text-white transition-all' : 'px-4 py-1.5 rounded-full text-[11px] font-bold bg-[#FAF6F0] text-ink/80 hover:text-ink border border-[#EAEAEA] transition-all';
+        document.getElementById('inspSideFrontBtn').className = side === 'front' ? 'px-4 py-1.5 rounded-full text-[11px] font-bold bg-[#8C6B47] text-white' : 'px-4 py-1.5 rounded-full text-[11px] font-bold bg-[#FAF6F0] text-ink hover:text-[#7A5B3A] border border-[#EAEAEA]';
+        document.getElementById('inspSideBackBtn').className = side === 'back' ? 'px-4 py-1.5 rounded-full text-[11px] font-bold bg-[#8C6B47] text-white' : 'px-4 py-1.5 rounded-full text-[11px] font-bold bg-[#FAF6F0] text-ink hover:text-[#7A5B3A] border border-[#EAEAEA]';
     }
     function turnInspectorSide(side) { if (modalFlip3D) modalFlip3D.showSide(side); updateInspectorSideButtons(side); }
 
@@ -810,8 +810,10 @@
 
         const swatchesHtml = colors.map((c, idx) => `
             <button onclick="selectCardColor(${p.id}, ${idx}, event)" title="${c.name}" aria-label="Màu ${c.name}"
-                    class="w-4 h-4 rounded-full border transition-transform ${idx === cIdx ? 'border-[#8C6B47] scale-115 shadow-sm ring-1 ring-[#8C6B47]/40' : 'border-[#DCDCDC] hover:scale-110'}"
-                    style="background-color:${c.hex};"></button>
+                    class="w-6 h-6 rounded-full flex items-center justify-center">
+                <span class="w-3.5 h-3.5 rounded-full block border transition-transform ${idx === cIdx ? 'border-[#8C6B47] scale-115 shadow-sm ring-1 ring-[#8C6B47]/40' : 'border-[#DCDCDC] hover:scale-110'}"
+                      style="background-color:${c.hex};"></span>
+            </button>
         `).join('');
 
         return `
@@ -824,7 +826,7 @@
                     </div>
                     <div class="flex items-center justify-between text-[10px] text-muted font-bold mb-1">
                         <span>${getGenderBadge(p.gender)}</span>
-                        <div class="flex items-center gap-1.5">${swatchesHtml}</div>
+                        <div class="flex items-center gap-0.5">${swatchesHtml}</div>
                     </div>
                     <a href="#/product/${p.id}" class="font-bold text-xs sm:text-[13px] text-ink hover:text-[#7A5B3A] line-clamp-2 title-safe block leading-snug min-h-[2.4em]">${p.name}</a>
                 </div>
@@ -911,11 +913,11 @@
         container.innerHTML = storeData.settings.promos.map((promo, i) => `
             <div class="p-5 rounded-2xl ${bgColors[i % bgColors.length]} border border-[#EAEAEA] flex flex-col justify-between space-y-3">
                 <div>
-                    <span class="text-[10px] font-extrabold tracking-widest uppercase text-[#B8966E]">${promo.tag}</span>
+                    <span class="text-[10px] font-extrabold tracking-widest uppercase text-[#7A5B3A]">${promo.tag}</span>
                     <h3 class="font-display text-base font-extrabold text-ink mt-1">${promo.title}</h3>
                     <p class="text-xs text-muted mt-1 leading-relaxed">${promo.desc}</p>
                 </div>
-                <button onclick="handlePromoAction('${promo.action}')" class="text-left text-xs font-extrabold uppercase tracking-wider text-[#EB1751] hover:underline">
+                <button onclick="handlePromoAction('${promo.action}')" class="text-left text-xs font-extrabold uppercase tracking-wider text-[#C81144] hover:underline py-1">
                     ${promo.btnText}
                 </button>
             </div>
@@ -1034,7 +1036,7 @@
         document.querySelectorAll('.shop-cat-btn').forEach(btn => {
             const active = btn.getAttribute('data-category') === currentShopCategory;
             btn.className = active
-                ? 'shop-cat-btn w-full text-left px-3 py-2 rounded-xl border border-[#B8966E] bg-[#B8966E] text-white font-bold'
+                ? 'shop-cat-btn w-full text-left px-3 py-2 rounded-xl border border-[#8C6B47] bg-[#8C6B47] text-white font-bold'
                 : 'shop-cat-btn w-full text-left px-3 py-2 rounded-xl border border-[#EAEAEA] bg-[#FAF6F0] text-ink font-semibold';
         });
         if (updateHash) window.location.hash = `#/shop/${currentShopCategory}`;
@@ -1152,7 +1154,7 @@
         document.getElementById('pdpSizesContainer').innerHTML = (p.sizes || ['100']).map(sz => {
             const stock = p.inventory && p.inventory[sz] !== undefined ? p.inventory[sz] : 10;
             const active = sz === currentPdpSelectedSize;
-            return `<button onclick="selectPdpSize('${sz}', ${stock})" class="px-4 py-2 rounded-xl text-xs font-bold border ${active ? 'bg-[#8C6B47] text-white border-[#8C6B47]' : 'bg-[#FAF6F0] text-ink border-[#EAEAEA] hover:border-[#B8966E]'}">${sz} <span class="opacity-75 text-[10px]">(${stock})</span></button>`;
+            return `<button onclick="selectPdpSize('${sz}', ${stock})" class="px-4 py-2 rounded-xl text-xs font-bold border ${active ? 'bg-[#8C6B47] text-white border-[#8C6B47]' : 'bg-[#FAF6F0] text-ink border-[#EAEAEA] hover:border-[#8C6B47]'}">${sz} <span class="${active ? 'text-white' : 'text-[#595959]'} text-[10px]">(${stock})</span></button>`;
         }).join('');
     }
 
@@ -1178,8 +1180,8 @@
     }
 
     function updatePdpSideButtons(side) {
-        document.getElementById('pdpSideFrontBtn').className = side === 'front' ? 'px-3.5 py-1 rounded-full text-[11px] font-bold bg-[#B8966E] text-white' : 'px-3.5 py-1 rounded-full text-[11px] font-bold text-ink/75';
-        document.getElementById('pdpSideBackBtn').className = side === 'back' ? 'px-3.5 py-1 rounded-full text-[11px] font-bold bg-[#B8966E] text-white' : 'px-3.5 py-1 rounded-full text-[11px] font-bold text-ink/75';
+        document.getElementById('pdpSideFrontBtn').className = side === 'front' ? 'px-3.5 py-1 rounded-full text-[11px] font-bold bg-[#8C6B47] text-white' : 'px-3.5 py-1 rounded-full text-[11px] font-bold text-[#4C4C4C]';
+        document.getElementById('pdpSideBackBtn').className = side === 'back' ? 'px-3.5 py-1 rounded-full text-[11px] font-bold bg-[#8C6B47] text-white' : 'px-3.5 py-1 rounded-full text-[11px] font-bold text-[#4C4C4C]';
     }
 
     function selectPdpSize(sz, stock) {
@@ -1262,7 +1264,7 @@
                     <div class="flex-1 min-w-0">
                         <strong class="block text-ink line-clamp-1">${i.name}</strong>
                         <span class="text-muted text-[11px]">Size ${i.size}${i.colorName ? ' • ' + i.colorName : ''}</span>
-                        <div class="font-extrabold text-[#EB1751] mt-0.5">${formatCurrency(i.price)}</div>
+                        <div class="font-extrabold text-[#C81144] mt-0.5">${formatCurrency(i.price)}</div>
                     </div>
                     <div class="flex items-center gap-1.5">
                         <button onclick="updateCartItemQty(${idx}, -1)" class="w-6 h-6 rounded-full bg-white border border-[#EAEAEA] font-bold">-</button>
@@ -1293,13 +1295,13 @@
         if (!list) return;
         const { subtotal, totalQty, shippingFee, discount, finalTotal } = calculateTotals();
         if (bar) bar.innerHTML = totalQty >= 2 ? 'Bạn đã được <strong>MIỄN PHÍ VẬN CHUYỂN</strong> toàn quốc!' : `Mua thêm <strong>${2 - totalQty} sản phẩm</strong> nữa để được Freeship toàn quốc!`;
-        list.innerHTML = cart.length === 0 ? `<div class="text-center py-10 text-xs text-muted space-y-3"><p>Giỏ hàng trống.</p><a href="#/" class="inline-block px-5 py-2.5 rounded-full bg-[#B8966E] text-white font-bold uppercase">Quay về Trang Chủ</a></div>` : cart.map((i, idx) => `
+        list.innerHTML = cart.length === 0 ? `<div class="text-center py-10 text-xs text-muted space-y-3"><p>Giỏ hàng trống.</p><a href="#/" class="inline-block px-5 py-2.5 rounded-full bg-[#8C6B47] text-white font-bold uppercase">Quay về Trang Chủ</a></div>` : cart.map((i, idx) => `
             <div class="flex items-center gap-4 p-3 rounded-2xl bg-[#FAF6F0] border border-[#EAEAEA] text-xs">
                 <img src="${i.image}" alt="${i.name}" width="64" height="72" loading="lazy" decoding="async" class="w-16 h-18 object-contain bg-white rounded-xl p-0.5">
                 <div class="flex-1 min-w-0">
                     <strong class="block text-sm text-ink line-clamp-1">${i.name}</strong>
                     <span class="text-muted">Size ${i.size}${i.colorName ? ' • ' + i.colorName : ''}</span>
-                    <div class="font-extrabold text-[#EB1751] mt-1">${formatCurrency(i.price)}</div>
+                    <div class="font-extrabold text-[#C81144] mt-1">${formatCurrency(i.price)}</div>
                 </div>
                 <div class="flex items-center gap-2">
                     <button onclick="updateCartItemQty(${idx}, -1)" class="w-7 h-7 rounded-full bg-white border border-[#EAEAEA] font-bold">-</button>
@@ -1371,7 +1373,7 @@
         const box = document.getElementById('trackingResultsContainer');
         if (!box) return;
         const orders = StoreService.findOrders(q);
-        box.innerHTML = orders.length === 0 ? `<div class="p-6 text-center bg-[#FAF6F0] rounded-2xl text-xs text-muted">Không tìm thấy đơn hàng nào khớp với "<strong>${q}</strong>".</div>` : orders.map(o => `<div class="p-5 bg-[#FAF6F0] border border-[#EAEAEA] rounded-2xl mb-3 text-xs space-y-2"><div class="flex justify-between font-extrabold"><span class="font-mono text-[#B8966E]">#${o.code}</span><span class="text-[#EB1751]">${o.status.toUpperCase()} • ${formatCurrency(o.total)}</span></div><div class="text-muted">${o.customer?.name} - ${o.customer?.phone}</div><div class="text-ink font-semibold">${(o.items || []).map(i => `${i.name} (${i.size}${i.colorName ? ', ' + i.colorName : ''}) x${i.quantity}`).join(', ')}</div></div>`).join('');
+        box.innerHTML = orders.length === 0 ? `<div class="p-6 text-center bg-[#FAF6F0] rounded-2xl text-xs text-muted">Không tìm thấy đơn hàng nào khớp với "<strong>${q}</strong>".</div>` : orders.map(o => `<div class="p-5 bg-[#FAF6F0] border border-[#EAEAEA] rounded-2xl mb-3 text-xs space-y-2"><div class="flex justify-between font-extrabold"><span class="font-mono text-[#7A5B3A]">#${o.code}</span><span class="text-[#C81144]">${o.status.toUpperCase()} • ${formatCurrency(o.total)}</span></div><div class="text-muted">${o.customer?.name} - ${o.customer?.phone}</div><div class="text-ink font-semibold">${(o.items || []).map(i => `${i.name} (${i.size}${i.colorName ? ', ' + i.colorName : ''}) x${i.quantity}`).join(', ')}</div></div>`).join('');
     }
     function printOrderInvoice(orderId) {
         const o = orderId ? StoreService.getOrders().find(x => x.id === Number(orderId)) : lastCreatedOrder;
@@ -1402,7 +1404,7 @@
         const div = document.createElement('div');
         div.className = role === 'user' ? 'flex justify-end' : 'flex items-start gap-2';
         div.innerHTML = role === 'user'
-            ? `<div class="bg-[#B8966E] text-white rounded-2xl rounded-tr-sm px-3 py-2 max-w-[82%] shadow-sm">${htmlText}</div>`
+            ? `<div class="bg-[#8C6B47] text-white rounded-2xl rounded-tr-sm px-3 py-2 max-w-[82%] shadow-sm">${htmlText}</div>`
             : `<span class="w-6 h-6 rounded-full bg-[#F7F0E6] text-[#7A5B3A] flex items-center justify-center flex-shrink-0 text-xs">${svgIcon('robot')}</span><div class="bg-white border border-[#EAEAEA] rounded-2xl rounded-tl-sm px-3 py-2 text-ink leading-relaxed max-w-[85%] shadow-sm">${htmlText}</div>`;
         box.appendChild(div);
         box.scrollTop = box.scrollHeight;

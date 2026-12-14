@@ -22,7 +22,7 @@
             image: first.image,
             backImage: first.backImage || '',
             fitUrl: first.fitUrl,
-            modelImage: first.modelImage || (gender === 'girl' ? 'assets/products/full-p2-pink.jpg' : 'assets/products/full-p1-sky.jpg'),
+            modelImage: first.modelImage || (gender === 'girl' ? 'assets/products/full-p2-pink.webp' : 'assets/products/full-p1-sky.webp'),
             colors,
             sizes,
             inventory: sizes.reduce((acc, s, i) => { acc[s] = 10 + ((id + i) % 7); return acc; }, {}),
@@ -35,71 +35,71 @@
     }
 
     const P1_COLORS = [
-        { name: "Xanh Biển Nhạt", hex: "#91BDE4", image: "assets/products/p1-front-sky.png", backImage: "assets/products/p1-back-sky.png", fitUrl: "assets/products/full-p1-sky.jpg", modelImage: "assets/products/full-p1-sky.jpg" },
-        { name: "Kem Vàng Ấm", hex: "#F4E8C9", image: "assets/products/p1-front.png", backImage: "assets/products/p1-back.png", fitUrl: "assets/products/full-p1-cream.jpg", modelImage: "assets/products/full-p1-cream.jpg" },
-        { name: "Xanh Mint", hex: "#9ECDAA", image: "assets/products/p1-front-mint.png", backImage: "assets/products/p1-back-mint.png", fitUrl: "assets/products/full-p1-mint.jpg", modelImage: "assets/products/full-p1-mint.jpg" },
-        { name: "Cam San Hô", hex: "#E2846C", image: "assets/products/p1-front-coral.png", backImage: "assets/products/p1-back-coral.png", fitUrl: "assets/products/full-p1-coral.jpg", modelImage: "assets/products/full-p1-coral.jpg" }
+        { name: "Xanh Biển Nhạt", hex: "#91BDE4", image: "assets/products/p1-front-sky.webp", backImage: "assets/products/p1-back-sky.webp", fitUrl: "assets/products/full-p1-sky.webp", modelImage: "assets/products/full-p1-sky.webp" },
+        { name: "Kem Vàng Ấm", hex: "#F4E8C9", image: "assets/products/p1-front.webp", backImage: "assets/products/p1-back.webp", fitUrl: "assets/products/full-p1-cream.webp", modelImage: "assets/products/full-p1-cream.webp" },
+        { name: "Xanh Mint", hex: "#9ECDAA", image: "assets/products/p1-front-mint.webp", backImage: "assets/products/p1-back-mint.webp", fitUrl: "assets/products/full-p1-mint.webp", modelImage: "assets/products/full-p1-mint.webp" },
+        { name: "Cam San Hô", hex: "#E2846C", image: "assets/products/p1-front-coral.webp", backImage: "assets/products/p1-back-coral.webp", fitUrl: "assets/products/full-p1-coral.webp", modelImage: "assets/products/full-p1-coral.webp" }
     ];
 
     const P2_COLORS = [
-        { name: "Hồng Phấn", hex: "#E8B7BE", image: "assets/products/p2-front.png", backImage: "assets/products/p2-back.png", fitUrl: "assets/products/full-p2-pink.jpg", modelImage: "assets/products/full-p2-pink.jpg" },
-        { name: "Vàng Bơ", hex: "#F4DE96", image: "assets/products/p2-front-butter.png", backImage: "assets/products/p2-back-butter.png", fitUrl: "assets/products/full-p2-butter.jpg", modelImage: "assets/products/full-p2-butter.jpg" },
-        { name: "Tím Oải Hương", hex: "#CCBAE8", image: "assets/products/p2-front-lavender.png", backImage: "assets/products/p2-back-lavender.png", fitUrl: "assets/products/full-p2-lavender.jpg", modelImage: "assets/products/full-p2-lavender.jpg" },
-        { name: "Trắng Sữa", hex: "#F2EEE6", image: "assets/products/p2-front-cream.png", backImage: "assets/products/p2-back-cream.png", fitUrl: "assets/products/full-p2-cream.jpg", modelImage: "assets/products/full-p2-cream.jpg" }
+        { name: "Hồng Phấn", hex: "#E8B7BE", image: "assets/products/p2-front.webp", backImage: "assets/products/p2-back.webp", fitUrl: "assets/products/full-p2-pink.webp", modelImage: "assets/products/full-p2-pink.webp" },
+        { name: "Vàng Bơ", hex: "#F4DE96", image: "assets/products/p2-front-butter.webp", backImage: "assets/products/p2-back-butter.webp", fitUrl: "assets/products/full-p2-butter.webp", modelImage: "assets/products/full-p2-butter.webp" },
+        { name: "Tím Oải Hương", hex: "#CCBAE8", image: "assets/products/p2-front-lavender.webp", backImage: "assets/products/p2-back-lavender.webp", fitUrl: "assets/products/full-p2-lavender.webp", modelImage: "assets/products/full-p2-lavender.webp" },
+        { name: "Trắng Sữa", hex: "#F2EEE6", image: "assets/products/p2-front-cream.webp", backImage: "assets/products/p2-back-cream.webp", fitUrl: "assets/products/full-p2-cream.webp", modelImage: "assets/products/full-p2-cream.webp" }
     ];
 
     const P3_COLORS = [
-        { name: "Xanh Olive", hex: "#646D53", image: "assets/products/p3-front.png", backImage: "assets/products/p3-back.png", fitUrl: "assets/products/full-p3-olive.jpg", modelImage: "assets/products/full-p3-olive.jpg" },
-        { name: "Xanh Navy", hex: "#384C70", image: "assets/products/p3-front-navy.png", backImage: "assets/products/p3-back-navy.png", fitUrl: "assets/products/full-p3-navy.jpg", modelImage: "assets/products/full-p3-navy.jpg" },
-        { name: "Xanh Biển", hex: "#5C92C4", image: "assets/products/p3-front-sky.png", backImage: "assets/products/p3-back-sky.png", fitUrl: "assets/products/full-p3-sky.jpg", modelImage: "assets/products/full-p3-sky.jpg" },
-        { name: "Đỏ Gạch", hex: "#A64E44", image: "assets/products/p3-front-brick.png", backImage: "assets/products/p3-back-brick.png", fitUrl: "assets/products/full-p3-brick.jpg", modelImage: "assets/products/full-p3-brick.jpg" }
+        { name: "Xanh Olive", hex: "#646D53", image: "assets/products/p3-front.webp", backImage: "assets/products/p3-back.webp", fitUrl: "assets/products/full-p3-olive.webp", modelImage: "assets/products/full-p3-olive.webp" },
+        { name: "Xanh Navy", hex: "#384C70", image: "assets/products/p3-front-navy.webp", backImage: "assets/products/p3-back-navy.webp", fitUrl: "assets/products/full-p3-navy.webp", modelImage: "assets/products/full-p3-navy.webp" },
+        { name: "Xanh Biển", hex: "#5C92C4", image: "assets/products/p3-front-sky.webp", backImage: "assets/products/p3-back-sky.webp", fitUrl: "assets/products/full-p3-sky.webp", modelImage: "assets/products/full-p3-sky.webp" },
+        { name: "Đỏ Gạch", hex: "#A64E44", image: "assets/products/p3-front-brick.webp", backImage: "assets/products/p3-back-brick.webp", fitUrl: "assets/products/full-p3-brick.webp", modelImage: "assets/products/full-p3-brick.webp" }
     ];
 
     const P4_COLORS = [
-        { name: "Be Kaki", hex: "#C7B59B", image: "assets/products/p4-front.png", backImage: "", fitUrl: "", modelImage: "assets/products/full-p1-sky.jpg" },
-        { name: "Xanh Rêu", hex: "#66765C", image: "assets/products/p4-front-olive.png", backImage: "", fitUrl: "assets/products/worn-shorts-olive.png", modelImage: "assets/products/full-p1-sky.jpg" },
-        { name: "Xanh Navy", hex: "#3E4E6A", image: "assets/products/p4-front-navy.png", backImage: "", fitUrl: "assets/products/worn-shorts-navy.png", modelImage: "assets/products/full-p1-sky.jpg" },
-        { name: "Xám Ghi", hex: "#8E96A2", image: "assets/products/p4-front-slate.png", backImage: "", fitUrl: "assets/products/worn-shorts-slate.png", modelImage: "assets/products/full-p1-sky.jpg" }
+        { name: "Be Kaki", hex: "#C7B59B", image: "assets/products/p4-front.webp", backImage: "", fitUrl: "", modelImage: "assets/products/full-p1-sky.webp" },
+        { name: "Xanh Rêu", hex: "#66765C", image: "assets/products/p4-front-olive.webp", backImage: "", fitUrl: "assets/products/worn-shorts-olive.webp", modelImage: "assets/products/full-p1-sky.webp" },
+        { name: "Xanh Navy", hex: "#3E4E6A", image: "assets/products/p4-front-navy.webp", backImage: "", fitUrl: "assets/products/worn-shorts-navy.webp", modelImage: "assets/products/full-p1-sky.webp" },
+        { name: "Xám Ghi", hex: "#8E96A2", image: "assets/products/p4-front-slate.webp", backImage: "", fitUrl: "assets/products/worn-shorts-slate.webp", modelImage: "assets/products/full-p1-sky.webp" }
     ];
 
     const P5_COLORS = [
-        { name: "Kem Sữa", hex: "#EDE5D5", image: "assets/products/p5-front.png", backImage: "", fitUrl: "", modelImage: "assets/products/full-p2-pink.jpg" },
-        { name: "Hồng Phấn", hex: "#EEBAC6", image: "assets/products/p5-front-pink.png", backImage: "", fitUrl: "assets/products/worn-skirt-pink.png", modelImage: "assets/products/full-p2-pink.jpg" },
-        { name: "Xanh Denim", hex: "#86ACDA", image: "assets/products/p5-front-denim.png", backImage: "", fitUrl: "assets/products/worn-skirt-denim.png", modelImage: "assets/products/full-p2-pink.jpg" },
-        { name: "Vàng Bơ", hex: "#F4E09C", image: "assets/products/p5-front-butter.png", backImage: "", fitUrl: "assets/products/worn-skirt-butter.png", modelImage: "assets/products/full-p2-pink.jpg" }
+        { name: "Kem Sữa", hex: "#EDE5D5", image: "assets/products/p5-front.webp", backImage: "", fitUrl: "", modelImage: "assets/products/full-p2-pink.webp" },
+        { name: "Hồng Phấn", hex: "#EEBAC6", image: "assets/products/p5-front-pink.webp", backImage: "", fitUrl: "assets/products/worn-skirt-pink.webp", modelImage: "assets/products/full-p2-pink.webp" },
+        { name: "Xanh Denim", hex: "#86ACDA", image: "assets/products/p5-front-denim.webp", backImage: "", fitUrl: "assets/products/worn-skirt-denim.webp", modelImage: "assets/products/full-p2-pink.webp" },
+        { name: "Vàng Bơ", hex: "#F4E09C", image: "assets/products/p5-front-butter.webp", backImage: "", fitUrl: "assets/products/worn-skirt-butter.webp", modelImage: "assets/products/full-p2-pink.webp" }
     ];
 
     const P6_COLORS = [
-        { name: "Xanh Bơ Sage", hex: "#8E9E8B", image: "assets/products/p6-front.png", backImage: "assets/products/p6-back.png", fitUrl: "assets/products/full-p6-sage.jpg", modelImage: "assets/products/full-p6-sage.jpg" },
-        { name: "Cam San Hô", hex: "#DE7E66", image: "assets/products/p6-front-coral.png", backImage: "assets/products/p6-back-coral.png", fitUrl: "assets/products/full-p6-coral.jpg", modelImage: "assets/products/full-p6-coral.jpg" },
-        { name: "Xanh Biển Nhạt", hex: "#87B2E0", image: "assets/products/p6-front-sky.png", backImage: "assets/products/p6-back-sky.png", fitUrl: "assets/products/full-p6-sky.jpg", modelImage: "assets/products/full-p6-sky.jpg" },
-        { name: "Kem Sữa", hex: "#EEE4D0", image: "assets/products/p6-front-cream.png", backImage: "assets/products/p6-back-cream.png", fitUrl: "assets/products/full-p6-cream.jpg", modelImage: "assets/products/full-p6-cream.jpg" }
+        { name: "Xanh Bơ Sage", hex: "#8E9E8B", image: "assets/products/p6-front.webp", backImage: "assets/products/p6-back.webp", fitUrl: "assets/products/full-p6-sage.webp", modelImage: "assets/products/full-p6-sage.webp" },
+        { name: "Cam San Hô", hex: "#DE7E66", image: "assets/products/p6-front-coral.webp", backImage: "assets/products/p6-back-coral.webp", fitUrl: "assets/products/full-p6-coral.webp", modelImage: "assets/products/full-p6-coral.webp" },
+        { name: "Xanh Biển Nhạt", hex: "#87B2E0", image: "assets/products/p6-front-sky.webp", backImage: "assets/products/p6-back-sky.webp", fitUrl: "assets/products/full-p6-sky.webp", modelImage: "assets/products/full-p6-sky.webp" },
+        { name: "Kem Sữa", hex: "#EEE4D0", image: "assets/products/p6-front-cream.webp", backImage: "assets/products/p6-back-cream.webp", fitUrl: "assets/products/full-p6-cream.webp", modelImage: "assets/products/full-p6-cream.webp" }
     ];
 
     const P7_COLORS = [
-        { name: "Kem Phối Cam", hex: "#E5C4AD", image: "assets/products/p7-front.png", backImage: "", fitUrl: "", modelImage: "assets/products/full-p1-sky.jpg" },
-        { name: "Xanh Biển Nhạt", hex: "#9BC2E4", image: "assets/products/p7-front-sky.png", backImage: "", fitUrl: "sky", modelImage: "assets/products/full-p1-sky.jpg" },
-        { name: "Xanh Mint", hex: "#A4D0B4", image: "assets/products/p7-front-mint.png", backImage: "", fitUrl: "mint", modelImage: "assets/products/full-p1-sky.jpg" }
+        { name: "Kem Phối Cam", hex: "#E5C4AD", image: "assets/products/p7-front.webp", backImage: "", fitUrl: "", modelImage: "assets/products/full-p1-sky.webp" },
+        { name: "Xanh Biển Nhạt", hex: "#9BC2E4", image: "assets/products/p7-front-sky.webp", backImage: "", fitUrl: "sky", modelImage: "assets/products/full-p1-sky.webp" },
+        { name: "Xanh Mint", hex: "#A4D0B4", image: "assets/products/p7-front-mint.webp", backImage: "", fitUrl: "mint", modelImage: "assets/products/full-p1-sky.webp" }
     ];
 
     const P8_COLORS = [
-        { name: "Vàng Mù Tạt", hex: "#D6AE66", image: "assets/products/p8-front.png", backImage: "", fitUrl: "assets/products/worn-cap-mustard.png", modelImage: "assets/products/full-p6-sage.jpg" },
-        { name: "Xanh Navy", hex: "#3A4E72", image: "assets/products/p8-front-navy.png", backImage: "", fitUrl: "assets/products/worn-cap-navy.png", modelImage: "assets/products/full-p1-sky.jpg" },
-        { name: "Hồng Pastel", hex: "#E8B2C0", image: "assets/products/p8-front-pink.png", backImage: "", fitUrl: "assets/products/worn-cap-pink.png", modelImage: "assets/products/full-p2-pink.jpg" }
+        { name: "Vàng Mù Tạt", hex: "#D6AE66", image: "assets/products/p8-front.webp", backImage: "", fitUrl: "assets/products/worn-cap-mustard.webp", modelImage: "assets/products/full-p6-sage.webp" },
+        { name: "Xanh Navy", hex: "#3A4E72", image: "assets/products/p8-front-navy.webp", backImage: "", fitUrl: "assets/products/worn-cap-navy.webp", modelImage: "assets/products/full-p1-sky.webp" },
+        { name: "Hồng Pastel", hex: "#E8B2C0", image: "assets/products/p8-front-pink.webp", backImage: "", fitUrl: "assets/products/worn-cap-pink.webp", modelImage: "assets/products/full-p2-pink.webp" }
     ];
 
     const P9_COLORS = [
-        { name: "Cam Đất", hex: "#CC7868", image: "assets/products/p9-front.png", backImage: "", fitUrl: "coral", modelImage: "assets/products/full-p1-sky.jpg" },
-        { name: "Xanh Mint", hex: "#88BC9E", image: "assets/products/p9-front-mint.png", backImage: "", fitUrl: "mint", modelImage: "assets/products/full-p1-sky.jpg" },
-        { name: "Xanh Biển", hex: "#70A2D4", image: "assets/products/p9-front-sky.png", backImage: "", fitUrl: "sky", modelImage: "assets/products/full-p1-sky.jpg" }
+        { name: "Cam Đất", hex: "#CC7868", image: "assets/products/p9-front.webp", backImage: "", fitUrl: "coral", modelImage: "assets/products/full-p1-sky.webp" },
+        { name: "Xanh Mint", hex: "#88BC9E", image: "assets/products/p9-front-mint.webp", backImage: "", fitUrl: "mint", modelImage: "assets/products/full-p1-sky.webp" },
+        { name: "Xanh Biển", hex: "#70A2D4", image: "assets/products/p9-front-sky.webp", backImage: "", fitUrl: "sky", modelImage: "assets/products/full-p1-sky.webp" }
     ];
 
     const defaultData = {
         settings: {
             storeName: "Kh_DTS",
             tagline: "Thời Trang Trẻ Em 1–6 Tuổi | Hải Hậu, Nam Định",
-            logoUrl: "assets/logo.png",
-            studioBg: "assets/products/full-p1-sky.jpg",
+            logoUrl: "assets/logo.webp",
+            studioBg: "assets/products/full-p1-sky.webp",
             hotline: "Chưa cập nhật (Vào Admin)",
             address: "Thị trấn Yên Định, huyện Hải Hậu, tỉnh Nam Định",
             openHours: "08:30 – 21:30 (Mở cửa tất cả các ngày trong tuần)",
@@ -120,7 +120,7 @@
                 titleLine1: "KH_DTS KIDS.",
                 titleLine2: "THỬ ĐỒ TRỰC TIẾP LÊN BÉ.",
                 description: "Chọn độ tuổi 1–2T, 3–4T, 5–6T và thử trực tiếp từng mẫu quần áo, giày, mũ, balo lên người mẫu bé thật từ đầu đến chân.",
-                bgImage: "assets/products/full-p1-sky.jpg",
+                bgImage: "assets/products/full-p1-sky.webp",
                 btnShopText: "XEM TỦ ĐỒ BÉ",
                 btnStoreText: "GIÁ TREO 3D"
             },
@@ -151,7 +151,7 @@
                 }
             ],
             storeVisual: {
-                image: "assets/products/full-p3-olive.jpg",
+                image: "assets/products/full-p3-olive.webp",
                 badge: "SHOWROOM KH_DTS",
                 title: "KH_DTS KIDS • YÊN ĐỊNH",
                 subtitle: "Không gian thời trang trẻ em 1–6 tuổi tại Hải Hậu, Nam Định"
@@ -182,7 +182,7 @@
                 title: "Cách Chọn Size Quần Áo Cho Bé 1–6 Tuổi Chuẩn Theo Cân Nặng & Độ Tuổi",
                 category: "tips",
                 categoryLabel: "Chọn Size",
-                image: "assets/products/full-p1-sky.jpg",
+                image: "assets/products/full-p1-sky.webp",
                 date: "11/12/2026",
                 readTime: "3 phút đọc",
                 author: "Kh_DTS Kids Studio",
@@ -196,7 +196,7 @@
                 title: "Gợi Ý Phối Set Áo, Quần, Giày & Balo Cho Bé Trai & Bé Gái 1–6 Tuổi",
                 category: "mix-match",
                 categoryLabel: "Phối Đồ",
-                image: "assets/products/full-p2-pink.jpg",
+                image: "assets/products/full-p2-pink.webp",
                 date: "10/12/2026",
                 readTime: "4 phút đọc",
                 author: "Kh_DTS Kids Studio",
@@ -210,7 +210,7 @@
                 title: "Bí Quyết Chọn Giày Quai Dán Siêu Nhẹ Chống Trượt Cho Bé Tập Đi & Mầm Non",
                 category: "tips",
                 categoryLabel: "Giày & Phụ Kiện",
-                image: "assets/products/p7-front.png",
+                image: "assets/products/p7-front.webp",
                 date: "09/12/2026",
                 readTime: "3 phút đọc",
                 author: "Kh_DTS Kids Studio",
@@ -224,7 +224,7 @@
                 title: "Mẹo Giặt Ủi Áo Cotton Hữu Cơ & Hoodie Nỉ Bông Tai Gấu Không Xù Lông",
                 category: "trends",
                 categoryLabel: "Chăm Sóc",
-                image: "assets/products/p6-front.png",
+                image: "assets/products/p6-front.webp",
                 date: "08/12/2026",
                 readTime: "2 phút đọc",
                 author: "Kh_DTS Kids Studio",
@@ -345,31 +345,76 @@
         return 'fnv_' + (h >>> 0).toString(16);
     }
 
+    function normalizeLocalAsset(url) {
+        if (typeof url !== 'string' || !url.startsWith('assets/')) return url;
+        return url.replace(/\.(png|jpe?g)$/i, '.webp');
+    }
+
+    function migrateStoreAssets(data) {
+        if (!data || typeof data !== 'object') return data;
+        if (data.settings) {
+            data.settings.logoUrl = normalizeLocalAsset(data.settings.logoUrl);
+            data.settings.studioBg = normalizeLocalAsset(data.settings.studioBg);
+            if (data.settings.hero) data.settings.hero.bgImage = normalizeLocalAsset(data.settings.hero.bgImage);
+            if (data.settings.storeVisual) data.settings.storeVisual.image = normalizeLocalAsset(data.settings.storeVisual.image);
+        }
+        if (Array.isArray(data.products)) {
+            data.products.forEach(p => {
+                p.image = normalizeLocalAsset(p.image);
+                p.backImage = normalizeLocalAsset(p.backImage);
+                p.fitUrl = normalizeLocalAsset(p.fitUrl);
+                p.modelImage = normalizeLocalAsset(p.modelImage);
+                if (Array.isArray(p.colors)) {
+                    p.colors.forEach(c => {
+                        c.image = normalizeLocalAsset(c.image);
+                        c.backImage = normalizeLocalAsset(c.backImage);
+                        c.fitUrl = normalizeLocalAsset(c.fitUrl);
+                        c.modelImage = normalizeLocalAsset(c.modelImage);
+                    });
+                }
+            });
+        }
+        if (Array.isArray(data.articles)) {
+            data.articles.forEach(a => { a.image = normalizeLocalAsset(a.image); });
+        }
+        return data;
+    }
+
+    let _storeCache = null;
+    if (global.addEventListener) {
+        global.addEventListener('storage', (e) => {
+            if (e.key === STORAGE_KEY) _storeCache = null;
+        });
+    }
+
     const StoreService = {
         STORAGE_KEY,
 
         loadData() {
+            if (_storeCache) return _storeCache;
             try {
                 const stored = localStorage.getItem(STORAGE_KEY);
                 if (stored) {
                     const parsed = JSON.parse(stored);
-                    return {
+                    _storeCache = migrateStoreAssets({
                         settings: { ...defaultData.settings, ...(parsed.settings || {}) },
                         categories: parsed.categories || defaultData.categories,
                         vouchers: parsed.vouchers || defaultData.vouchers,
                         products: parsed.products || defaultData.products,
                         blogCategories: parsed.blogCategories || defaultData.blogCategories,
                         articles: parsed.articles || defaultData.articles
-                    };
+                    });
+                    return _storeCache;
                 }
             } catch (e) {}
             const fresh = JSON.parse(JSON.stringify(defaultData));
             this.saveData(fresh);
-            return fresh;
+            return _storeCache;
         },
 
         saveData(data) {
-            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); return true; } catch (e) { return false; }
+            _storeCache = migrateStoreAssets(data);
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(_storeCache)); return true; } catch (e) { return false; }
         },
 
         updateSettings(newSettings) {
@@ -383,27 +428,35 @@
         getProductById(id) { return this.getProducts().find(p => p.id === Number(id)) || null; },
 
         getProductImage(product, colorIdx = 0) {
-            if (!product) return 'assets/products/p1-front-sky.png';
-            if (product.colors && product.colors[colorIdx] && product.colors[colorIdx].image) return product.colors[colorIdx].image;
-            return product.image || 'assets/products/p1-front-sky.png';
+            if (!product) return 'assets/products/p1-front-sky.webp';
+            if (product.colors && product.colors[colorIdx] && product.colors[colorIdx].image) return normalizeLocalAsset(product.colors[colorIdx].image);
+            return normalizeLocalAsset(product.image) || 'assets/products/p1-front-sky.webp';
+        },
+
+        getProductThumb(product, colorIdx = 0) {
+            const src = this.getProductImage(product, colorIdx);
+            if (/^assets\/products\/p\d+-[^/]+\.webp$/i.test(src)) {
+                return src.replace(/\.webp$/i, '-thumb.webp');
+            }
+            return src;
         },
 
         getProductBackImage(product, colorIdx = 0) {
             if (!product) return '';
-            if (product.colors && product.colors[colorIdx] && product.colors[colorIdx].backImage !== undefined) return product.colors[colorIdx].backImage;
-            return product.backImage || '';
+            if (product.colors && product.colors[colorIdx] && product.colors[colorIdx].backImage !== undefined) return normalizeLocalAsset(product.colors[colorIdx].backImage);
+            return normalizeLocalAsset(product.backImage) || '';
         },
 
         getProductFitImage(product, colorIdx = 0) {
             if (!product) return '';
-            if (product.colors && product.colors[colorIdx] && product.colors[colorIdx].fitUrl) return product.colors[colorIdx].fitUrl;
-            return product.fitUrl || this.getProductImage(product, colorIdx);
+            if (product.colors && product.colors[colorIdx] && product.colors[colorIdx].fitUrl) return normalizeLocalAsset(product.colors[colorIdx].fitUrl);
+            return normalizeLocalAsset(product.fitUrl) || this.getProductImage(product, colorIdx);
         },
 
         getProductModelImage(product, colorIdx = 0) {
-            if (!product) return 'assets/products/full-p1-sky.jpg';
-            if (product.colors && product.colors[colorIdx] && product.colors[colorIdx].modelImage) return product.colors[colorIdx].modelImage;
-            return product.modelImage || (product.gender === 'girl' ? 'assets/products/full-p2-pink.jpg' : 'assets/products/full-p1-sky.jpg');
+            if (!product) return 'assets/products/full-p1-sky.webp';
+            if (product.colors && product.colors[colorIdx] && product.colors[colorIdx].modelImage) return normalizeLocalAsset(product.colors[colorIdx].modelImage);
+            return normalizeLocalAsset(product.modelImage) || (product.gender === 'girl' ? 'assets/products/full-p2-pink.webp' : 'assets/products/full-p1-sky.webp');
         },
 
         addProduct(product) {

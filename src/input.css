@@ -1,0 +1,130 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Styles for Kh_DTS Kids Fashion Studio */
+:root {
+    --mainColor: #B8966E;
+    --mainColor2: #CBB08E;
+    --accentRed: #eb1751;
+    --textColor: #4c4c4c;
+    --mutedColor: #595959;
+    --pageBg: #f4f4f4;
+}
+
+html { scroll-behavior: smooth; }
+body { background-color: var(--pageBg); color: #1b050b; }
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #ebebeb; }
+::-webkit-scrollbar-thumb { background: #B8966E; border-radius: 999px; }
+
+.icon {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    vertical-align: -0.125em;
+    fill: currentColor;
+    flex-shrink: 0;
+}
+
+/* Studio Frosted Control Surface */
+.glass-surface {
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1.5px solid rgba(255, 255, 255, 0.95);
+    box-shadow: 0 20px 42px -14px rgba(20, 23, 32, 0.25);
+}
+
+/* Direct-Fit Try-On Stage Layers */
+.tryon-stage-frame {
+    aspect-ratio: 1344 / 852;
+    position: relative;
+    overflow: hidden;
+}
+
+.tryon-layer {
+    position: absolute;
+    pointer-events: none;
+    transition: opacity 0.22s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 3D Curved Carousel Stage */
+.carousel-3d-stage {
+    perspective: 1400px;
+    transform-style: preserve-3d;
+}
+
+.carousel-3d-card {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+    transform-style: preserve-3d;
+    will-change: transform, opacity;
+}
+
+/* 3D Flip Card (Garment Front <-> Back) */
+.flip3d-scene { perspective: 1400px; }
+.flip3d-card { transform-style: preserve-3d; will-change: transform; }
+.flip3d-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.flip3d-back { transform: rotateY(180deg); }
+
+/* Hanging Rack Physics */
+.rack-rail {
+    background: linear-gradient(180deg, #1F242D 0%, #525B6B 48%, #0F1218 100%);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.22);
+}
+.rack-hanger-item {
+    transform-origin: 50% 10%;
+    will-change: transform;
+}
+.rack-track { cursor: grab; scrollbar-width: none; -ms-overflow-style: none; }
+.rack-track::-webkit-scrollbar { display: none; }
+
+/* LitiBaby Style Product Card & Thumbnail Tabs (composited-only transitions) */
+.product-card {
+    transition: transform 0.24s ease;
+}
+.product-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 32px -12px rgba(184, 150, 110, 0.26);
+    border-color: #B8966E;
+}
+
+.liti-pill-tab {
+    border: 1.5px solid #e5e7eb;
+    background: #ffffff;
+    color: #4c4c4c;
+}
+.liti-pill-tab:hover {
+    border-color: #B8966E;
+    color: #7A5B3A;
+}
+.liti-pill-tab.active {
+    border-color: #B8966E;
+    background: #F7F0E6;
+    color: #7A5B3A;
+    font-weight: 800;
+}
+
+.title-safe { line-height: 1.45; padding-bottom: 2px; }
+
+.cat-btn.active {
+    background-color: #8C6B47 !important;
+    color: #FFFFFF !important;
+    border-color: #8C6B47 !important;
+}
+
+@keyframes floatGentle {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-5px); }
+}
+.animate-float-gentle { animation: floatGentle 3.6s ease-in-out infinite; }
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in, .page-view { animation: fadeIn 0.25s ease-out forwards; }

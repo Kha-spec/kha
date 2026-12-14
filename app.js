@@ -72,10 +72,56 @@
     // Per-card selected color map on grids
     const cardColorSelection = {};
 
+    // Performance & Routing state
+    let homeInitialized = false;
+    let hasRoutedOnce = false;
+    let cachedIsMobile = global.innerWidth < 640;
+    let resizeTimer = null;
+    global.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+            const nextMobile = global.innerWidth < 640;
+            if (nextMobile !== cachedIsMobile) {
+                cachedIsMobile = nextMobile;
+                if (homeInitialized) renderStudioCarousel();
+            }
+        }, 150);
+    }, { passive: true });
+
+    function svgIcon(name, cls = '') {
+        return `<svg class="icon${cls ? ' ' + cls : ''}" aria-hidden="true"><use href="#ic-${name}"/></svg>`;
+    }
+
+    function updatePageMeta(title, description) {
+        if (title) document.title = title;
+        if (description) {
+            let meta = document.querySelector('meta[name="description"]');
+            if (!meta) {
+                meta = document.createElement('meta');
+                meta.name = 'description';
+                document.head.appendChild(meta);
+            }
+            meta.content = description;
+        }
+    }
+
     document.addEventListener('DOMContentLoaded', initApp);
     window.addEventListener('storage', (e) => {
-        if (e.key === (global.StoreService && global.StoreService.STORAGE_KEY)) initApp();
+        if (e.key === (global.StoreService && global.StoreService.STORAGE_KEY)) {
+            homeInitialized = false;
+            initApp();
+        }
     });
+
+    function ensureHomeInitialized() {
+        if (homeInitialized || !storeData) return;
+        homeInitialized = true;
+        renderHeroNewsWidget();
+        initStudio();
+        renderHangingRack();
+        renderProducts();
+        renderPromos();
+    }
 
     function initApp() {
         if (typeof StoreService === 'undefined') return;
@@ -83,11 +129,6 @@
         loadCartFromSession();
 
         renderSiteSettings();
-        renderHeroNewsWidget();
-        initStudio();
-        renderHangingRack();
-        renderProducts();
-        renderPromos();
         setupMobileMenu();
         updateCartUI();
 
@@ -171,9 +212,9 @@
         }
         box.innerHTML = articles.map(a => `
             <a href="#/blog/${a.id}" class="flex items-start gap-2.5 p-2 rounded-xl hover:bg-[#FAF6F0] transition-colors group">
-                ${a.image ? `<img src="${a.image}" alt="${a.title}" class="w-12 h-12 rounded-lg object-cover flex-shrink-0 border border-borderwarm">` : '<span class="w-12 h-12 rounded-lg bg-[#F7F0E6] flex items-center justify-center text-[#B8966E] flex-shrink-0"><i class="fa-solid fa-newspaper"></i></span>'}
+                ${a.image ? `<img src="${a.image}" alt="${a.title}" width="48" height="48" loading="lazy" decoding="async" class="w-12 h-12 rounded-lg object-cover flex-shrink-0 border border-borderwarm">` : `<span class="w-12 h-12 rounded-lg bg-[#F7F0E6] flex items-center justify-center text-[#7A5B3A] flex-shrink-0">${svgIcon('newspaper')}</span>`}
                 <div class="min-w-0 flex-1">
-                    <div class="text-xs font-bold text-ink group-hover:text-[#B8966E] line-clamp-2 leading-snug">${a.title}</div>
+                    <div class="text-xs font-bold text-ink group-hover:text-[#7A5B3A] line-clamp-2 leading-snug">${a.title}</div>
                     <div class="text-[10px] text-muted mt-0.5 font-semibold">${a.categoryLabel || a.categoryName || 'Cẩm nang'} • ${a.date}</div>
                 </div>
             </a>
@@ -189,6 +230,7 @@
     }
 
     function scrollToSection(id) {
+        ensureHomeInitialized();
         if (window.location.hash && window.location.hash !== '#/' && window.location.hash !== '#') {
             window.location.hash = '#/';
             setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }), 120);
@@ -207,6 +249,7 @@
     }
 
     function filterAgeEverywhere(ageGroup) {
+        ensureHomeInitialized();
         setStudioAgeFilter(ageGroup);
         setBoySectionFilter(`age:${ageGroup}`);
         setGirlSectionFilter(`age:${ageGroup}`);
@@ -217,6 +260,7 @@
     }
 
     function quickJumpCategory(cat) {
+        ensureHomeInitialized();
         window.location.hash = '#/';
         setStudioCategory(cat);
         setTimeout(() => document.getElementById('studio3dSection')?.scrollIntoView({ behavior: 'smooth' }), 80);
@@ -365,7 +409,7 @@
 
         const bgEl = document.getElementById('studioStageBg');
         if (bgEl) {
-            const fallbackStage = g === 'girl' ? 'assets/products/full-p2-pink.jpg' : 'assets/products/full-p1-sky.jpg';
+            const fallbackStage = g === 'girl' ? 'assets/products/full-p2-pink.webp' : 'assets/products/full-p1-sky.webp';
             const topFitUrl = wornTop ? StoreService.getProductFitImage(wornTop, wornTopColor) : '';
             const bgSrc = (topFitUrl && topFitUrl.includes('full-p')) ? topFitUrl : fallbackStage;
             if (bgEl.getAttribute('src') !== bgSrc) bgEl.src = bgSrc;
@@ -382,14 +426,14 @@
         const shoesP = outfit.shoes ? StoreService.getProductById(outfit.shoes.productId) : null;
         const shoesColor = outfit.shoes ? outfit.shoes.colorIdx : 0;
         const shoesKey = shoesP ? StoreService.getProductFitImage(shoesP, shoesColor) : '';
-        const validShoes = (shoesKey === 'sky' || shoesKey === 'mint') ? `assets/products/worn-${g}-shoes-${shoesKey}.png` : null;
+        const validShoes = (shoesKey === 'sky' || shoesKey === 'mint') ? `assets/products/worn-${g}-shoes-${shoesKey}.webp` : null;
         setSlotImage(document.getElementById('tryonSlotShoes'), validShoes);
 
         // Lớp Balo đặt vững trên sàn gỗ cạnh bé với bóng đổ tiếp sàn thật
         const bagP = outfit.bag ? StoreService.getProductById(outfit.bag.productId) : null;
         const bagColor = outfit.bag ? outfit.bag.colorIdx : 0;
         const bagKey = bagP ? StoreService.getProductFitImage(bagP, bagColor) : '';
-        const validBag = (bagKey === 'coral' || bagKey === 'mint' || bagKey === 'sky') ? `assets/products/worn-bag-${bagKey}.png` : null;
+        const validBag = (bagKey === 'coral' || bagKey === 'mint' || bagKey === 'sky') ? `assets/products/worn-bag-${bagKey}.webp` : null;
         setSlotImage(document.getElementById('tryonSlotBag'), validBag);
 
         // Lớp Mũ Lưỡi Trai xoay cân đối & ôm trán bé tự nhiên (không che lông mày, không chới với đỉnh tóc)
@@ -423,7 +467,7 @@
         const list = studioFilteredProducts;
         if (list.length === 0) { stage.innerHTML = ''; return; }
 
-        const isMobile = window.innerWidth < 640;
+        const isMobile = cachedIsMobile;
         stage.innerHTML = list.map((p, idx) => {
             let offset = idx - studioActiveIndex;
             const half = Math.floor(list.length / 2);
@@ -444,11 +488,11 @@
 
             return `
                 <div onclick="selectStudioProductIndex(${idx})"
-                     class="carousel-3d-card pointer-events-auto cursor-pointer w-36 sm:w-44 rounded-3xl p-2.5 bg-white border-2 transition-all ${isActive ? 'border-[#B8966E] shadow-[0_24px_50px_-12px_rgba(0,0,0,0.36)]' : 'border-white shadow-xl hover:border-[#B8966E]/50'}"
+                     class="carousel-3d-card pointer-events-auto cursor-pointer w-36 sm:w-44 rounded-3xl p-2.5 bg-white border-2 ${isActive ? 'border-[#B8966E] shadow-[0_24px_50px_-12px_rgba(0,0,0,0.36)]' : 'border-white shadow-xl hover:border-[#B8966E]/50'}"
                      style="transform: translate(-50%, -50%) translate3d(${tx}px, ${isActive ? -6 : 10}px, ${tz}px) rotateY(${ry}deg) scale(${scale}); opacity: ${opacity}; z-index: ${20 - Math.abs(offset)};">
                     <div class="relative rounded-2xl overflow-hidden bg-[#FAF6F0] aspect-[4/4.1] mb-2 flex items-center justify-center border border-[#EAEAEA]">
-                        <img src="${imgSrc}" alt="${p.name}" class="w-full h-full object-contain p-1">
-                        <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-white/95 border border-[#EAEAEA] text-[9px] font-extrabold text-[#B8966E]">${getAgeShortTag(p.ageGroup)}</span>
+                        <img src="${imgSrc}" alt="${p.name}" width="480" height="593" decoding="async" class="w-full h-full object-contain p-1">
+                        <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-white/95 border border-[#EAEAEA] text-[9px] font-extrabold text-[#7A5B3A]">${getAgeShortTag(p.ageGroup)}</span>
                         ${isActive ? `<span class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-[#EB1751] text-white text-[9px] font-extrabold uppercase tracking-wider shadow">ĐANG THỬ</span>` : ''}
                     </div>
                     <div class="text-xs font-extrabold text-ink line-clamp-1 title-safe">${p.name}</div>
@@ -482,7 +526,7 @@
         const activeColor = colors[studioSelectedColorIndex] || colors[0];
 
         const thumb = document.getElementById('studioDockThumb');
-        if (thumb) thumb.src = StoreService.getProductImage(p, studioSelectedColorIndex);
+        if (thumb) thumb.src = StoreService.getProductThumb(p, studioSelectedColorIndex);
         if (document.getElementById('studioActiveName')) document.getElementById('studioActiveName').textContent = p.name;
         if (document.getElementById('studioActivePrice')) document.getElementById('studioActivePrice').textContent = formatCurrency(p.price);
         if (document.getElementById('studioActiveColorLabel')) document.getElementById('studioActiveColorLabel').textContent = `${activeColor.name} • ${p.ageLabel || getAgeText(p.ageGroup)}`;
@@ -491,7 +535,7 @@
         if (sizeBox) {
             sizeBox.innerHTML = (p.sizes || ['100']).map(sz => {
                 const active = sz === studioSelectedSize;
-                return `<button onclick="selectStudioSize('${sz}')" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold border transition-all ${active ? 'bg-[#B8966E] text-white border-[#B8966E]' : 'bg-white text-ink border-[#EAEAEA] hover:border-[#B8966E]'}">${sz}</button>`;
+                return `<button onclick="selectStudioSize('${sz}')" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold border ${active ? 'bg-[#8C6B47] text-white border-[#8C6B47]' : 'bg-white text-ink border-[#EAEAEA] hover:border-[#B8966E]'}">${sz}</button>`;
             }).join('');
         }
 
@@ -499,7 +543,7 @@
         if (colorBox) {
             colorBox.innerHTML = colors.map((c, idx) => {
                 const active = idx === studioSelectedColorIndex;
-                return `<button onclick="selectStudioColor(${idx})" title="${c.name}" class="w-5 h-5 rounded-full border-2 transition-transform ${active ? 'border-[#B8966E] scale-125 shadow' : 'border-white hover:scale-110'}" style="background-color:${c.hex};"></button>`;
+                return `<button onclick="selectStudioColor(${idx})" title="${c.name}" aria-label="Màu ${c.name}" class="w-5 h-5 rounded-full border-2 transition-transform ${active ? 'border-[#B8966E] scale-125 shadow' : 'border-white hover:scale-110'}" style="background-color:${c.hex};"></button>`;
             }).join('');
         }
     }
@@ -522,6 +566,7 @@
     }
 
     function applyProductToStudioAndScroll(productId, colorIdx = 0) {
+        ensureHomeInitialized();
         const p = StoreService.getProductById(productId);
         if (!p) return;
         window.location.hash = '#/';
@@ -572,7 +617,7 @@
                      class="rack-hanger-item flex-shrink-0 w-44 sm:w-52 cursor-pointer select-none pt-0 pb-2 flex flex-col items-center group"
                      style="transform-origin: 50% 4px;">
                     ${needsHookCord ? `<div class="w-[2px] h-10 bg-zinc-400 rounded-full relative flex items-end justify-center"><span class="w-2.5 h-2.5 rounded-full border-2 border-zinc-500 bg-white translate-y-1"></span></div>` : ''}
-                    <img id="rackImg-${p.id}" src="${imgSrc}" alt="${p.name}"
+                    <img id="rackImg-${p.id}" src="${imgSrc}" alt="${p.name}" width="480" height="593" loading="lazy" decoding="async"
                          class="w-full ${needsHookCord ? 'h-48 sm:h-56 p-3' : 'h-60 sm:h-68'} object-contain object-top transition-transform duration-300 ${isFocused ? 'scale-105 drop-shadow-[0_22px_28px_rgba(0,0,0,0.18)]' : 'opacity-85 group-hover:scale-105 drop-shadow-[0_12px_18px_rgba(0,0,0,0.12)]'}"
                          draggable="false">
                 </div>
@@ -621,7 +666,7 @@
         if (swBox) {
             swBox.innerHTML = colors.map((c, cIdx) => {
                 const active = cIdx === rackActiveColorIndex;
-                return `<button onclick="changeRackItemColor(${p.id}, ${cIdx})" title="${c.name}" class="w-6 h-6 rounded-full border-2 transition-transform ${active ? 'border-[#B8966E] scale-115 shadow' : 'border-[#EAEAEA] hover:scale-110'}" style="background-color:${c.hex};"></button>`;
+                return `<button onclick="changeRackItemColor(${p.id}, ${cIdx})" title="${c.name}" aria-label="Màu ${c.name}" class="w-6 h-6 rounded-full border-2 transition-transform ${active ? 'border-[#B8966E] scale-115 shadow' : 'border-[#EAEAEA] hover:scale-110'}" style="background-color:${c.hex};"></button>`;
             }).join('');
         }
     }
@@ -701,12 +746,12 @@
 
         document.getElementById('inspectorColorSwatches').innerHTML = colors.map((c, idx) => {
             const active = idx === inspectorColorIndex;
-            return `<button onclick="selectInspectorColor(${idx})" title="${c.name}" class="w-6 h-6 rounded-full border-2 transition-transform ${active ? 'border-[#B8966E] scale-120 shadow' : 'border-white hover:scale-110'}" style="background-color:${c.hex};"></button>`;
+            return `<button onclick="selectInspectorColor(${idx})" title="${c.name}" aria-label="Màu ${c.name}" class="w-6 h-6 rounded-full border-2 transition-transform ${active ? 'border-[#B8966E] scale-120 shadow' : 'border-white hover:scale-110'}" style="background-color:${c.hex};"></button>`;
         }).join('');
 
         document.getElementById('inspectorSizeButtons').innerHTML = (p.sizes || ['100']).map(sz => {
             const active = sz === inspectorSelectedSize;
-            return `<button onclick="selectInspectorSize('${sz}')" class="py-2 rounded-xl text-xs font-extrabold border transition-all ${active ? 'bg-[#B8966E] text-white border-[#B8966E]' : 'bg-[#FAF6F0] text-ink border-[#EAEAEA] hover:border-[#B8966E]'}">${sz}</button>`;
+            return `<button onclick="selectInspectorSize('${sz}')" class="py-2 rounded-xl text-xs font-extrabold border ${active ? 'bg-[#8C6B47] text-white border-[#8C6B47]' : 'bg-[#FAF6F0] text-ink border-[#EAEAEA] hover:border-[#B8966E]'}">${sz}</button>`;
         }).join('');
 
         const measEl = document.getElementById('inspectorSizeMeasure');
@@ -735,12 +780,12 @@
         if (!inspectorProduct) return;
         const btn = document.getElementById('inspectorAddBtn');
         const origHtml = btn.innerHTML;
-        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Đang thêm...</span>';
+        btn.innerHTML = `${svgIcon('spinner', 'animate-spin')}<span>Đang thêm...</span>`;
         btn.disabled = true;
 
         setTimeout(() => {
             addToCart(inspectorProduct.id, inspectorSelectedSize, 1, inspectorColorIndex);
-            btn.innerHTML = '<i class="fa-solid fa-check"></i><span>Đã thêm vào giỏ!</span>';
+            btn.innerHTML = `${svgIcon('check')}<span>Đã thêm vào giỏ!</span>`;
             setTimeout(() => { btn.innerHTML = origHtml; btn.disabled = false; }, 800);
         }, 300);
     }
@@ -764,36 +809,36 @@
         const defaultSize = p.selectedSize || (p.sizes && p.sizes[0]) || '100';
 
         const swatchesHtml = colors.map((c, idx) => `
-            <button onclick="selectCardColor(${p.id}, ${idx}, event)" title="${c.name}"
-                    class="w-3.5 h-3.5 rounded-full border transition-transform ${idx === cIdx ? 'border-[#B8966E] scale-125 shadow-sm ring-1 ring-[#B8966E]/40' : 'border-[#DCDCDC] hover:scale-110'}"
+            <button onclick="selectCardColor(${p.id}, ${idx}, event)" title="${c.name}" aria-label="Màu ${c.name}"
+                    class="w-4 h-4 rounded-full border transition-transform ${idx === cIdx ? 'border-[#8C6B47] scale-115 shadow-sm ring-1 ring-[#8C6B47]/40' : 'border-[#DCDCDC] hover:scale-110'}"
                     style="background-color:${c.hex};"></button>
         `).join('');
 
         return `
-            <div class="product-card bg-white border border-[#EAEAEA] rounded-2xl p-3 flex flex-col justify-between transition-all hover:border-[#B8966E]">
+            <div class="product-card bg-white border border-[#EAEAEA] rounded-2xl p-3 flex flex-col justify-between hover:border-[#B8966E]">
                 <div>
                     <div onclick="openGarmentInspectorModal(${p.id}, cardColorSelection[${p.id}] || 0)" class="relative rounded-xl overflow-hidden bg-[#FAF6F0] aspect-[4/4.2] mb-2.5 cursor-pointer group border border-[#F0F0F0]">
-                        <img id="cardImg-${p.id}" src="${imgSrc}" alt="${p.name}" class="w-full h-full object-contain p-1.5 transition-transform duration-300 group-hover:scale-105">
-                        <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-white/95 border border-[#E5E5E5] text-[10px] font-extrabold text-[#B8966E]">${getAgeShortTag(p.ageGroup)}</span>
-                        ${discount > 0 ? `<span class="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-[#EB1751] text-white text-[10px] font-extrabold shadow-sm">-${discount}%</span>` : ''}
+                        <img id="cardImg-${p.id}" src="${imgSrc}" alt="${p.name}" width="480" height="593" loading="lazy" decoding="async" class="w-full h-full object-contain p-1.5 transition-transform duration-300 group-hover:scale-105">
+                        <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-white/95 border border-[#E5E5E5] text-[10px] font-extrabold text-[#7A5B3A]">${getAgeShortTag(p.ageGroup)}</span>
+                        ${discount > 0 ? `<span class="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-[#C81144] text-white text-[10px] font-extrabold shadow-sm">-${discount}%</span>` : ''}
                     </div>
                     <div class="flex items-center justify-between text-[10px] text-muted font-bold mb-1">
                         <span>${getGenderBadge(p.gender)}</span>
-                        <div class="flex items-center gap-1">${swatchesHtml}</div>
+                        <div class="flex items-center gap-1.5">${swatchesHtml}</div>
                     </div>
-                    <a href="#/product/${p.id}" class="font-bold text-xs sm:text-[13px] text-ink hover:text-[#B8966E] transition-colors line-clamp-2 title-safe block leading-snug min-h-[2.4em]">${p.name}</a>
+                    <a href="#/product/${p.id}" class="font-bold text-xs sm:text-[13px] text-ink hover:text-[#7A5B3A] line-clamp-2 title-safe block leading-snug min-h-[2.4em]">${p.name}</a>
                 </div>
 
                 <div class="pt-2.5 mt-2 border-t border-[#F2F2F2] space-y-2">
                     <div class="flex items-baseline gap-2">
-                        <span class="text-sm sm:text-[15px] font-black text-[#EB1751]">${formatCurrency(p.price)}</span>
-                        ${p.originalPrice ? `<span class="text-[11px] text-[#929292] line-through">${formatCurrency(p.originalPrice)}</span>` : ''}
+                        <span class="text-sm sm:text-[15px] font-black text-[#C81144]">${formatCurrency(p.price)}</span>
+                        ${p.originalPrice ? `<span class="text-[11px] text-[#595959] line-through">${formatCurrency(p.originalPrice)}</span>` : ''}
                     </div>
                     <div class="grid grid-cols-2 gap-1.5">
-                        <button onclick="applyProductToStudioAndScroll(${p.id}, cardColorSelection[${p.id}] || 0)" class="py-1.5 rounded-lg border border-[#B8966E]/50 text-[#B8966E] hover:bg-[#B8966E] hover:text-white text-[11px] font-bold transition-colors">
+                        <button onclick="applyProductToStudioAndScroll(${p.id}, cardColorSelection[${p.id}] || 0)" class="py-1.5 rounded-lg border border-[#8C6B47]/60 text-[#7A5B3A] hover:bg-[#8C6B47] hover:text-white text-[11px] font-bold">
                             Thử Lên Bé
                         </button>
-                        <button onclick="addToCart(${p.id}, '${defaultSize}', 1, cardColorSelection[${p.id}] || 0)" class="py-1.5 rounded-lg bg-[#B8966E] hover:bg-[#9E7C55] text-white text-[11px] font-extrabold transition-colors">
+                        <button onclick="addToCart(${p.id}, '${defaultSize}', 1, cardColorSelection[${p.id}] || 0)" class="py-1.5 rounded-lg bg-[#8C6B47] hover:bg-[#7A5B3A] text-white text-[11px] font-extrabold">
                             + Giỏ
                         </button>
                     </div>
@@ -932,18 +977,56 @@
             link.classList.toggle('text-[#B8966E]', active);
         });
 
-        if (!mainRoute || mainRoute === 'home') document.getElementById('view-home')?.classList.remove('hidden');
-        else if (mainRoute === 'shop') { document.getElementById('view-shop')?.classList.remove('hidden'); setShopCategory(parts[1] || 'all', false); }
-        else if (mainRoute === 'product') { document.getElementById('view-product-detail')?.classList.remove('hidden'); if (parts[1]) renderProductDetailPage(parts[1]); else window.location.hash = '#/shop'; }
-        else if (mainRoute === 'blog') {
-            if (parts[1]) { document.getElementById('view-article-detail')?.classList.remove('hidden'); renderArticleDetailPage(parts[1]); }
-            else { document.getElementById('view-blog')?.classList.remove('hidden'); renderBlogPage('all'); }
-        } else if (mainRoute === 'cart') { document.getElementById('view-cart')?.classList.remove('hidden'); updateFullCartUI(); }
-        else if (mainRoute === 'checkout') { document.getElementById('view-checkout')?.classList.remove('hidden'); renderFullCheckoutUI(); }
-        else if (mainRoute === 'tracking') document.getElementById('view-tracking')?.classList.remove('hidden');
-        else document.getElementById('view-home')?.classList.remove('hidden');
+        if (!mainRoute || mainRoute === 'home') {
+            document.getElementById('view-home')?.classList.remove('hidden');
+            ensureHomeInitialized();
+            updatePageMeta(
+                'Kh_DTS Kids | Thời Trang Trẻ Em 1–6 Tuổi • Thử Đồ 3D Trực Tiếp & Giá Treo',
+                'Kh_DTS Kids - Thời trang trẻ em 1–6 tuổi tại Hải Hậu, Nam Định. Thử đồ 3D trực tiếp theo độ tuổi 1–2T, 3–4T, 5–6T, cotton an toàn, đổi size 7 ngày.'
+            );
+        } else if (mainRoute === 'shop') {
+            document.getElementById('view-shop')?.classList.remove('hidden');
+            setShopCategory(parts[1] || 'all', false);
+            updatePageMeta(
+                'Tủ Đồ Trẻ Em 1–6 Tuổi | Kh_DTS Kids',
+                'Xem tất cả quần áo, giày dép, phụ kiện cho bé 1–6 tuổi (73–120) tại Kh_DTS Kids. Lọc theo độ tuổi, kích cỡ, giới tính và thử đồ trực tiếp.'
+            );
+        } else if (mainRoute === 'product') {
+            document.getElementById('view-product-detail')?.classList.remove('hidden');
+            if (parts[1]) renderProductDetailPage(parts[1]);
+            else window.location.hash = '#/shop';
+        } else if (mainRoute === 'blog') {
+            if (parts[1]) {
+                document.getElementById('view-article-detail')?.classList.remove('hidden');
+                renderArticleDetailPage(parts[1]);
+            } else {
+                document.getElementById('view-blog')?.classList.remove('hidden');
+                renderBlogPage('all');
+                updatePageMeta(
+                    'Cẩm Nang Mẹ & Bé 1–6 Tuổi | Kh_DTS Kids',
+                    'Hướng dẫn chọn size quần áo trẻ em 1–6 tuổi, cách phối đồ cotton, chọn giày và bảo quản trang phục bé bền đẹp.'
+                );
+            }
+        } else if (mainRoute === 'cart') {
+            document.getElementById('view-cart')?.classList.remove('hidden');
+            updateFullCartUI();
+            updatePageMeta('Giỏ Hàng Của Bé | Kh_DTS Kids');
+        } else if (mainRoute === 'checkout') {
+            document.getElementById('view-checkout')?.classList.remove('hidden');
+            renderFullCheckoutUI();
+            updatePageMeta('Thanh Toán Đơn Hàng | Kh_DTS Kids');
+        } else if (mainRoute === 'tracking') {
+            document.getElementById('view-tracking')?.classList.remove('hidden');
+            updatePageMeta('Tra Cứu Đơn Hàng | Kh_DTS Kids');
+        } else {
+            document.getElementById('view-home')?.classList.remove('hidden');
+            ensureHomeInitialized();
+        }
 
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (hasRoutedOnce && window.scrollY > 0) {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        hasRoutedOnce = true;
     }
 
     function setShopCategory(cat, updateHash = true) {
@@ -1001,6 +1084,7 @@
         currentPdpColorIndex = cardColorSelection[p.id] || 0;
         currentPdpSelectedSize = p.selectedSize || (p.sizes && p.sizes[0]) || '100';
         currentPdpQuantity = 1;
+        updatePageMeta(`${p.name} | Kh_DTS Kids`, p.desc || `${p.name} - Thời trang trẻ em Kh_DTS Kids`);
 
         document.getElementById('pdpBreadcrumbName').textContent = p.name;
         document.getElementById('pdpTag').textContent = `${p.ageLabel || getAgeText(p.ageGroup)} • ${getGenderBadge(p.gender)}`;
@@ -1035,17 +1119,18 @@
         const p = currentPdpProduct;
         const sw = document.getElementById('pdpPhotoSwitchers');
         if (!p || !sw) return;
-        const frontSrc = StoreService.getProductImage(p, currentPdpColorIndex);
-        const backSrc = StoreService.getProductBackImage(p, currentPdpColorIndex);
+        const frontSrc = StoreService.getProductThumb(p, currentPdpColorIndex);
+        const backRaw = StoreService.getProductBackImage(p, currentPdpColorIndex);
+        const backThumb = backRaw && /^assets\/products\/p\d+-[^/]+\.webp$/i.test(backRaw) ? backRaw.replace(/\.webp$/i, '-thumb.webp') : backRaw;
         const thumbs = [
             { label: 'Mặt trước', src: frontSrc, side: 'front' },
-            backSrc ? { label: 'Mặt sau', src: backSrc, side: 'back' } : null,
+            backRaw ? { label: 'Mặt sau', src: backThumb, side: 'back' } : null,
             p.modelImage ? { label: 'Bé mẫu mặc', src: p.modelImage, isModel: true } : null
         ].filter(Boolean);
         sw.innerHTML = thumbs.map(t => `
             <button onclick="${t.isModel ? `showPdpModelPhoto('${t.src}')` : `showPdpGarmentSide('${t.side}')`}"
-                    class="flex flex-col items-center gap-1 p-1.5 rounded-2xl border border-[#EAEAEA] hover:border-[#B8966E] bg-white transition-all">
-                <img src="${t.src}" class="w-14 h-16 object-contain rounded-xl">
+                    class="flex flex-col items-center gap-1 p-1.5 rounded-2xl border border-[#EAEAEA] hover:border-[#B8966E] bg-white">
+                <img src="${t.src}" alt="${p.name} - ${t.label}" width="128" height="158" decoding="async" class="w-14 h-16 object-contain rounded-xl">
                 <span class="text-[10px] font-bold text-ink">${t.label}</span>
             </button>
         `).join('');
@@ -1059,15 +1144,15 @@
         document.getElementById('pdpSelectedColorName').textContent = activeColor.name;
 
         document.getElementById('pdpColorSwatches').innerHTML = colors.map((c, idx) => `
-            <button onclick="selectPdpColor(${idx})" title="${c.name}"
-                    class="w-8 h-8 rounded-full border-2 transition-transform ${idx === currentPdpColorIndex ? 'border-[#B8966E] scale-115 shadow' : 'border-[#EAEAEA]'}"
+            <button onclick="selectPdpColor(${idx})" title="${c.name}" aria-label="Màu ${c.name}"
+                    class="w-8 h-8 rounded-full border-2 transition-transform ${idx === currentPdpColorIndex ? 'border-[#8C6B47] scale-115 shadow' : 'border-[#EAEAEA]'}"
                     style="background-color:${c.hex};"></button>
         `).join('');
 
         document.getElementById('pdpSizesContainer').innerHTML = (p.sizes || ['100']).map(sz => {
             const stock = p.inventory && p.inventory[sz] !== undefined ? p.inventory[sz] : 10;
             const active = sz === currentPdpSelectedSize;
-            return `<button onclick="selectPdpSize('${sz}', ${stock})" class="px-4 py-2 rounded-xl text-xs font-bold border transition-all ${active ? 'bg-[#B8966E] text-white border-[#B8966E]' : 'bg-[#FAF6F0] text-ink border-[#EAEAEA] hover:border-[#B8966E]'}">${sz} <span class="opacity-65 text-[10px]">(${stock})</span></button>`;
+            return `<button onclick="selectPdpSize('${sz}', ${stock})" class="px-4 py-2 rounded-xl text-xs font-bold border ${active ? 'bg-[#8C6B47] text-white border-[#8C6B47]' : 'bg-[#FAF6F0] text-ink border-[#EAEAEA] hover:border-[#B8966E]'}">${sz} <span class="opacity-75 text-[10px]">(${stock})</span></button>`;
         }).join('');
     }
 
@@ -1113,20 +1198,20 @@
     // BLOG
     function renderBlogPage(catId = 'all') {
         const catBox = document.getElementById('blogCatFilterContainer');
-        if (catBox) catBox.innerHTML = (storeData.blogCategories || []).map(c => `<button onclick="renderBlogPage('${c.id}')" class="px-4 py-2 rounded-full text-xs font-bold border ${c.id === catId ? 'bg-[#B8966E] text-white border-[#B8966E]' : 'bg-white text-ink border-[#EAEAEA]'}">${c.name}</button>`).join('');
+        if (catBox) catBox.innerHTML = (storeData.blogCategories || []).map(c => `<button onclick="renderBlogPage('${c.id}')" class="px-4 py-2 rounded-full text-xs font-bold border ${c.id === catId ? 'bg-[#8C6B47] text-white border-[#8C6B47]' : 'bg-white text-ink border-[#EAEAEA]'}">${c.name}</button>`).join('');
         const grid = document.getElementById('blogGridContainer');
         if (!grid) return;
         const articles = (storeData.articles || []).filter(a => catId === 'all' || a.category === catId);
-        grid.innerHTML = articles.map(a => `
-            <a href="#/blog/${a.id}" class="bg-white border border-[#EAEAEA] rounded-2xl overflow-hidden hover:border-[#B8966E] transition-all flex flex-col justify-between">
-                ${a.image ? `<img src="${a.image}" alt="${a.title}" class="w-full h-48 object-cover object-top">` : ''}
+        grid.innerHTML = articles.map((a, idx) => `
+            <a href="#/blog/${a.id}" class="bg-white border border-[#EAEAEA] rounded-2xl overflow-hidden hover:border-[#B8966E] flex flex-col justify-between">
+                ${a.image ? `<img src="${a.image}" alt="${a.title}" width="480" height="304" ${idx > 2 ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async" class="w-full h-48 object-cover object-top">` : ''}
                 <div class="p-5 flex-1 flex flex-col justify-between space-y-3">
                     <div>
-                        <span class="text-[10px] font-extrabold uppercase tracking-widest text-[#B8966E]">${a.categoryLabel || a.categoryName || 'Cẩm nang'}</span>
-                        <h3 class="font-display font-bold text-base text-ink mt-1 title-safe">${a.title}</h3>
+                        <span class="text-[10px] font-extrabold uppercase tracking-widest text-[#7A5B3A]">${a.categoryLabel || a.categoryName || 'Cẩm nang'}</span>
+                        <h2 class="font-display font-bold text-base text-ink mt-1 title-safe">${a.title}</h2>
                         <p class="text-xs text-muted mt-1.5 line-clamp-3">${a.excerpt}</p>
                     </div>
-                    <div class="text-[11px] font-bold text-ink/70 flex justify-between pt-3 border-t border-[#EAEAEA]"><span>${a.date}</span><span class="text-[#EB1751]">Đọc tiếp →</span></div>
+                    <div class="text-[11px] font-bold text-ink/80 flex justify-between pt-3 border-t border-[#EAEAEA]"><span>${a.date}</span><span class="text-[#C81144]">Đọc tiếp →</span></div>
                 </div>
             </a>
         `).join('');
@@ -1135,7 +1220,8 @@
         const article = StoreService.getArticleById(idOrSlug) || StoreService.getArticleBySlug(idOrSlug);
         const box = document.getElementById('articleDetailBody');
         if (!article || !box) return;
-        box.innerHTML = `<span class="text-xs font-extrabold uppercase tracking-widest text-[#B8966E]">${article.categoryLabel || article.categoryName || 'Cẩm nang'}</span><h1 class="font-display text-2xl sm:text-3xl font-extrabold text-ink mt-2 mb-3 title-safe">${article.title}</h1><div class="text-xs text-muted mb-6 pb-4 border-b border-[#EAEAEA]">${article.author} • ${article.date}</div><div class="text-sm text-ink/85 leading-relaxed">${article.content}</div>`;
+        updatePageMeta(`${article.title} | Kh_DTS Kids`, article.excerpt);
+        box.innerHTML = `<span class="text-xs font-extrabold uppercase tracking-widest text-[#7A5B3A]">${article.categoryLabel || article.categoryName || 'Cẩm nang'}</span><h1 class="font-display text-2xl sm:text-3xl font-extrabold text-ink mt-2 mb-3 title-safe">${article.title}</h1><div class="text-xs text-muted mb-6 pb-4 border-b border-[#EAEAEA]">${article.author} • ${article.date}</div><div class="text-sm text-ink/85 leading-relaxed">${article.content}</div>`;
     }
 
     // CART & CHECKOUT & TRACKING
@@ -1172,7 +1258,7 @@
         if (list) {
             list.innerHTML = cart.length === 0 ? '<div class="text-center py-12 text-xs text-muted">Giỏ hàng của bé đang trống.</div>' : cart.map((i, idx) => `
                 <div class="flex items-center gap-3 p-3 rounded-2xl bg-[#FAF6F0] border border-[#EAEAEA] text-xs">
-                    <img src="${i.image}" class="w-14 h-16 object-contain bg-white rounded-xl p-0.5">
+                    <img src="${i.image}" alt="${i.name}" width="56" height="64" loading="lazy" decoding="async" class="w-14 h-16 object-contain bg-white rounded-xl p-0.5">
                     <div class="flex-1 min-w-0">
                         <strong class="block text-ink line-clamp-1">${i.name}</strong>
                         <span class="text-muted text-[11px]">Size ${i.size}${i.colorName ? ' • ' + i.colorName : ''}</span>
@@ -1209,7 +1295,7 @@
         if (bar) bar.innerHTML = totalQty >= 2 ? 'Bạn đã được <strong>MIỄN PHÍ VẬN CHUYỂN</strong> toàn quốc!' : `Mua thêm <strong>${2 - totalQty} sản phẩm</strong> nữa để được Freeship toàn quốc!`;
         list.innerHTML = cart.length === 0 ? `<div class="text-center py-10 text-xs text-muted space-y-3"><p>Giỏ hàng trống.</p><a href="#/" class="inline-block px-5 py-2.5 rounded-full bg-[#B8966E] text-white font-bold uppercase">Quay về Trang Chủ</a></div>` : cart.map((i, idx) => `
             <div class="flex items-center gap-4 p-3 rounded-2xl bg-[#FAF6F0] border border-[#EAEAEA] text-xs">
-                <img src="${i.image}" class="w-16 h-18 object-contain bg-white rounded-xl p-0.5">
+                <img src="${i.image}" alt="${i.name}" width="64" height="72" loading="lazy" decoding="async" class="w-16 h-18 object-contain bg-white rounded-xl p-0.5">
                 <div class="flex-1 min-w-0">
                     <strong class="block text-sm text-ink line-clamp-1">${i.name}</strong>
                     <span class="text-muted">Size ${i.size}${i.colorName ? ' • ' + i.colorName : ''}</span>
@@ -1241,7 +1327,7 @@
 
     function renderFullCheckoutUI() {
         if (cart.length === 0) { showToast('Giỏ hàng đang trống!'); window.location.hash = '#/shop'; return; }
-        document.getElementById('chkItemsSummaryList').innerHTML = cart.map(i => `<div class="flex items-center gap-3 p-2.5 rounded-xl bg-[#FAF6F0] text-xs"><img src="${i.image}" class="w-11 h-12 object-contain bg-white rounded-lg p-0.5"><div class="flex-1 min-w-0"><strong class="block text-ink line-clamp-1">${i.name}</strong><span class="text-muted text-[11px]">Size ${i.size}${i.colorName ? ' • ' + i.colorName : ''} • SL: ${i.quantity}</span></div><strong class="text-ink">${formatCurrency(i.price * i.quantity)}</strong></div>`).join('');
+        document.getElementById('chkItemsSummaryList').innerHTML = cart.map(i => `<div class="flex items-center gap-3 p-2.5 rounded-xl bg-[#FAF6F0] text-xs"><img src="${i.image}" alt="${i.name}" width="44" height="48" loading="lazy" decoding="async" class="w-11 h-12 object-contain bg-white rounded-lg p-0.5"><div class="flex-1 min-w-0"><strong class="block text-ink line-clamp-1">${i.name}</strong><span class="text-muted text-[11px]">Size ${i.size}${i.colorName ? ' • ' + i.colorName : ''} • SL: ${i.quantity}</span></div><strong class="text-ink">${formatCurrency(i.price * i.quantity)}</strong></div>`).join('');
         const { subtotal, shippingFee, discount, finalTotal } = calculateTotals();
         document.getElementById('chkSubtotalText').textContent = formatCurrency(subtotal);
         document.getElementById('chkShippingText').textContent = shippingFee === 0 ? 'MIỄN PHÍ' : formatCurrency(shippingFee);
@@ -1317,7 +1403,7 @@
         div.className = role === 'user' ? 'flex justify-end' : 'flex items-start gap-2';
         div.innerHTML = role === 'user'
             ? `<div class="bg-[#B8966E] text-white rounded-2xl rounded-tr-sm px-3 py-2 max-w-[82%] shadow-sm">${htmlText}</div>`
-            : `<span class="w-6 h-6 rounded-full bg-[#F7F0E6] text-[#B8966E] flex items-center justify-center flex-shrink-0 text-xs"><i class="fa-solid fa-robot"></i></span><div class="bg-white border border-[#EAEAEA] rounded-2xl rounded-tl-sm px-3 py-2 text-ink leading-relaxed max-w-[85%] shadow-sm">${htmlText}</div>`;
+            : `<span class="w-6 h-6 rounded-full bg-[#F7F0E6] text-[#7A5B3A] flex items-center justify-center flex-shrink-0 text-xs">${svgIcon('robot')}</span><div class="bg-white border border-[#EAEAEA] rounded-2xl rounded-tl-sm px-3 py-2 text-ink leading-relaxed max-w-[85%] shadow-sm">${htmlText}</div>`;
         box.appendChild(div);
         box.scrollTop = box.scrollHeight;
     }

@@ -100,7 +100,7 @@
             tagline: "Thời Trang Trẻ Em 1–6 Tuổi | Hải Hậu, Nam Định",
             logoUrl: "assets/logo.webp",
             studioBg: "assets/products/full-p1-sky.webp",
-            hotline: "Chưa cập nhật (Vào Admin)",
+            hotline: "Tư vấn Zalo 24/7",
             address: "Thị trấn Yên Định, huyện Hải Hậu, tỉnh Nam Định",
             openHours: "08:30 – 21:30 (Mở cửa tất cả các ngày trong tuần)",
             topBanner: {
@@ -183,11 +183,36 @@
                 category: "tips",
                 categoryLabel: "Chọn Size",
                 image: "assets/products/full-p1-sky.webp",
-                date: "11/12/2026",
-                readTime: "3 phút đọc",
+                thumb: "assets/products/p1-front-sky-thumb.webp",
+                date: "14/12/2026",
+                readTime: "4 phút đọc",
                 author: "Kh_DTS Kids Studio",
                 excerpt: "Bảng size chuẩn tách riêng 3 giai đoạn: Bé tập đi 1–2T (Size 73–80), Bé mầm non 3–4T (90–100) và Mẫu giáo lớn 5–6T (110–120).",
-                content: "<p class='mb-4'>Kh_DTS chia riêng mẫu thiết kế cho từng độ tuổi: bé 1–2 tuổi ưu tiên cotton mềm êm bụng; bé 3–4 tuổi form năng động đi lớp; bé 5–6 tuổi chuẩn dáng thể thao.</p>",
+                content: `
+<p class="mb-4"><strong>Cách chọn size quần áo cho bé 1–6 tuổi</strong> chuẩn xác nhất là đối chiếu đồng thời <strong>cân nặng (kg)</strong> và <strong>chiều cao (cm)</strong> của trẻ theo dải Size 73–120. Tại Kh_DTS Kids (Hải Hậu, Nam Định), mỗi độ tuổi được cắt may theo một phom dáng riêng để bé mặc vừa vặn khi tập đi, đi lớp mầm non hay vận động ngoài trời.</p>
+<h2 id="nguyen-tac-chon-size-1-6-tuoi" class="font-display text-lg font-extrabold text-[#1B050B] mt-5 mb-2">1. Bé 1–6 tuổi mặc size quần áo nào là chuẩn?</h2>
+<p class="mb-4">Quần áo trẻ em từ 1 đến 6 tuổi được chia thành 3 nhóm kích cỡ tiêu chuẩn: Size 73–80 dành cho bé tập đi 1–2 tuổi (7,5–11,5kg), Size 90–100 cho bé mầm non 3–4 tuổi (11–17kg) và Size 110–120 cho bé mẫu giáo lớn 5–6 tuổi (17–24kg). Nếu bé có vòng bụng tròn hoặc ở ngưỡng giao size, ba mẹ nên ưu tiên tăng thêm 1 size.</p>
+<h2 id="bang-size-quan-ao-tre-em-73-120" class="font-display text-lg font-extrabold text-[#1B050B] mt-5 mb-2">2. Bảng size quần áo trẻ em 1–6 tuổi (Size 73–120) chi tiết</h2>
+<div class="overflow-x-auto mb-4">
+  <table class="w-full text-xs border border-gray-200 rounded-xl overflow-hidden">
+    <thead class="bg-[#F7F0E6] text-[#1B050B] font-extrabold">
+      <tr><th class="p-2.5 text-left">Size</th><th class="p-2.5 text-left">Độ tuổi</th><th class="p-2.5 text-left">Chiều cao</th><th class="p-2.5 text-left">Cân nặng</th><th class="p-2.5 text-left">Sản phẩm gợi ý</th></tr>
+    </thead>
+    <tbody class="divide-y divide-gray-100">
+      <tr><td class="p-2.5 font-bold">73 – 80</td><td class="p-2.5">1–2 Tuổi</td><td class="p-2.5">73–85 cm</td><td class="p-2.5">7,5–11,5 kg</td><td class="p-2.5"><a href="#/product/101" class="text-[#8C6B47] font-bold underline">Áo Sunny Bear Baby</a>, <a href="#/product/103" class="text-[#8C6B47] font-bold underline">Short Tiny Play</a></td></tr>
+      <tr class="bg-[#FAFAFA]"><td class="p-2.5 font-bold">90 – 100</td><td class="p-2.5">3–4 Tuổi</td><td class="p-2.5">86–105 cm</td><td class="p-2.5">11–17 kg</td><td class="p-2.5"><a href="#/product/1" class="text-[#8C6B47] font-bold underline">Áo Sunny Bear 26</a>, <a href="#/product/5" class="text-[#8C6B47] font-bold underline">Chân Váy Little Star</a></td></tr>
+      <tr><td class="p-2.5 font-bold">110 – 120</td><td class="p-2.5">5–6 Tuổi</td><td class="p-2.5">106–125 cm</td><td class="p-2.5">17–24 kg</td><td class="p-2.5"><a href="#/product/3" class="text-[#8C6B47] font-bold underline">Polo Junior Club 26</a>, <a href="#/product/6" class="text-[#8C6B47] font-bold underline">Hoodie Bear Hug</a></td></tr>
+    </tbody>
+  </table>
+</div>
+<h2 id="quy-trinh-do-size-tai-nha" class="font-display text-lg font-extrabold text-[#1B050B] mt-5 mb-2">3. Quy trình 3 bước đo số đo cho bé tại nhà</h2>
+<ol class="list-decimal pl-5 space-y-1.5 mb-4">
+  <li><strong>Bước 1 — Đo chiều cao đứng:</strong> Cho bé đứng thẳng sát tường, đo từ gót chân đến đỉnh đầu (hoặc đo nằm với bé 12–18 tháng).</li>
+  <li><strong>Bước 2 — Cân nặng buổi sáng:</strong> Ghi nhận cân nặng khi bé mặc đồ mỏng, không tính áo khoác dày.</li>
+  <li><strong>Bước 3 — Kiểm tra nhanh bằng công cụ:</strong> Nhập số đo vào <a href="#/" onclick="scrollToSection('size-guide')" class="text-[#C81144] font-bold underline">Máy tính Size Kh_DTS Kids</a> để hệ thống đề xuất size chính xác kèm sản phẩm phù hợp và đổi size miễn phí trong 7 ngày.</li>
+</ol>
+<p class="text-xs text-[#595959]">Tham khảo thêm tiêu chuẩn an toàn trang phục trẻ nhỏ từ <a href="https://www.healthychildren.org/" target="_blank" rel="noopener noreferrer" class="underline text-[#7A5B3A]">Học viện Nhi khoa Hoa Kỳ (HealthyChildren.org)</a> để chọn quần áo thoáng khí, không chi tiết rườm rà gây vướng cho bé.</p>
+                `,
                 relatedProductIds: [101, 1, 3, 6]
             },
             {
@@ -197,11 +222,24 @@
                 category: "mix-match",
                 categoryLabel: "Phối Đồ",
                 image: "assets/products/full-p2-pink.webp",
-                date: "10/12/2026",
+                thumb: "assets/products/p2-front-thumb.webp",
+                date: "13/12/2026",
                 readTime: "4 phút đọc",
                 author: "Kh_DTS Kids Studio",
                 excerpt: "Thử trực tiếp combo áo cotton, chân váy xếp ly, giày sneaker quai dán và balo mini ngay trên phòng thử đồ 3D.",
-                content: "<p class='mb-4'>Ba mẹ chỉ cần chọn nhóm tuổi rồi bấm thử trực tiếp từng món đồ lên người bé trong phòng Studio Kh_DTS để xem độ hợp màu trước khi đặt hàng.</p>",
+                content: `
+<p class="mb-4"><strong>Phối đồ cotton đi học cho bé 1–6 tuổi</strong> cần cân bằng giữa sự thoải mái vận động suốt 8 tiếng ở lớp và tính thẩm mỹ gọn gàng. Tại Kh_DTS Kids, ba mẹ có thể ghép thử trực tiếp áo, quần short, chân váy, giày và balo lên người mẫu bé trên Phòng Thử Đồ 3D trước khi đặt mua.</p>
+<h2 id="nguyen-tac-phoi-do-mam-non" class="font-display text-lg font-extrabold text-[#1B050B] mt-5 mb-2">1. Phối đồ đi học mầm non cần ưu tiên tiêu chí nào?</h2>
+<p class="mb-4">Trang phục đi học mầm non cho bé 1–6 tuổi nên ưu tiên chất liệu cotton 100% thấm hút mồ hôi, cạp quần chun dây rút dễ kéo khi đi vệ sinh và giày hai quai dán để bé tự mang. Chân váy bé gái nên có sẵn quần bảo hộ cotton bên trong giúp bé chạy nhảy tự tin.</p>
+<h2 id="combo-phoi-do-theo-do-tuoi" class="font-display text-lg font-extrabold text-[#1B050B] mt-5 mb-2">2. 3 Combo phối đồ chuẩn form theo từng độ tuổi</h2>
+<ul class="list-disc pl-5 space-y-2 mb-4">
+  <li><strong>Bé Tập Đi (1–2 Tuổi):</strong> Kết hợp <a href="#/product/101" class="text-[#8C6B47] font-bold underline">Áo Thun Sunny Bear Baby</a> + <a href="#/product/103" class="text-[#8C6B47] font-bold underline">Quần Short Chun Đũng Rộng</a> + <a href="#/product/104" class="text-[#8C6B47] font-bold underline">Giày Tập Đi First Step</a> (tổng chỉ từ 357.000đ, được Freeship toàn quốc từ 2 món).</li>
+  <li><strong>Bé Gái Mầm Non (3–4 Tuổi):</strong> Phối <a href="#/product/2" class="text-[#8C6B47] font-bold underline">Áo Tay Bồng Daisy Pastel</a> + <a href="#/product/5" class="text-[#8C6B47] font-bold underline">Chân Váy Xếp Ly Little Star</a> + <a href="#/product/9" class="text-[#8C6B47] font-bold underline">Balo Mini Pocket Bear 220g</a> đựng vừa 2 bộ đồ thay và bình sữa.</li>
+  <li><strong>Bé Trai Mẫu Giáo Lớn (5–6 Tuổi):</strong> Mix <a href="#/product/3" class="text-[#8C6B47] font-bold underline">Áo Polo Junior Club 26</a> + <a href="#/product/4" class="text-[#8C6B47] font-bold underline">Short Kaki Dây Rút</a> + <a href="#/product/7" class="text-[#8C6B47] font-bold underline">Sneaker Explorer Run</a> và <a href="#/product/8" class="text-[#8C6B47] font-bold underline">Mũ Lưỡi Trai Gấu</a> khi đi dã ngoại.</li>
+</ul>
+<h2 id="thu-do-3d-khdts" class="font-display text-lg font-extrabold text-[#1B050B] mt-5 mb-2">3. Cách thử đồ 3D trực tiếp tại Kh_DTS Kids</h2>
+<p class="mb-4">Ba mẹ vào <a href="#/" class="text-[#C81144] font-bold underline">Phòng Thử Đồ 3D Trang Chủ</a>, chọn độ tuổi 1–2T, 3–4T hoặc 5–6T, bấm đổi màu quần/váy/giày/balo để xem tổng thể màu sắc hài hòa trước khi thêm vào giỏ hàng.</p>
+                `,
                 relatedProductIds: [2, 4, 5, 9]
             },
             {
@@ -211,11 +249,32 @@
                 category: "tips",
                 categoryLabel: "Giày & Phụ Kiện",
                 image: "assets/products/p7-front.webp",
-                date: "09/12/2026",
+                thumb: "assets/products/p7-front-thumb.webp",
+                date: "12/12/2026",
                 readTime: "3 phút đọc",
                 author: "Kh_DTS Kids Studio",
                 excerpt: "Đo chiều dài bàn chân cộng thêm 0.8cm để chọn chuẩn size giày 19–22 (1–2T) hay 25–28 (5–6T) giúp bé chạy nhảy thoải mái.",
-                content: "<p class='mb-4'>Dòng Soft Step & Explorer Run tại Kh_DTS sử dụng 2 quai dán tiện lợi để bé 2–6 tuổi tự xỏ giày đi lớp mỗi sáng.</p>",
+                content: `
+<p class="mb-4"><strong>Chọn giày tập đi và sneaker cho bé 1–6 tuổi</strong> đúng kích cỡ giúp bảo vệ cấu trúc vòm bàn chân đang phát triển và hạn chế vấp ngã. Công thức vàng cho ba mẹ là đo chiều dài lòng bàn chân bé vào buổi chiều tối rồi cộng thêm <strong>0,8 cm đến 1,0 cm</strong> để chọn size giày phù hợp.</p>
+<h2 id="tieu-chuan-giay-tap-di-an-toan" class="font-display text-lg font-extrabold text-[#1B050B] mt-5 mb-2">1. Giày tập đi cho bé 1–2 tuổi cần đáp ứng tiêu chuẩn gì?</h2>
+<p class="mb-4">Giày tập đi chuẩn cho bé 1–2 tuổi phải có trọng lượng siêu nhẹ (khoảng 95g/chiếc như dòng First Step Baby), đế cao su dẻo uốn cong tự nhiên theo phần mũi chân, gót định hình vừa phải và 2 quai dán mở rộng để không ép mu bàn chân mũm mĩm của bé.</p>
+<h2 id="bang-quy-doi-size-giay-tre-em" class="font-display text-lg font-extrabold text-[#1B050B] mt-5 mb-2">2. Bảng quy đổi chiều dài chân sang size giày bé 1–6 tuổi</h2>
+<div class="overflow-x-auto mb-4">
+  <table class="w-full text-xs border border-gray-200 rounded-xl overflow-hidden">
+    <thead class="bg-[#F7F0E6] text-[#1B050B] font-extrabold">
+      <tr><th class="p-2.5 text-left">Size giày</th><th class="p-2.5 text-left">Lòng giày (cm)</th><th class="p-2.5 text-left">Độ tuổi &amp; Cân nặng</th><th class="p-2.5 text-left">Dòng giày Kh_DTS</th></tr>
+    </thead>
+    <tbody class="divide-y divide-gray-100">
+      <tr><td class="p-2.5 font-bold">19 – 20</td><td class="p-2.5">11,5 – 12,2 cm</td><td class="p-2.5">12–16 tháng (8–10kg)</td><td class="p-2.5"><a href="#/product/104" class="text-[#8C6B47] font-bold underline">Giày Tập Đi First Step Baby</a></td></tr>
+      <tr class="bg-[#FAFAFA]"><td class="p-2.5 font-bold">21 – 22</td><td class="p-2.5">12,8 – 13,5 cm</td><td class="p-2.5">16–24 tháng (10–12kg)</td><td class="p-2.5"><a href="#/product/104" class="text-[#8C6B47] font-bold underline">Giày Tập Đi First Step Baby</a></td></tr>
+      <tr><td class="p-2.5 font-bold">25 – 26</td><td class="p-2.5">15,2 – 15,8 cm</td><td class="p-2.5">4,5–5 tuổi (16–19kg)</td><td class="p-2.5"><a href="#/product/7" class="text-[#8C6B47] font-bold underline">Sneaker Explorer Run</a></td></tr>
+      <tr class="bg-[#FAFAFA]"><td class="p-2.5 font-bold">27 – 28</td><td class="p-2.5">16,4 – 17,0 cm</td><td class="p-2.5">5–6 tuổi (19–24kg)</td><td class="p-2.5"><a href="#/product/7" class="text-[#8C6B47] font-bold underline">Sneaker Explorer Run</a></td></tr>
+    </tbody>
+  </table>
+</div>
+<h2 id="loi-khuyen-khi-mua-giay-online" class="font-display text-lg font-extrabold text-[#1B050B] mt-5 mb-2">3. Lưu ý kiểm tra độ vừa giày khi nhận hàng</h2>
+<p class="mb-4">Khi nhận hàng từ Kh_DTS Kids (ship nhanh 2H Hải Hậu hoặc toàn quốc), ba mẹ cho bé xỏ thử vào chân cùng tất mỏng và kiểm tra khe hở gót chân vừa 1 ngón tay út. Nếu chật hoặc rộng, shop hỗ trợ đổi size miễn phí trong vòng 7 ngày.</p>
+                `,
                 relatedProductIds: [104, 7, 8]
             },
             {
@@ -225,11 +284,24 @@
                 category: "trends",
                 categoryLabel: "Chăm Sóc",
                 image: "assets/products/p6-front.webp",
-                date: "08/12/2026",
-                readTime: "2 phút đọc",
+                thumb: "assets/products/p6-front-thumb.webp",
+                date: "11/12/2026",
+                readTime: "3 phút đọc",
                 author: "Kh_DTS Kids Studio",
                 excerpt: "Lộn trái áo khi giặt máy ở chế độ nhẹ giúp giữ bền hình thêu gấu và bề mặt nỉ lông mềm mịn cho làn da bé.",
-                content: "<p class='mb-4'>Vải cotton và nỉ lông mềm tại Kh_DTS an toàn cho da nhạy cảm của trẻ nhỏ khi được giặt với nước xả dịu nhẹ.</p>",
+                content: `
+<p class="mb-4"><strong>Cách giặt quần áo cotton trẻ em và áo hoodie nỉ bông</strong> đúng kỹ thuật giúp sợi vải giữ nguyên độ mềm mịn, không co rút phom và bảo vệ làn da nhạy cảm của bé 1–6 tuổi. Chỉ cần 4 thói quen đơn giản khi giặt và phơi, đồ của bé luôn bền đẹp như mới suốt cả năm học.</p>
+<h2 id="vi-sao-nen-chon-cotton-cho-be" class="font-display text-lg font-extrabold text-[#1B050B] mt-5 mb-2">1. Vì sao sợi cotton tự nhiên an toàn cho làn da trẻ em?</h2>
+<p class="mb-4">Sợi <a href="https://en.wikipedia.org/wiki/Cotton" target="_blank" rel="noopener noreferrer" class="underline text-[#7A5B3A]">cotton tự nhiên (bông)</a> có cấu trúc rỗng thoáng khí, thấm hút mồ hôi nhanh và ít tích điện hơn sợi tổng hợp. Nhờ đó, áo thun cotton interlock và pique giúp bé 1–6 tuổi giảm nguy cơ rôm sảy khi vận động nhiều.</p>
+<h2 id="4-buoc-giat-do-cotton-va-ni-bong" class="font-display text-lg font-extrabold text-[#1B050B] mt-5 mb-2">2. 4 Bước giặt áo cotton và hoodie nỉ bông không xù lông</h2>
+<ol class="list-decimal pl-5 space-y-1.5 mb-4">
+  <li><strong>Lộn trái trang phục trước khi giặt:</strong> Bảo vệ hình thêu gấu SUNNY 26, họa tiết hoa cúc trên <a href="#/product/2" class="text-[#8C6B47] font-bold underline">Áo Daisy Pastel</a> và phần mũ tai gấu 3D của <a href="#/product/6" class="text-[#8C6B47] font-bold underline">Hoodie Bear Hug</a>.</li>
+  <li><strong>Giặt nước mát dưới 30°C với túi giặt:</strong> Tránh giặt nước nóng khiến cotton tự nhiên co rút và làm chai sợi nỉ lông.</li>
+  <li><strong>Dùng nước giặt dịu nhẹ cho trẻ nhỏ:</strong> Hạn chế chất tẩy mạnh chứa clo; ưu tiên nước giặt trung tính không hương liệu nồng.</li>
+  <li><strong>Phơi râm thoáng gió, tránh nắng gắt trực tiếp:</strong> Giữ màu pastel (hồng phấn, xanh mint, vàng bơ) bền lâu nhiều tháng.</li>
+</ol>
+<p class="mb-4">Xem toàn bộ các mẫu áo cotton và hoodie tai gấu đang có sẵn tại <a href="#/shop" class="text-[#C81144] font-bold underline">Tủ Đồ Bé Kh_DTS Kids</a>.</p>
+                `,
                 relatedProductIds: [6, 101, 2]
             }
         ],
@@ -355,6 +427,7 @@
         if (data.settings) {
             data.settings.logoUrl = normalizeLocalAsset(data.settings.logoUrl);
             data.settings.studioBg = normalizeLocalAsset(data.settings.studioBg);
+            if (data.settings.hotline === 'Chưa cập nhật (Vào Admin)') data.settings.hotline = 'Tư vấn Zalo 24/7';
             if (data.settings.hero) data.settings.hero.bgImage = normalizeLocalAsset(data.settings.hero.bgImage);
             if (data.settings.storeVisual) data.settings.storeVisual.image = normalizeLocalAsset(data.settings.storeVisual.image);
         }
@@ -375,7 +448,18 @@
             });
         }
         if (Array.isArray(data.articles)) {
-            data.articles.forEach(a => { a.image = normalizeLocalAsset(a.image); });
+            data.articles.forEach(a => {
+                a.image = normalizeLocalAsset(a.image);
+                const defArt = defaultData.articles.find(d => d.id === a.id);
+                if (defArt) {
+                    if (!a.thumb && defArt.thumb) a.thumb = defArt.thumb;
+                    if (!a.content || a.content.length < 300) {
+                        a.content = defArt.content;
+                        a.date = defArt.date;
+                        a.readTime = defArt.readTime;
+                    }
+                }
+            });
         }
         return data;
     }

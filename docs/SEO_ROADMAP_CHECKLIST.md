@@ -67,6 +67,7 @@
 |---|---|---|
 | `2026-12-16` | Hoàn thiện nền tảng SSG 23 URLs, Schema, GA4 `trackGA4()`, khởi tạo skill `khdst-seo` & lộ trình 6 giai đoạn | Commit `23bab3a` lên `origin/main` |
 | `2026-12-16` | Tích hợp `buildLlmsTxt()` vào `scripts/build-seo.cjs` & chạy `npm run build` xuất `/llms.txt` (mục 1.2) | File `llms.txt` (47 dòng) sẵn sàng cho AI Search Crawlers |
+| `2026-12-16` | Tối ưu `vercel.json` (`trailingSlash: false`, cache immutable `/dist/`, headers `/llms.txt` & security), thêm `.vercelignore`, `.gitattributes`, `scripts/verify-seo.cjs` & GitHub Actions CI | Pass kiểm định 23/23 trang SEO |
 
 ---
 

@@ -1,0 +1,13 @@
+.git/
+.github/
+.agents/
+docs/
+scripts/
+src/
+tham khảo/
+1/
+node_modules/
+package.json
+package-lock.json
+tailwind.config.js
+README.md

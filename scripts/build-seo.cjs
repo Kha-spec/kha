@@ -655,6 +655,329 @@ function stampDistAndSyncInlineCss() {
     }
 }
 
+function toIsoDate(vnDate) {
+    const parts = String(vnDate || '').split('/');
+    if (parts.length === 3) {
+        return `${parts[2]}-${parts[1].padStart(2, '0')}-${parts[0].padStart(2, '0')}`;
+    }
+    return '2026-12-17';
+}
+
+function extractTocItems(htmlContent) {
+    const items = [];
+    const regex = /<h2[^>]*id="([^"]+)"[^>]*>([\s\S]*?)<\/h2>/gi;
+    let m;
+    while ((m = regex.exec(htmlContent)) !== null) {
+        const text = m[2].replace(/<[^>]+>/g, '').trim();
+        if (text) items.push({ id: m[1], text });
+    }
+    return items;
+}
+
+function buildArticlePageHtml(article, settings) {
+    const canonicalUrl = `${SITE_ORIGIN}/cam-nang/${article.slug}`;
+    const imgPath = assetUrl(article.image || 'assets/products/full-p1-sky.webp');
+    const fullImg = `${SITE_ORIGIN}${imgPath}`;
+    const hotline = settings.hotline || '0397.221.170';
+    const zaloUrl = (settings.socialLinks && settings.socialLinks.zalo) || 'https://zalo.me/0397221170';
+    const isoDate = toIsoDate(article.date);
+    const metaTitle = `${article.seoTitle || article.title} | Kh_DTS Kids`;
+    const metaDesc = article.metaDescription || article.excerpt;
+    const h1Text = article.h1 || article.title;
+    const tocItems = extractTocItems(article.content || '');
+
+    const graph = [
+        {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                { "@type": "ListItem", "position": 1, "name": "Trang chủ", "item": `${SITE_ORIGIN}/` },
+                { "@type": "ListItem", "position": 2, "name": "Cẩm Nang", "item": `${SITE_ORIGIN}/cam-nang` },
+                { "@type": "ListItem", "position": 3, "name": h1Text, "item": canonicalUrl }
+            ]
+        },
+        {
+            "@type": "Article",
+            "headline": article.title,
+            "description": metaDesc,
+            "image": fullImg,
+            "datePublished": isoDate,
+            "dateModified": isoDate,
+            "author": { "@type": "Organization", "name": "Kh_DTS Kids Studio" },
+            "publisher": { "@type": "Organization", "name": "Kh_DTS Kids Studio", "logo": { "@type": "ImageObject", "url": `${SITE_ORIGIN}/assets/logo.webp` } }
+        }
+    ];
+
+    if (Array.isArray(article.faqs) && article.faqs.length > 0) {
+        graph.push({
+            "@type": "FAQPage",
+            "mainEntity": article.faqs.map(f => ({
+                "@type": "Question",
+                "name": f.q,
+                "acceptedAnswer": { "@type": "Answer", "text": f.a }
+            }))
+        });
+    }
+
+    const tocHtml = tocItems.length > 0 ? `
+            <nav aria-label="Mục lục bài viết" class="p-4 rounded-2xl bg-[#FAF6F0] border border-[#E6D5BF] text-xs space-y-1.5">
+                <div class="font-extrabold uppercase tracking-wider text-[#7A5B3A] mb-1">Mục lục bài viết</div>
+                <ul class="space-y-1 font-semibold text-[#1B050B]">
+                    ${tocItems.map(item => `<li><a href="#${escapeHtml(item.id)}" class="hover:text-[#C81144] hover:underline">${escapeHtml(item.text)}</a></li>`).join('\n                    ')}
+                </ul>
+            </nav>` : '';
+
+    const faqSectionHtml = (Array.isArray(article.faqs) && article.faqs.length > 0) ? `
+            <section id="cau-hoi-thuong-gap" class="scroll-mt-24 space-y-3 pt-2 border-t border-gray-100">
+                <h2 class="font-display text-xl font-black text-[#1B050B]">Câu hỏi thường gặp</h2>
+                <div class="space-y-3">
+                    ${article.faqs.map(f => `<div class="p-4 rounded-xl bg-[#FAF6F0] border border-[#E6D5BF]">
+                        <h3 class="font-display text-sm font-extrabold text-[#1B050B] mb-1">${escapeHtml(f.q)}</h3>
+                        <p class="text-xs text-[#4C4C4C] leading-relaxed">${escapeHtml(f.a)}</p>
+                    </div>`).join('\n                    ')}
+                </div>
+            </section>` : '';
+
+    return `<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="google-site-verification" content="xGVg5_J447GSL-JovjgW3lVNfg4JPS1amSGocM9nGHo" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    <meta name="theme-color" content="#8C6B47">
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+    <link rel="canonical" href="${canonicalUrl}">
+    <link rel="alternate" hreflang="vi" href="${canonicalUrl}">
+    <title>${escapeHtml(metaTitle)}</title>
+    <meta name="description" content="${escapeHtml(metaDesc)}">
+    <meta property="og:type" content="article">
+    <meta property="og:locale" content="vi_VN">
+    <meta property="og:site_name" content="Kh_DTS Kids Studio">
+    <meta property="og:title" content="${escapeHtml(metaTitle)}">
+    <meta property="og:description" content="${escapeHtml(metaDesc)}">
+    <meta property="og:url" content="${canonicalUrl}">
+    <meta property="og:image" content="${fullImg}">
+    <link rel="stylesheet" href="/dist/styles.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap&subset=vietnamese" rel="stylesheet" media="print" onload="this.media='all'">
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-ELBKF19EJC');
+    </script>
+    <script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": graph })}</script>
+</head>
+<body class="bg-[#F4F4F4] text-[#4C4C4C] font-sans antialiased">
+    <div class="bg-[#1B050B] text-white py-1.5 px-4 text-[11px] sm:text-xs text-center">
+        KH_DTS KIDS • HẢI HẬU, NAM ĐỊNH • HOTLINE ZALO: <a href="${escapeHtml(zaloUrl)}" target="_blank" rel="noopener noreferrer" class="font-extrabold text-[#F4E8C9] underline">${escapeHtml(hotline)}</a> • ĐỔI SIZE 7 NGÀY
+    </div>
+    <header class="sticky top-0 z-40 bg-white border-b border-gray-200 shadow-sm">
+        <div class="bg-[#8C6B47] text-white">
+            <div class="max-w-[1320px] mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
+                <a href="/" class="flex items-center gap-2.5 bg-white rounded-xl px-2.5 py-1.5 text-[#1B050B]">
+                    <img src="/assets/logo.webp" alt="Logo Kh_DTS Kids" width="256" height="144" class="h-7 w-auto object-contain bg-[#1B050B] rounded-lg p-0.5">
+                    <span class="font-display font-black text-sm">Kh_DTS <span class="text-[#C81144]">Kids 1–6T</span></span>
+                </a>
+                <div class="flex items-center gap-3 text-xs font-bold">
+                    <a href="${escapeHtml(zaloUrl)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-full bg-white text-[#1B050B] font-extrabold">Zalo: ${escapeHtml(hotline)}</a>
+                    <a href="/" class="px-4 py-1.5 rounded-full bg-[#1B050B] text-white font-extrabold">Thử Đồ 3D →</a>
+                </div>
+            </div>
+        </div>
+        <nav aria-label="Menu chính" class="max-w-[1320px] mx-auto px-4 py-2.5 flex flex-wrap items-center gap-4 text-xs font-bold text-[#1B050B]">
+            <a href="/" class="hover:text-[#7A5B3A]">Trang chủ &amp; Thử đồ 3D</a>
+            <a href="/tu-do-be" class="hover:text-[#7A5B3A]">Tủ Đồ Bé (1–6T)</a>
+            <a href="/do-be-1-2-tuoi" class="hover:text-[#7A5B3A]">1–2 Tuổi</a>
+            <a href="/do-be-3-4-tuoi" class="hover:text-[#7A5B3A]">3–4 Tuổi</a>
+            <a href="/do-be-5-6-tuoi" class="hover:text-[#7A5B3A]">5–6 Tuổi</a>
+            <a href="/cam-nang" class="text-[#8C6B47] font-extrabold">Cẩm Nang Mẹ &amp; Bé</a>
+        </nav>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 py-8">
+        <nav aria-label="Breadcrumb" class="text-xs text-[#595959] mb-4">
+            <a href="/" class="hover:text-[#7A5B3A]">Trang chủ</a> /
+            <a href="/cam-nang" class="hover:text-[#7A5B3A]">Cẩm Nang</a> /
+            <span class="text-[#1B050B] font-bold">${escapeHtml(h1Text)}</span>
+        </nav>
+
+        <article class="bg-white rounded-3xl border border-gray-200 p-6 sm:p-10 shadow-sm space-y-6">
+            <header class="space-y-3 border-b border-gray-100 pb-5">
+                <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#7A5B3A]">${escapeHtml(article.categoryLabel || 'Cẩm Nang')} • ${escapeHtml(article.readTime || '4 phút đọc')} • Cập nhật ${escapeHtml(article.date || '17/12/2026')}</div>
+                <h1 class="font-display text-2xl sm:text-3xl font-black text-[#1B050B] leading-snug">${escapeHtml(h1Text)}</h1>
+                <p class="text-sm text-[#4C4C4C] leading-relaxed">${escapeHtml(article.excerpt)}</p>
+            </header>
+            ${tocHtml}
+            <figure class="rounded-2xl overflow-hidden border border-gray-200 bg-[#FAF6F0]">
+                <img src="${escapeHtml(imgPath)}" alt="${escapeHtml(article.imageAlt || h1Text)}" width="1008" height="639" class="w-full h-auto object-contain">
+                <figcaption class="text-[11px] text-[#595959] px-4 py-2 text-center">${escapeHtml(article.imageCaption || h1Text + ' tại Kh_DTS Kids Studio.')}</figcaption>
+            </figure>
+            <div class="text-sm leading-relaxed text-[#4C4C4C] space-y-4">
+                ${article.content}
+            </div>
+            ${faqSectionHtml}
+        </article>
+    </main>
+
+    <footer class="bg-white border-t-4 border-[#B8966E] py-8 mt-8 text-xs">
+        <div class="max-w-4xl mx-auto px-4 flex flex-col md:flex-row justify-between gap-4">
+            <div>
+                <strong class="text-[#1B050B] text-sm">Kh_DTS Kids Studio</strong>
+                <p class="mt-1">Thị trấn Yên Định, huyện Hải Hậu, tỉnh Nam Định • Hotline / Zalo: <strong>${escapeHtml(hotline)}</strong></p>
+            </div>
+            <div class="flex gap-4 font-bold text-[#7A5B3A]">
+                <a href="/" class="hover:underline">Thử Đồ 3D</a>
+                <a href="/tu-do-be" class="hover:underline">Tủ Đồ Bé</a>
+                <a href="/cam-nang" class="hover:underline">Cẩm Nang</a>
+            </div>
+        </div>
+    </footer>
+    <script>
+      window.addEventListener('load', function () {
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=G-ELBKF19EJC';
+        document.body.appendChild(s);
+      });
+    </script>
+</body>
+</html>`;
+}
+
+function buildBlogIndexHtml(articles, settings) {
+    const hotline = settings.hotline || '0397.221.170';
+    const zaloUrl = (settings.socialLinks && settings.socialLinks.zalo) || 'https://zalo.me/0397221170';
+    const sorted = [...articles].sort((a, b) => Number(b.id) - Number(a.id));
+    const cardsHtml = sorted.map(a => {
+        const thumb = assetUrl(a.thumb || a.image || 'assets/products/p1-front-sky-thumb.webp');
+        return `
+            <a href="/cam-nang/${escapeHtml(a.slug)}" class="bg-white rounded-2xl border border-gray-200 overflow-hidden hover:border-[#B8966E] shadow-sm flex flex-col justify-between">
+                <img src="${escapeHtml(thumb)}" alt="${escapeHtml(a.imageAlt || a.title)}" width="480" height="480" loading="lazy" class="w-full h-52 object-contain bg-[#FAF6F0] p-3">
+                <div class="p-5 space-y-2">
+                    <span class="text-[10px] font-extrabold uppercase text-[#7A5B3A]">${escapeHtml(a.categoryLabel || 'Cẩm Nang')} • ${escapeHtml(a.readTime || '4 phút đọc')}</span>
+                    <h2 class="font-display text-lg font-extrabold text-[#1B050B]">${escapeHtml(a.title)}</h2>
+                    <p class="text-xs text-[#595959] line-clamp-3">${escapeHtml(a.excerpt)}</p>
+                    <div class="text-xs font-extrabold text-[#C81144] pt-2">Đọc bài chi tiết →</div>
+                </div>
+            </a>`;
+    }).join('\n');
+
+    const schemaGraph = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    { "@type": "ListItem", "position": 1, "name": "Trang chủ", "item": `${SITE_ORIGIN}/` },
+                    { "@type": "ListItem", "position": 2, "name": "Cẩm Nang Mẹ & Bé", "item": `${SITE_ORIGIN}/cam-nang` }
+                ]
+            },
+            {
+                "@type": "Blog",
+                "name": "Cẩm Nang Chọn Size & Phối Đồ Bé 1–6 Tuổi",
+                "url": `${SITE_ORIGIN}/cam-nang`,
+                "publisher": { "@type": "Organization", "name": "Kh_DTS Kids Studio" }
+            }
+        ]
+    };
+
+    return `<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="google-site-verification" content="xGVg5_J447GSL-JovjgW3lVNfg4JPS1amSGocM9nGHo" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    <meta name="theme-color" content="#8C6B47">
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+    <link rel="canonical" href="https://www.khdst.io.vn/cam-nang">
+    <link rel="alternate" hreflang="vi" href="https://www.khdst.io.vn/cam-nang">
+    <title>Cẩm Nang Mẹ &amp; Bé 1–6 Tuổi | Kh_DTS Kids Studio</title>
+    <meta name="description" content="Chuyên trang hướng dẫn chọn size quần áo 73–120, phối đồ cotton đi học, chọn giày tập đi chống trượt và giặt ủi đồ trẻ em 1–6 tuổi từ Kh_DTS Kids.">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="vi_VN">
+    <meta property="og:site_name" content="Kh_DTS Kids Studio">
+    <meta property="og:title" content="Cẩm Nang Mẹ &amp; Bé 1–6 Tuổi | Kh_DTS Kids">
+    <meta property="og:description" content="Tổng hợp kiến thức chọn size, phối set đồ cotton và bảo quản trang phục trẻ em 1–6 tuổi.">
+    <meta property="og:url" content="https://www.khdst.io.vn/cam-nang">
+    <meta property="og:image" content="https://www.khdst.io.vn/assets/products/full-p2-pink.webp">
+    <link rel="stylesheet" href="/dist/styles.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap&subset=vietnamese" rel="stylesheet" media="print" onload="this.media='all'">
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-ELBKF19EJC');
+    </script>
+    <script type="application/ld+json">${JSON.stringify(schemaGraph)}</script>
+</head>
+<body class="bg-[#F4F4F4] text-[#4C4C4C] font-sans antialiased">
+    <div class="bg-[#1B050B] text-white py-1.5 px-4 text-[11px] sm:text-xs text-center">
+        KH_DTS KIDS • HẢI HẬU, NAM ĐỊNH • HOTLINE ZALO: <a href="${escapeHtml(zaloUrl)}" target="_blank" rel="noopener noreferrer" class="font-extrabold text-[#F4E8C9] underline">${escapeHtml(hotline)}</a> • ĐỔI SIZE 7 NGÀY
+    </div>
+    <header class="sticky top-0 z-40 bg-white border-b border-gray-200 shadow-sm">
+        <div class="bg-[#8C6B47] text-white">
+            <div class="max-w-[1320px] mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
+                <a href="/" class="flex items-center gap-2.5 bg-white rounded-xl px-2.5 py-1.5 text-[#1B050B]">
+                    <img src="/assets/logo.webp" alt="Logo Kh_DTS Kids" width="256" height="144" class="h-7 w-auto object-contain bg-[#1B050B] rounded-lg p-0.5">
+                    <span class="font-display font-black text-sm">Kh_DTS <span class="text-[#C81144]">Kids 1–6T</span></span>
+                </a>
+                <div class="flex items-center gap-3 text-xs font-bold">
+                    <a href="${escapeHtml(zaloUrl)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-full bg-white text-[#1B050B] font-extrabold">Zalo: ${escapeHtml(hotline)}</a>
+                    <a href="/" class="px-4 py-1.5 rounded-full bg-[#1B050B] text-white font-extrabold">Thử Đồ 3D →</a>
+                </div>
+            </div>
+        </div>
+        <nav aria-label="Menu chính" class="max-w-[1320px] mx-auto px-4 py-2.5 flex flex-wrap items-center gap-4 text-xs font-bold text-[#1B050B]">
+            <a href="/" class="hover:text-[#7A5B3A]">Trang chủ &amp; Thử đồ 3D</a>
+            <a href="/tu-do-be" class="hover:text-[#7A5B3A]">Tủ Đồ Bé (1–6T)</a>
+            <a href="/do-be-1-2-tuoi" class="hover:text-[#7A5B3A]">1–2 Tuổi</a>
+            <a href="/do-be-3-4-tuoi" class="hover:text-[#7A5B3A]">3–4 Tuổi</a>
+            <a href="/do-be-5-6-tuoi" class="hover:text-[#7A5B3A]">5–6 Tuổi</a>
+            <a href="/cam-nang" class="text-[#8C6B47] font-extrabold">Cẩm Nang Mẹ &amp; Bé</a>
+        </nav>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 py-8 space-y-8">
+        <div class="text-center max-w-2xl mx-auto space-y-2">
+            <span class="text-xs font-extrabold uppercase tracking-widest text-[#7A5B3A]">BLOG CHIA SẺ KINH NGHIỆM</span>
+            <h1 class="font-display text-2xl sm:text-3xl font-black text-[#1B050B]">Cẩm Nang Chọn Size &amp; Phối Đồ Cho Bé 1–6 Tuổi</h1>
+            <p class="text-sm text-[#595959]">Tổng hợp bảng size chuẩn 73–120, mẹo phối set cotton đi học mầm non, chọn giày tập đi chống trượt và bảo quản trang phục bền đẹp cho bé.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            ${cardsHtml}
+        </div>
+    </main>
+
+    <footer class="bg-white border-t-4 border-[#B8966E] py-8 mt-8 text-xs">
+        <div class="max-w-5xl mx-auto px-4 flex flex-col md:flex-row justify-between gap-4">
+            <div>
+                <strong class="text-[#1B050B] text-sm">Kh_DTS Kids Studio</strong>
+                <p class="mt-1">Thị trấn Yên Định, huyện Hải Hậu, tỉnh Nam Định • Hotline / Zalo: <strong>${escapeHtml(hotline)}</strong></p>
+            </div>
+            <div class="flex gap-4 font-bold text-[#7A5B3A]">
+                <a href="/" class="hover:underline">Trang chủ</a>
+                <a href="/tu-do-be" class="hover:underline">Tủ Đồ Bé</a>
+                <a href="/tra-cuu-don" class="hover:underline">Tra Cứu Đơn</a>
+            </div>
+        </div>
+    </footer>
+    <script>
+      window.addEventListener('load', function () {
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=G-ELBKF19EJC';
+        document.body.appendChild(s);
+      });
+    </script>
+</body>
+</html>`;
+}
+
 function main() {
     const isStampOnly = process.argv.includes('--stamp');
     const data = loadStoreData();
@@ -672,10 +995,20 @@ function main() {
         for (const cat of AGE_CATEGORIES) {
             fs.writeFileSync(path.join(ROOT, `${cat.slug}.html`), buildAgeCategoryPageHtml(cat, products, settings), 'utf8');
         }
+        const blogDir = path.join(ROOT, 'cam-nang');
+        fs.mkdirSync(blogDir, { recursive: true });
+        fs.writeFileSync(path.join(blogDir, 'index.html'), buildBlogIndexHtml(articles, settings), 'utf8');
+        let generatedArticles = 0;
+        for (const a of articles) {
+            if (Number(a.id) >= 5) {
+                fs.writeFileSync(path.join(blogDir, `${a.slug}.html`), buildArticlePageHtml(a, settings), 'utf8');
+                generatedArticles++;
+            }
+        }
         updateStaticInternalLinks(products);
         buildLlmsTxt(products, articles, settings);
         const count = buildSitemapXml(products, articles);
-        console.log(`Generated ${products.length} product pages, ${AGE_CATEGORIES.length} age pages, llms.txt, and sitemap.xml (${count} URLs).`);
+        console.log(`Generated ${products.length} product pages, ${AGE_CATEGORIES.length} age pages, ${generatedArticles} new article pages, llms.txt, and sitemap.xml (${count} URLs).`);
     } else {
         stampDistAndSyncInlineCss();
         console.log('Synced inline CSS and stamped dist asset cache-busters.');

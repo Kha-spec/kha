@@ -17,14 +17,14 @@
 
 ## GIAI ĐOẠN 1: Hoàn thiện Hạ tầng Khai báo & Đồng bộ Thực thể (Tuần 1)
 - [ ] **1.1. Điền đủ `socialLinks` & `sameAs`:** Cập nhật link thật TikTok, Shopee, Facebook, Google Maps vào `data.js` (dòng 131) và `ClothingStore.sameAs` trong `index.html`, sau đó chạy `npm run build` để đồng bộ toàn bộ 23 trang.
-- [ ] **1.2. Tạo file `/llms.txt` (Chuyên đề 10 - GEO):** Bổ sung file tóm tắt thực thể Kh_DTS Kids Studio, danh mục độ tuổi 1–6T, bảng size tóm tắt và chính sách đổi trả cho AI Search Crawler.
+- [x] **1.2. Tạo file `/llms.txt` (Chuyên đề 10 - GEO):** Đã tích hợp tự động sinh `/llms.txt` trong `scripts/build-seo.cjs` (tóm tắt thực thể, bảng size 1–6T, danh mục độ tuổi, cẩm nang, 13 sản phẩm kèm giá VND & URL).
 - [ ] **1.3. Google Search Console (GSC):** Submit `https://www.khdst.io.vn/sitemap.xml` (23 URLs); dùng **URL Inspection** kiểm tra & bấm **Request Indexing** cho `/`, `/tu-do-be`, `/cam-nang`, 4 bài cẩm nang và các sản phẩm chủ lực.
 - [ ] **1.4. Google Analytics 4 (GA4):** Vào *Admin → Events → Mark as key event* cho `purchase`, `begin_checkout`, `add_to_cart`, `zalo_click`, `size_calculate`; liên kết **GSC ↔ GA4**.
 - [ ] **1.5. Bing Webmaster Tools & IndexNow:** Xác minh site trên Bing (import từ GSC) và kích hoạt IndexNow để ép index nhanh trên Bing / Microsoft Copilot.
 
 ## GIAI ĐOẠN 2: Local SEO & Google Business Profile (Tuần 1–2 | SOP 09)
 - [ ] **2.1. Tạo & Xác minh Google Business Profile (GBP):** Địa chỉ tại *Thị trấn Yên Định, Hải Hậu, Nam Định*, đồng bộ 100% **NAP** (`Kh_DTS Kids Studio` | `Thị trấn Yên Định, Hải Hậu, Nam Định` | `0397.221.170` | `https://www.khdst.io.vn/`).
-- [ ] **2.2. Bổ sung Geo Schema:** Thêm `geo` (`GeoCoordinates`) và `openingHoursSpecification` vào `ClothingStore` trong `index.html`.
+- [ ] **2.2. Bổ sung Geo Schema:** Đã có `openingHoursSpecification` (`08:30–21:30`); chờ bổ sung `geo` (`GeoCoordinates`) từ vị trí Google Maps chính thức của shop vào `index.html`.
 - [ ] **2.3. Tối ưu GBP & Review:** Đăng ảnh thật cửa hàng/giá treo, cập nhật GBP Post hàng tuần; xin đánh giá Google Maps từ khách mua tại shop và phản hồi có lồng từ khóa tự nhiên (*quần áo trẻ em Hải Hậu*, *thử đồ 3D*).
 
 ## GIAI ĐOẠN 3: Kiểm định Technical, Rich Results & Pre-Publish Gate (Tuần 2 | SOP 04, 06)
@@ -65,11 +65,12 @@
 ## NHẬT KÝ CẬP NHẬT TIẾN ĐỘ (CHANGELOG)
 | Ngày | Hạng mục hoàn thành | Ghi chú / Chỉ số đạt được |
 |---|---|---|
-| `2026-12-16` | Hoàn thiện nền tảng SSG 23 URLs, Schema, GA4 `trackGA4()`, khởi tạo skill `khdst-seo` & lộ trình 6 giai đoạn | Commit lên `origin/main` |
+| `2026-12-16` | Hoàn thiện nền tảng SSG 23 URLs, Schema, GA4 `trackGA4()`, khởi tạo skill `khdst-seo` & lộ trình 6 giai đoạn | Commit `23bab3a` lên `origin/main` |
+| `2026-12-16` | Tích hợp `buildLlmsTxt()` vào `scripts/build-seo.cjs` & chạy `npm run build` xuất `/llms.txt` (mục 1.2) | File `llms.txt` (47 dòng) sẵn sàng cho AI Search Crawlers |
 
 ---
 
 ## ĐỀ XUẤT KHUYẾN NGHỊ BƯỚC TIẾP THEO
-1. **Ưu tiên 1 (Code - 5 phút):** Tạo `/llms.txt` và bổ sung `GeoCoordinates` + `openingHoursSpecification` vào Schema `ClothingStore`, đồng thời điền link thật TikTok/Shopee/Facebook vào `data.js` (`sameAs`) rồi `npm run build`.
-2. **Ưu tiên 2 (Ngoại sàn - 10 phút):** Vào Google Search Console submit `sitemap.xml` (23 URLs) và Request Indexing trang chủ `/`, `/tu-do-be`, `/cam-nang`; đánh dấu Key Events trong GA4 và liên kết GSC ↔ GA4.
-3. **Ưu tiên 3 (Local SEO):** Tạo & xác minh Google Business Profile tại Thị trấn Yên Định, Hải Hậu, Nam Định đồng bộ 100% NAP với website.
+1. **Ưu tiên 1 (Ngoại sàn - 10 phút):** Vào Google Search Console submit `sitemap.xml` (23 URLs) và Request Indexing trang chủ `/`, `/tu-do-be`, `/cam-nang`, kiểm tra `/llms.txt` live; đánh dấu Key Events trong GA4 và liên kết GSC ↔ GA4.
+2. **Ưu tiên 2 (Local SEO):** Tạo & xác minh Google Business Profile tại Thị trấn Yên Định, Hải Hậu, Nam Định đồng bộ 100% NAP với website, lấy tọa độ Maps & link thật.
+3. **Ưu tiên 3 (Bổ sung khi có link - Giai đoạn 1.1 & 2.2):** Gửi link TikTok, Shopee, Facebook, Google Maps + tọa độ GPS để cập nhật `data.js` (`socialLinks`) và `ClothingStore` (`sameAs`, `GeoCoordinates`) rồi `npm run build`.

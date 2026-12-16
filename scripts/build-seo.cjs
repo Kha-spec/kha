@@ -531,6 +531,44 @@ const AGE_CATEGORIES = [
     }
 ];
 
+function buildLlmsTxt(products, articles, settings) {
+    const hotline = settings.hotline || '0397.221.170';
+    const zaloUrl = (settings.socialLinks && settings.socialLinks.zalo) || 'https://zalo.me/0397221170';
+    const lines = [
+        '# Kh_DTS Kids Studio',
+        '',
+        '> Cửa hàng thời trang trẻ em 1–6 tuổi (Size 73–120) tại Thị trấn Yên Định, Hải Hậu, Nam Định với phòng thử đồ 3D trực tiếp theo độ tuổi, giá treo vật lý, chất liệu cotton an toàn cho da bé và đổi size trong 7 ngày.',
+        '',
+        '## Thông tin Thực thể & Chính sách',
+        '- **Website:** https://www.khdst.io.vn/',
+        '- **Địa chỉ:** Thị trấn Yên Định, Huyện Hải Hậu, Tỉnh Nam Định, Việt Nam',
+        `- **Hotline / Zalo:** ${hotline} (${zaloUrl})`,
+        '- **Giờ mở cửa:** 08:30 – 21:30 (Thứ 2 – Chủ nhật)',
+        '- **Đổi trả:** Đổi size miễn phí trong 7 ngày nếu còn tem mác',
+        '- **Vận chuyển:** Giao nhanh 2H khu vực Hải Hậu (15.000đ), toàn quốc (25.000đ), miễn phí ship từ 2 sản phẩm',
+        '',
+        '## Bảng Size Chuẩn 1–6 Tuổi',
+        '| Độ tuổi | Size | Chiều cao | Cân nặng |',
+        '|---|---|---|---|',
+        '| 1–2 tuổi | 80 (S) | 73–85 cm | 8–12 kg |',
+        '| 3–4 tuổi | 90–100 (M) | 86–105 cm | 12–17 kg |',
+        '| 5–6 tuổi | 110–120 (L) | 106–120 cm | 17–23 kg |',
+        '',
+        '## Danh mục Trang Chính & Độ tuổi',
+        '- [Trang chủ & Studio Thử Đồ 3D](https://www.khdst.io.vn/)',
+        '- [Tủ Đồ Bé 1–6 Tuổi](https://www.khdst.io.vn/tu-do-be)',
+        ...AGE_CATEGORIES.map(c => `- [${c.h1}](${SITE_ORIGIN}/${c.slug}): ${c.intro}`),
+        '',
+        '## Cẩm Nang Chọn Size & Phối Đồ',
+        '- [Trang tổng hợp Cẩm Nang Kh_DTS Kids](https://www.khdst.io.vn/cam-nang)',
+        ...articles.map(a => `- [${a.title}](${SITE_ORIGIN}/cam-nang/${a.slug})`),
+        '',
+        '## Danh sách Sản phẩm Hiện có',
+        ...products.map(p => `- [${p.name}](${SITE_ORIGIN}/san-pham/${p.slug}) — ${formatVnd(p.price)} (${p.ageLabel || p.ageGroup}, Size ${(p.sizes || []).join('/')})`)
+    ];
+    fs.writeFileSync(path.join(ROOT, 'llms.txt'), lines.join('\n') + '\n', 'utf8');
+}
+
 function buildSitemapXml(products, articles) {
     const urls = [
         { loc: `${SITE_ORIGIN}/`, changefreq: 'weekly', priority: '1.0' },
@@ -626,8 +664,9 @@ function main() {
             fs.writeFileSync(path.join(ROOT, `${cat.slug}.html`), buildAgeCategoryPageHtml(cat, products, settings), 'utf8');
         }
         updateStaticInternalLinks(products);
+        buildLlmsTxt(products, articles, settings);
         const count = buildSitemapXml(products, articles);
-        console.log(`Generated ${products.length} product pages, ${AGE_CATEGORIES.length} age pages, and sitemap.xml (${count} URLs).`);
+        console.log(`Generated ${products.length} product pages, ${AGE_CATEGORIES.length} age pages, llms.txt, and sitemap.xml (${count} URLs).`);
     } else {
         stampDistAndSyncInlineCss();
         console.log('Synced inline CSS and stamped dist asset cache-busters.');

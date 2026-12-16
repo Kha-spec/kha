@@ -100,7 +100,7 @@
             tagline: "Thời Trang Trẻ Em 1–6 Tuổi | Hải Hậu, Nam Định",
             logoUrl: "assets/logo.webp",
             studioBg: "assets/products/full-p1-sky.webp",
-            hotline: "Tư vấn Zalo 24/7",
+            hotline: "0397.221.170",
             address: "Thị trấn Yên Định, huyện Hải Hậu, tỉnh Nam Định",
             openHours: "08:30 – 21:30 (Mở cửa tất cả các ngày trong tuần)",
             topBanner: {
@@ -114,7 +114,7 @@
                 accountName: "KH_DTS KIDS STORE"
             },
             shippingFees: { haiau: 15000, nationwide: 25000, freeThreshold: 2 },
-            socialLinks: { tiktok: "", shopee: "", facebook: "", zalo: "" },
+            socialLinks: { tiktok: "", shopee: "", facebook: "", zalo: "https://zalo.me/0397221170" },
             hero: {
                 badge: "KH_DTS KIDS STUDIO • 1–6 TUỔI",
                 titleLine1: "KH_DTS KIDS.",
@@ -427,7 +427,9 @@
         if (data.settings) {
             data.settings.logoUrl = normalizeLocalAsset(data.settings.logoUrl);
             data.settings.studioBg = normalizeLocalAsset(data.settings.studioBg);
-            if (data.settings.hotline === 'Chưa cập nhật (Vào Admin)') data.settings.hotline = 'Tư vấn Zalo 24/7';
+            if (!data.settings.hotline || data.settings.hotline === 'Chưa cập nhật (Vào Admin)' || data.settings.hotline === 'Tư vấn Zalo 24/7') data.settings.hotline = '0397.221.170';
+            if (!data.settings.socialLinks) data.settings.socialLinks = { tiktok: '', shopee: '', facebook: '', zalo: 'https://zalo.me/0397221170' };
+            else if (!data.settings.socialLinks.zalo) data.settings.socialLinks.zalo = 'https://zalo.me/0397221170';
             if (data.settings.hero) data.settings.hero.bgImage = normalizeLocalAsset(data.settings.hero.bgImage);
             if (data.settings.storeVisual) data.settings.storeVisual.image = normalizeLocalAsset(data.settings.storeVisual.image);
         }

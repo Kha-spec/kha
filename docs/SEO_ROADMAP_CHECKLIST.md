@@ -1,0 +1,75 @@
+# LỘ TRÌNH & CHECKLIST TRIỂN KHAI SEO – AEO – GEO (KH_DTS KIDS)
+
+**Website:** `https://www.khdst.io.vn/`  
+**Skill điều phối:** `.agents/skills/khdst-seo/SKILL.md`  
+**Cập nhật lần cuối:** `2026-12-16`  
+**Trạng thái chung:** Đã hoàn thành nền tảng Technical SEO & SSG Clean URLs (23 URLs); chuẩn bị bước vào Giai đoạn 1–2 (Khai báo hệ sinh thái Search, đồng bộ thực thể & Local SEO).
+
+---
+
+## NỀN TẢNG KỸ THUẬT ĐÃ HOÀN THÀNH (TRÊN CODE)
+- [x] **SSG Clean URLs & Sitemap (Chuyên đề 1):** `scripts/build-seo.cjs` xuất 23 trang tĩnh (`/`, 4 trang tủ đồ theo tuổi, `/cam-nang` + 4 bài viết, 13 trang `/san-pham/...`) và đồng bộ `sitemap.xml` (23 URLs).
+- [x] **Robots & Noindex (Chuyên đề 1):** `robots.txt` mở bot AI (`GPTBot`, `OAI-SearchBot`, `PerplexityBot`, `Google-Extended`), chặn `/admin`; `vercel.json` gắn `X-Robots-Tag: noindex, nofollow` cho `/admin`, `/gio-hang`, `/thanh-toan`, `/tra-cuu-don`.
+- [x] **Schema JSON-LD & Meta (Chuyên đề 11):** `index.html` có `@graph` (`ClothingStore`, `WebSite`, `ItemList`, `FAQPage`); trang con có `BreadcrumbList`, `Product`/`Offer` (VND, `MerchantReturnPolicy`), `Article`.
+- [x] **PageSpeed & GA4 Tracking (Chuyên đề 12):** Inline CSS, minify JS (`dist/*.min.js`), preload ảnh Hero, `content-visibility: auto`, lazy-load GA4 (`G-ELBKF19EJC`) kèm `trackGA4()` (`page_view`, `view_item`, `add_to_cart`, `begin_checkout`, `purchase`, `search`, `try_on_3d`, `size_calculate`, `zalo_click`).
+
+---
+
+## GIAI ĐOẠN 1: Hoàn thiện Hạ tầng Khai báo & Đồng bộ Thực thể (Tuần 1)
+- [ ] **1.1. Điền đủ `socialLinks` & `sameAs`:** Cập nhật link thật TikTok, Shopee, Facebook, Google Maps vào `data.js` (dòng 131) và `ClothingStore.sameAs` trong `index.html`, sau đó chạy `npm run build` để đồng bộ toàn bộ 23 trang.
+- [ ] **1.2. Tạo file `/llms.txt` (Chuyên đề 10 - GEO):** Bổ sung file tóm tắt thực thể Kh_DTS Kids Studio, danh mục độ tuổi 1–6T, bảng size tóm tắt và chính sách đổi trả cho AI Search Crawler.
+- [ ] **1.3. Google Search Console (GSC):** Submit `https://www.khdst.io.vn/sitemap.xml` (23 URLs); dùng **URL Inspection** kiểm tra & bấm **Request Indexing** cho `/`, `/tu-do-be`, `/cam-nang`, 4 bài cẩm nang và các sản phẩm chủ lực.
+- [ ] **1.4. Google Analytics 4 (GA4):** Vào *Admin → Events → Mark as key event* cho `purchase`, `begin_checkout`, `add_to_cart`, `zalo_click`, `size_calculate`; liên kết **GSC ↔ GA4**.
+- [ ] **1.5. Bing Webmaster Tools & IndexNow:** Xác minh site trên Bing (import từ GSC) và kích hoạt IndexNow để ép index nhanh trên Bing / Microsoft Copilot.
+
+## GIAI ĐOẠN 2: Local SEO & Google Business Profile (Tuần 1–2 | SOP 09)
+- [ ] **2.1. Tạo & Xác minh Google Business Profile (GBP):** Địa chỉ tại *Thị trấn Yên Định, Hải Hậu, Nam Định*, đồng bộ 100% **NAP** (`Kh_DTS Kids Studio` | `Thị trấn Yên Định, Hải Hậu, Nam Định` | `0397.221.170` | `https://www.khdst.io.vn/`).
+- [ ] **2.2. Bổ sung Geo Schema:** Thêm `geo` (`GeoCoordinates`) và `openingHoursSpecification` vào `ClothingStore` trong `index.html`.
+- [ ] **2.3. Tối ưu GBP & Review:** Đăng ảnh thật cửa hàng/giá treo, cập nhật GBP Post hàng tuần; xin đánh giá Google Maps từ khách mua tại shop và phản hồi có lồng từ khóa tự nhiên (*quần áo trẻ em Hải Hậu*, *thử đồ 3D*).
+
+## GIAI ĐOẠN 3: Kiểm định Technical, Rich Results & Pre-Publish Gate (Tuần 2 | SOP 04, 06)
+- [ ] **3.1. Test Rich Results & PageSpeed:** Kiểm tra `/`, `/cam-nang/...`, `/san-pham/...` qua **Google Rich Results Test** (0 lỗi Schema) và **PageSpeed Insights Mobile** (vùng xanh ≥ 90, LCP ≤ 2.5s, CLS < 0.1).
+- [ ] **3.2. Rà soát 15 Tiêu chí Vàng cho 4 bài `/cam-nang` & 13 trang `/san-pham`:**
+  - [ ] H1 duy nhất < 65 ký tự, chứa từ khóa chính ngay đầu.
+  - [ ] Sapo nằm trong 150 từ đầu; có khối trả lời AEO 45–55 từ hoặc bảng `<table>` tóm tắt (giật Top 0).
+  - [ ] Mục lục (TOC) gắn ID Jump Links; phân cấp H2/H3 không nhảy cóc.
+  - [ ] Ảnh WebP < 150KB, 100% có Alt Text mô tả ngữ cảnh (AI Vision) và khai báo `width`/`height` chống CLS.
+  - [ ] Tối thiểu 3 Internal Links trong Topic Cluster (Anchor Text tự nhiên) + ≥ 1 External Link nguồn uy tín.
+  - [ ] Văn phong RAG-Ready: có số liệu cụ thể (cm, kg, gsm cotton, đổi size 7 ngày), khách quan.
+
+## GIAI ĐOẠN 4: Mở rộng Nội dung Topic Cluster & AEO/GEO (Tuần 2–4 | SOP 01, 02, 03)
+- [ ] **4.1. Khai thác từ khóa dài (PAA / AlsoAsked / AnswerThePublic):** Tập trung 4 Cluster (Size & Số đo 1–6T; Phối đồ đi học mầm non; Chất liệu Cotton/Nỉ bông; Shop Hải Hậu).
+- [ ] **4.2. Xuất bản bài viết mới chuẩn RAG-Ready** (thêm vào `data.js` → chạy `npm run build` tự động tạo URL sạch & cập nhật `sitemap.xml`):
+  - [ ] *Bài 5 (AEO):* Bé 10kg, 12kg, 15kg, 18kg mặc size gì? Bảng quy đổi chi tiết 73–120.
+  - [ ] *Bài 6 (Cluster 2):* Gợi ý set đồ đi học mầm non & đi chơi cho bé 1–6 tuổi (gắn link thử đồ 3D).
+  - [ ] *Bài 7 (Cluster 3):* So sánh vải Cotton 100%, Interlock và Nỉ bông cho da bé nhạy cảm.
+  - [ ] *Bài 8 (Local BOFU):* Kinh nghiệm chọn mua quần áo trẻ em tại Yên Định, Hải Hậu – Giao nhanh 2H & Thử đồ 3D.
+
+## GIAI ĐOẠN 5: Off-page — Social Signal, Backlink & Brand Mention (Tuần 3–8 | Chuyên đề 6, 7, 8)
+- [ ] **5.1. Content Flywheel Đa kênh (Chuyên đề 7):** Mỗi bài `/cam-nang` tái chế thành 1 Video ngắn TikTok/Reels (quay thử đồ 3D hoặc hướng dẫn đo size) + 1 bài/carousel Facebook Fanpage & hội nhóm Mẹ & Bé Hải Hậu, trỏ link về đúng URL bài viết/danh mục.
+- [ ] **5.2. Entity & Social Profile Links (Chuyên đề 6):** Đặt link `https://www.khdst.io.vn/` trên Bio TikTok, Gian hàng Shopee, Facebook Fanpage, Zalo OA/Zalo Shop.
+- [ ] **5.3. Giám sát Brand Mention (Chuyên đề 8):** Tạo **Google Alerts** cho `"Kh_DTS Kids"` và `"khdst.io.vn"` để phát hiện bài nhắc tên chưa gắn link (*Unlinked Mention*) và liên hệ xin gắn link.
+- [ ] **5.4. Xây dựng Backlink an toàn (SOP 07 & 08):** Đặt liên kết từ danh bạ doanh nghiệp địa phương Nam Định / blog review Mẹ & Bé uy tín; kiểm tra định kỳ để loại trừ link rác/độc hại.
+
+## GIAI ĐOẠN 6: Vận hành Đo lường & Tối ưu Liên tục (Hàng tuần & Tháng 1–3)
+- [ ] **6.1. Thứ Hai hàng tuần:** Xuất dữ liệu GSC Performance lọc từ khóa **vị trí 11–20 có Impressions cao** → bổ sung H2/H3 & đoạn trả lời 45 từ đẩy lên Top 10; kiểm tra GA4 Key Events (`try_on_3d`, `size_calculate`, `add_to_cart`, `purchase`).
+- [ ] **6.2. 2 tuần/lần (GEO Live Probing):** Kiểm tra trực tiếp trên **Perplexity AI**, **ChatGPT Search**, **Google AI Overviews** các truy vấn *"bảng size quần áo trẻ em 1-6 tuổi"*, *"shop quần áo trẻ em Hải Hậu"*, *"thử đồ trẻ em 3D"* để đo tỷ lệ trích dẫn thương hiệu.
+- [ ] **6.3. Đánh giá KPI Tháng 1–3:**
+  - [ ] Tỷ lệ Index GSC: **> 85%** (≥ 20/23 URL)
+  - [ ] PageSpeed Mobile: **≥ 90**, CWV đạt vùng xanh
+  - [ ] Top 0 Featured Snippets: **3–5 truy vấn** (bảng size & câu hỏi cân nặng)
+  - [ ] Organic Clicks: **tăng ≥ 20%/tháng**; AI Citation xuất hiện trong **≥ 5 truy vấn**
+
+---
+
+## NHẬT KÝ CẬP NHẬT TIẾN ĐỘ (CHANGELOG)
+| Ngày | Hạng mục hoàn thành | Ghi chú / Chỉ số đạt được |
+|---|---|---|
+| `2026-12-16` | Hoàn thiện nền tảng SSG 23 URLs, Schema, GA4 `trackGA4()`, khởi tạo skill `khdst-seo` & lộ trình 6 giai đoạn | Commit lên `origin/main` |
+
+---
+
+## ĐỀ XUẤT KHUYẾN NGHỊ BƯỚC TIẾP THEO
+1. **Ưu tiên 1 (Code - 5 phút):** Tạo `/llms.txt` và bổ sung `GeoCoordinates` + `openingHoursSpecification` vào Schema `ClothingStore`, đồng thời điền link thật TikTok/Shopee/Facebook vào `data.js` (`sameAs`) rồi `npm run build`.
+2. **Ưu tiên 2 (Ngoại sàn - 10 phút):** Vào Google Search Console submit `sitemap.xml` (23 URLs) và Request Indexing trang chủ `/`, `/tu-do-be`, `/cam-nang`; đánh dấu Key Events trong GA4 và liên kết GSC ↔ GA4.
+3. **Ưu tiên 3 (Local SEO):** Tạo & xác minh Google Business Profile tại Thị trấn Yên Định, Hải Hậu, Nam Định đồng bộ 100% NAP với website.

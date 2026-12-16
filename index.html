@@ -1041,7 +1041,7 @@
         </div>
 
         <div class="mt-8 bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
-            <h2 class="font-display text-lg font-black uppercase text-[#1B050B] mb-4">SẢN PHẨM TƯƠNG TỰ CHO BÉ</h2>
+            <div role="heading" aria-level="2" class="font-display text-lg font-black uppercase text-[#1B050B] mb-4">SẢN PHẨM TƯƠNG TỰ CHO BÉ</div>
             <div id="pdpRelatedProducts" class="grid grid-cols-2 sm:grid-cols-4 gap-4"></div>
         </div>
     </div>
@@ -1072,7 +1072,7 @@
                 <div id="fullCartItemsList" class="space-y-3"></div>
             </div>
             <div class="bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 h-fit space-y-4 shadow-sm">
-                <h2 class="font-display font-extrabold text-sm uppercase text-[#1B050B]">Tóm tắt đơn hàng</h2>
+                <div role="heading" aria-level="2" class="font-display font-extrabold text-sm uppercase text-[#1B050B]">Tóm tắt đơn hàng</div>
                 <div class="space-y-2 text-xs">
                     <label class="flex items-center justify-between p-2.5 rounded-xl bg-[#F4F4F4] cursor-pointer">
                         <span class="flex items-center gap-2"><input type="radio" name="fullShippingMethod" value="haihau" checked onchange="setShippingMethod('haihau')"> Ship Hỏa Tốc Hải Hậu (2H)</span>
@@ -1106,7 +1106,7 @@
         <div role="heading" aria-level="1" data-view-h1="view-checkout" class="font-display text-2xl sm:text-3xl font-black uppercase text-[#1B050B] mb-6">THANH TOÁN ĐƠN HÀNG</div>
         <form onsubmit="submitFullCheckoutOrder(event)" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div class="bg-white border border-gray-200 rounded-2xl p-6 space-y-4 shadow-sm">
-                <h2 class="font-display font-bold text-sm uppercase text-[#1B050B]">Thông tin nhận đồ</h2>
+                <div role="heading" aria-level="2" class="font-display font-bold text-sm uppercase text-[#1B050B]">Thông tin nhận đồ</div>
                 <input type="text" id="chkCustomerName" aria-label="Họ tên ba mẹ" required placeholder="Họ tên ba/mẹ (*)" class="w-full bg-[#F4F4F4] border border-gray-200 rounded-xl px-4 py-3 text-xs">
                 <input type="tel" id="chkCustomerPhone" aria-label="Số điện thoại nhận hàng" required placeholder="Số điện thoại nhận hàng (*)" class="w-full bg-[#F4F4F4] border border-gray-200 rounded-xl px-4 py-3 text-xs">
                 <input type="text" id="chkCustomerAddress" aria-label="Địa chỉ nhận hàng" required placeholder="Địa chỉ nhận hàng chi tiết (*)" class="w-full bg-[#F4F4F4] border border-gray-200 rounded-xl px-4 py-3 text-xs">
@@ -1130,7 +1130,7 @@
             </div>
 
             <div class="bg-white border border-gray-200 rounded-2xl p-6 space-y-4 h-fit shadow-sm">
-                <h2 class="font-display font-bold text-sm uppercase text-[#1B050B]">Sản phẩm đã chọn</h2>
+                <div role="heading" aria-level="2" class="font-display font-bold text-sm uppercase text-[#1B050B]">Sản phẩm đã chọn</div>
                 <div id="chkItemsSummaryList" class="space-y-2 max-h-72 overflow-y-auto"></div>
                 <div class="border-t border-gray-200 pt-3 space-y-1.5 text-xs">
                     <div class="flex justify-between"><span>Tạm tính:</span><strong id="chkSubtotalText">0 đ</strong></div>

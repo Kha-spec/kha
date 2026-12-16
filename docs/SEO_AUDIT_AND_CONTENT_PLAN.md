@@ -1,43 +1,55 @@
 # BÁO CÁO AUDIT SEO – AEO – GEO – PAGESPEED & KẾ HOẠCH NỘI DUNG (KH_DTS KIDS)
 
-**Dự án:** `https://www.khdst.io.vn/` — Kh_DTS Kids Fashion Studio (Thời trang trẻ em 1–6 tuổi)  
+**Dự án:** `https://www.khdst.io.vn/` — Kh_DTS Kids Studio (Thời trang trẻ em 1–6 tuổi)  
 **Khu vực trọng tâm:** Thị trấn Yên Định, Huyện Hải Hậu, Tỉnh Nam Định & Online toàn quốc (TikTok, Shopee, Facebook, Website)  
+**Cập nhật Audit toàn diện:** `2026-12-16` *(Gộp On-page đã làm + PageSpeed Insights + GSC + GA4 + Google Trends)*  
 **Tham chiếu chuẩn:** `cam_nang_seo_geo_aeo_ai_execution.md` (12 Chuyên đề SEO – AEO – GEO)
 
 ---
 
 ## PHẦN 1: TỔNG HỢP KẾT QUẢ RÀ SOÁT (AUDIT) HIỆN TRẠNG
 
-### 1.1. Audit SEO On-page, AEO & GEO
-| Hạng mục | Hiện trạng trước khi tối ưu | Vấn đề / Khoảng trống | Phương án hoàn thiện |
+### 1.1. Audit SEO On-page, Technical, AEO & GEO (Đã triển khai tính đến `2026-12-16`)
+| Hạng mục | Trước tối ưu (`14/12/2026`) | Đã hoàn thiện (`16/12/2026`) | Khoảng trống còn lại |
 |---|---|---|---|
-| **Thẻ Meta & Canonical** | Đã có `<title>`, `<meta name="description">`, `lang="vi"` | Thiếu `<link rel="canonical">`, `meta robots`, `hreflang`, Open Graph (`og:*`), Twitter Card (`twitter:*`) | Bổ sung đầy đủ Canonical, `robots` max-snippet/max-image-preview, `hreflang="vi"`, Open Graph & Twitter Card; đồng bộ động khi chuyển route SPA |
-| **Thẻ H1 & Cấu trúc Heading** | `<h1>` bị ẩn bằng `sr-only` (`index.html#L171`) | Người dùng không thấy H1; trang chủ thiếu các khối văn bản H2/H3 chuẩn AEO/GEO | Hiển thị `<h1>` rõ ràng ở khu vực Hero Studio; bổ sung khu vực Cẩm nang & Bảng Size + FAQ chuẩn H2/H3 |
-| **Dữ liệu có cấu trúc (Schema JSON-LD)** | Chưa có bất kỳ thẻ `application/ld+json` nào | Công cụ tìm kiếm & AI Search (GEO) không nhận diện được Thực thể cửa hàng địa phương, giá sản phẩm, tồn kho, FAQ | Nhúng `@graph` gồm `ClothingStore`, `WebSite` (`SearchAction`), `ItemList` + `Product`/`Offer` (`VND`), `FAQPage`; cập nhật động `Product`/`Article` khi xem chi tiết |
-| **Nội dung AEO (Top 0) & GEO (RAG-Ready)** | Trang chủ thuần UI sản phẩm; 4 bài blog trong `data.js` chỉ dài ~30 chữ/bài | Không có đoạn định nghĩa 40–58 từ, không có bảng HTML `<table>` cho Featured Snippet, không có TOC nhảy mục, không có FAQ | Bổ sung đoạn định nghĩa Inverted Pyramid, Bảng Size 1–6T chuẩn `<table>`, 5 câu FAQ chuẩn RAG-Ready trên trang chủ; nâng cấp 4 bài blog chuẩn 15 tiêu chí Quality Gate |
-| **Quản trị Crawl & Index (`robots.txt`, `sitemap.xml`, `admin.html`)** | `robots.txt` chặn `/admin`, `/admin.html`; `sitemap.xml` có 1 URL `/`; `admin.html` không có `noindex` | Chưa mở tường minh bot AI (`GPTBot`, `OAI-SearchBot`, `PerplexityBot`, `Google-Extended`); link `admin.html` trên trang chủ dễ bị lộ index dạng không mô tả | Cập nhật `robots.txt` cho phép AI Search bots; thêm `noindex, nofollow` vào `admin.html` và `rel="nofollow"` trên link admin; bổ sung hướng dẫn chuyển sang Clean URLs trong lộ trình Content Plan |
-| **Lỗi chức năng & UX ảnh hưởng SEO/User Signals** | `calculateSize()` trong `app.js` tham chiếu sai ID (`sizeResult`, `sizeAdviceText` thay vì `sizeResultBox`, `sizeDescText`); Chatbot gợi ý sai tên SP ID 104 và giá ID 7; Header/Footer hiển thị `"Chưa cập nhật (Vào Admin)"` | Công cụ đo size bị lỗi JS không hiện kết quả; thông tin chưa nhất quán làm giảm tín nhiệm E-E-A-T | Sửa đúng ID trong `calculateSize()`, đồng bộ dữ liệu Chatbot với `data.js`, chuẩn hóa thông tin hiển thị mặc định |
+| **SSG Clean URLs & Sitemap** | Hash SPA (`#/...`), `sitemap.xml` chỉ có 1 URL `/` | `scripts/build-seo.cjs` xuất **23 trang tĩnh** (`/`, 4 trang tủ đồ theo tuổi, `/cam-nang` + 4 bài, 13 trang `/san-pham/...`); `sitemap.xml` đồng bộ **23 URLs** | Còn 1 sitemap `/` bị submit nhầm trên GSC gây `1 lỗi` (cần xóa) |
+| **Thẻ Meta, Canonical & Social** | Thiếu Canonical, `robots`, `hreflang`, OG/Twitter | Đủ `<link rel="canonical">`, `robots` max-snippet/max-image-preview, `hreflang="vi"`, Open Graph & Twitter Card đồng bộ trên 23 trang | Tiếp tục rà soát 15 Tiêu chí Vàng cho từng bài `/cam-nang` & `/san-pham` (Mục 3.2 Checklist) |
+| **Thẻ H1 & Cấu trúc Heading** | `<h1>` bị ẩn bằng `sr-only` | Hiện `<h1>` rõ ràng ở Hero Studio; bổ sung khối Cẩm nang, Bảng Size 1–6T (`<table>`) & FAQ chuẩn H2/H3 | Bổ sung thêm cụm từ khóa `quần áo trẻ em` (nhu cầu cao gấp ~3x `thời trang trẻ em`) vào Heading/Meta |
+| **Dữ liệu có cấu trúc (Schema JSON-LD)** | Chưa có thẻ `application/ld+json` | Nhúng `@graph` (`ClothingStore`, `WebSite`, `ItemList`, `FAQPage`) + trang con có `BreadcrumbList`, `Product`/`Offer` (VND, `MerchantReturnPolicy`), `Article`. **Rich Results Test:** 15 mục hợp lệ, **0 lỗi nghiêm trọng** | `ClothingStore.sameAs` chưa đủ link thật (TikTok, Shopee, Facebook, Google Maps); thiếu `geo` (`GeoCoordinates`) |
+| **Quản trị Crawl, AI Search (GEO) & Noindex** | `sitemap.xml` 1 URL; chưa mở bot AI; `admin.html` thiếu `noindex` | `robots.txt` mở bot AI (`GPTBot`, `OAI-SearchBot`, `PerplexityBot`, `Google-Extended`); `vercel.json` gắn `X-Robots-Tag: noindex, nofollow` cho `/admin`, `/gio-hang`, `/thanh-toan`, `/tra-cuu-don`; đã tạo `/llms.txt` & IndexNow key `1a9fcfa1210149058d7f4749700415b2.txt` | Cần push file IndexNow key lên `origin/main` để Vercel deploy live |
+| **Chức năng & E-E-A-T** | `calculateSize()` lỗi ID DOM; Chatbot sai tên/giá SP; thiếu favicon 404 | Đã sửa `calculateSize()`, đồng bộ dữ liệu Chatbot với `data.js`, thêm `favicon.svg`, sửa `label-content-name-mismatch` | Hoàn thiện Google Business Profile (GBP) tại Yên Định, Hải Hậu để đồng bộ Local NAP |
 
-### 1.2. Audit Kết nối GSC & GA4
-- **Google Search Console (GSC):**
-  - Đã gắn thẻ xác minh `<meta name="google-site-verification" content="xGVg5_J447GSL-JovjgW3lVNfg4JPS1amSGocM9nGHo" />` trong `index.html`.
-  - **Cần hoàn thiện ngoại sàn (trên giao diện GSC):** Submit `https://www.khdst.io.vn/sitemap.xml` và dùng **URL Inspection Tool** yêu cầu lập chỉ mục trang chủ sau khi deploy bản cập nhật Schema + AEO/GEO.
-- **Google Analytics 4 (GA4):**
-  - Đã gắn thẻ `gtag.js` (`G-ELBKF19EJC`) trong `index.html`.
-  - **Khoảng trống kỹ thuật phát hiện:** Website dùng Hash SPA (`#/shop`, `#/product/:id`, `#/blog/:id`, `#/cart`, `#/checkout`), nên GA4 mặc định chỉ ghi nhận 1 `page_view` lúc tải trang đầu và **chưa có sự kiện E-commerce / Key Events** (`view_item`, `add_to_cart`, `begin_checkout`, `purchase`, `search`, `try_on_3d`, `size_calculate`, `zalo_click`).
-  - **Giải pháp:** Bổ sung hàm `trackGA4()` trong `app.js` tự động bắn `page_view` ảo khi đổi route và đầy đủ các sự kiện chuyển đổi thương mại điện tử.
+### 1.2. Audit Tốc độ & Hiệu năng (PageSpeed Insights / Lighthouse 13.8.0)
+*So sánh trước tối ưu (`14/12/2026`) và đo live thực tế (`16/12/2026, 14:15–14:16 GMT+7`):*
 
-### 1.3. Audit PageSpeed Insights / Lighthouse (Đo thực tế trên `https://www.khdst.io.vn/` ngày 14/12/2026)
-- **Desktop:** Performance `99` | Accessibility `100` | Best Practices `96` | SEO `100` (FCP `0.5s`, LCP `0.9s`, CLS `0.017`, TBT `0ms`).
-- **Mobile:** Performance `80` | Accessibility `100` | Best Practices `96` | SEO `100` (FCP `3.5s`, LCP `3.5s`, Speed Index `5.0s`, TTI `4.5s`, TBT `10ms`, CLS `0`).
-- **Nguyên nhân nghẽn cổ chai Mobile tìm thấy từ báo cáo Lighthouse:**
-  1. **Console Error (Best Practices 96 -> 100):** Thiếu `/favicon.ico` dẫn đến lỗi HTTP `404`.
-  2. **Animation `.page-view` (`opacity: 0` -> `1`) + `elementRenderDelay` 2.208ms:** Làm toàn bộ vùng Hero `#view-home` không được tính là đã vẽ lúc khởi tạo, đẩy LCP xuống `span#topAnnouncementText` ở `3.5s`.
-  3. **Tải `gtag.js` (~183 KB) ở đầu `<head>` trước CSS & ảnh Hero:** Cạnh tranh băng thông Slow 4G với `dist/styles.min.css` và `assets/products/full-p1-sky.webp`.
-  4. **Render-blocking CSS (`dist/styles.min.css`, 199ms):** Chưa preload ảnh Hero `full-p1-sky.webp` và chưa áp dụng `content-visibility: auto` cho các section dưới màn hình.
-  5. **Image Delivery (~205 KiB lãng phí):** Widget Tin tức Hero (`48x48px`) đang tải ảnh full `full-p2-pink.webp` (47.8 KB) và `full-p1-sky.webp` (47.8 KB) thay vì ảnh thumbnail (`~3 KB`).
-  6. **Forced Reflow (~51ms trong `app.min.js`) + Render đồng bộ 100% DOM:** `initApp()` tạo toàn bộ Giá treo + Lưới Boy + Lưới Girl cùng lúc với Hero trong 1 tác vụ đồng bộ; đọc `window.innerWidth` ngay lúc khởi tạo.
-  7. **Accessibility Warning (`label-content-name-mismatch`):** `aria-label` trên logo link và nút giỏ hàng chưa khớp text hiển thị bên trong.
+| URL & Thiết bị | Performance | Accessibility | Best Practices | SEO | FCP | LCP | TBT | CLS | Speed Index |
+|---|---|---|---|---|---|---|---|---|---|
+| **`/` Mobile (Trước: 14/12)** | 80 | 100 | 96 | 100 | 3.5s | 3.5s | 10ms | 0 | 5.0s |
+| **`/` Mobile (Sau: 16/12)** | **99** | **100** | **100** | **100** | **0.9s** | **2.1s** | **30ms** | **0.002** | **0.9s** |
+| **`/` Desktop (Sau: 16/12)** | **100** | **100** | **100** | **100** | **0.3s** | **0.5s** | **0ms** | **0.002** | **0.5s** |
+| **`/cam-nang` Mobile (16/12)** | **100** | **100** | **100** | **100** | **0.9s** | **1.2s** | **50ms** | **0.009** | **2.1s** |
+| **`/cam-nang` Desktop (16/12)** | **100** | **100** | **100** | **100** | **0.2s** | **0.3s** | **50ms** | **0.001** | **0.4s** |
+
+- **Dữ liệu người dùng thực tế (CrUX):** `No Data` (cả GSC và PSI đều chưa đủ 90 ngày traffic thực tế).
+- **Điểm tối ưu còn lại từ Lighthouse Diagnostics (16/12/2026):**
+  1. **Improve image delivery:** Có thể tiết kiệm thêm **148 KiB** (`/` Mobile), **187 KiB** (`/` Desktop) và **89 KiB** (`/cam-nang` Mobile).
+  2. **Reduce unused JavaScript & Main-thread:** Còn **76 KiB** JS chưa dùng và **2 long tasks** trên main-thread.
+  3. **Render-blocking requests (`/cam-nang` Mobile):** Tiết kiệm tiềm năng **170 ms**.
+
+### 1.3. Audit Kết nối GSC, GA4 & Thị trường (Đo thực tế `16/12/2026`)
+- **Google Search Console (`https://www.khdst.io.vn/`):**
+  - *Property:* `https://www.khdst.io.vn/` đã xác thực; `sc-domain:khdst.io.vn` **chưa xác thực**.
+  - *Performance (28 ngày & 3 tháng, dữ liệu từ 13–14/12):* **0** Clicks, **0** Impressions, **0%** CTR, **0** Position (site vừa submit).
+  - *Indexing:* Pages đang xử lý dữ liệu; `/sitemap.xml` **Thành công** (**23 trang**), nhưng còn sitemap `/` bị **1 lỗi** (cần xóa). HTTPS đạt **1 URL HTTPS**, **0** lỗi.
+- **Google Analytics 4 (`khdst.io.vn` | `G-ELBKF19EJC`, kỳ 18/11 – 15/12/2026):**
+  - *Lưu lượng:* **15** Active users, **15** Sessions, **10** Engaged sessions (**66,67%**), **59** Events (`page_view`: 28, `first_visit`: 15, `session_start`: 15, `scroll`: 1), **0** Key events, **0s** Avg engagement time.
+  - *Kênh thu nạp:* **Direct** 12 phiên (80%, 83,33% engaged), **Paid Search** 3 phiên (20%, **0% engaged**), **Organic Search / Social / Referral: 0 phiên**.
+  - *Trang xem nhiều:* `/` chiếm **100%** (28 lượt xem). *(Realtime 16/12 đã ghi nhận `size_calculate`, `add_to_cart`, `begin_checkout`, `purchase`, chưa có `zalo_click`).*
+- **Google Trends (Việt Nam, 12 tháng `16/12/2025 – 16/12/2026`):**
+  - `quần áo trẻ em` (**35–100**, đỉnh **100** tuần `2026-11-08`, cao điểm cuối năm 90–98) áp đảo gấp ~3x `thời trang trẻ em` (**0–36**, đỉnh **36**); `bảng size quần áo trẻ em` là ngách nhỏ (đạt **11** tuần `2026-01-18`).
+  - **Nam Định (100)** và **Thái Bình (100)** dẫn đầu mức độ quan tâm `quần áo trẻ em` toàn quốc — lợi thế trực tiếp cho showroom tại Hải Hậu, Nam Định.
+  - *Từ khóa Top & Rising:* `shop quần áo trẻ em` (Top 100), `shop quần áo trẻ em gần đây` (**+60%**), `thời trang trẻ em cao cấp` (**+110%**), `quần áo siêu nhân trẻ em` (**+160%**), `bảng size quần áo trẻ em quảng châu` (Top 100).
+- **Google Ads Keyword Planner:** Tạm dừng tại màn hình thiết lập thanh toán `ads.google.com/aw/signup/payment` (chưa lấy được Search Volume/CPC).
 
 ---
 

@@ -616,10 +616,11 @@ function stampDistAndSyncInlineCss() {
     const studioHash = getFileHash(path.join(ROOT, 'dist', 'studio3d.min.js'));
     const appHash = getFileHash(path.join(ROOT, 'dist', 'app.min.js'));
 
+    const minCss = fs.existsSync(cssPath) ? fs.readFileSync(cssPath, 'utf8').trim() : '';
+
     // Sync #inlineStyles in index.html from dist/styles.min.css
     const indexPath = path.join(ROOT, 'index.html');
-    if (fs.existsSync(indexPath) && fs.existsSync(cssPath)) {
-        const minCss = fs.readFileSync(cssPath, 'utf8').trim();
+    if (fs.existsSync(indexPath) && minCss) {
         let indexHtml = fs.readFileSync(indexPath, 'utf8');
         indexHtml = indexHtml.replace(
             /<style id="inlineStyles">[\s\S]*?<\/style>/,
@@ -641,7 +642,15 @@ function stampDistAndSyncInlineCss() {
     for (const file of htmlDirs) {
         if (!fs.existsSync(file)) continue;
         let html = fs.readFileSync(file, 'utf8');
-        html = html.replace(/\/dist\/styles\.min\.css(\?v=[a-z0-9]+)?/g, `/dist/styles.min.css?v=${cssHash}`);
+        if (minCss) {
+            if (/<style id="inlineStyles">[\s\S]*?<\/style>/.test(html)) {
+                html = html.replace(/<style id="inlineStyles">[\s\S]*?<\/style>/, `<style id="inlineStyles">${minCss}</style>`);
+            } else {
+                html = html.replace(/<link rel="stylesheet" href="\/dist\/styles\.min\.css(\?v=[a-z0-9]+)?">/, `<style id="inlineStyles">${minCss}</style>`);
+            }
+        } else {
+            html = html.replace(/\/dist\/styles\.min\.css(\?v=[a-z0-9]+)?/g, `/dist/styles.min.css?v=${cssHash}`);
+        }
         fs.writeFileSync(file, html, 'utf8');
     }
 }

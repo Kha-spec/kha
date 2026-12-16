@@ -668,7 +668,14 @@ function extractTocItems(htmlContent) {
     const regex = /<h2[^>]*id="([^"]+)"[^>]*>([\s\S]*?)<\/h2>/gi;
     let m;
     while ((m = regex.exec(htmlContent)) !== null) {
-        const text = m[2].replace(/<[^>]+>/g, '').trim();
+        const text = m[2]
+            .replace(/<[^>]+>/g, '')
+            .replace(/&amp;/g, '&')
+            .replace(/&lt;/g, '<')
+            .replace(/&gt;/g, '>')
+            .replace(/&quot;/g, '"')
+            .replace(/&#39;/g, "'")
+            .trim();
         if (text) items.push({ id: m[1], text });
     }
     return items;

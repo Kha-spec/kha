@@ -18,9 +18,9 @@
 ## GIAI ĐOẠN 1: Hoàn thiện Hạ tầng Khai báo & Đồng bộ Thực thể (Tuần 1)
 - [ ] **1.1. Điền đủ `socialLinks` & `sameAs`:** Cập nhật link thật TikTok, Shopee, Facebook, Google Maps vào `data.js` (dòng 131) và `ClothingStore.sameAs` trong `index.html`, sau đó chạy `npm run build` để đồng bộ toàn bộ 23 trang.
 - [x] **1.2. Tạo file `/llms.txt` (Chuyên đề 10 - GEO):** Đã tích hợp tự động sinh `/llms.txt` trong `scripts/build-seo.cjs` (tóm tắt thực thể, bảng size 1–6T, danh mục độ tuổi, cẩm nang, 13 sản phẩm kèm giá VND & URL).
-- [ ] **1.3. Google Search Console (GSC):** Submit `https://www.khdst.io.vn/sitemap.xml` (23 URLs); dùng **URL Inspection** kiểm tra & bấm **Request Indexing** cho `/`, `/tu-do-be`, `/cam-nang`, 4 bài cẩm nang và các sản phẩm chủ lực.
-- [ ] **1.4. Google Analytics 4 (GA4):** Vào *Admin → Events → Mark as key event* cho `purchase`, `begin_checkout`, `add_to_cart`, `zalo_click`, `size_calculate`; liên kết **GSC ↔ GA4**.
-- [ ] **1.5. Bing Webmaster Tools & IndexNow:** Xác minh site trên Bing (import từ GSC) và kích hoạt IndexNow để ép index nhanh trên Bing / Microsoft Copilot.
+- [x] **1.3. Google Search Console (GSC):** Đã submit `https://www.khdst.io.vn/sitemap.xml` (**Thành công**, phát hiện **23 trang**); đã **Request Indexing** cho `/`, `/tu-do-be`, `/cam-nang` và **4/4 bài `/cam-nang/*`**.
+- [ ] **1.4. Google Analytics 4 (GA4):** Đã liên kết **GSC ↔ GA4** (14/12/2026) và `purchase` đã là Key event; **Realtime** đã ghi nhận `size_calculate`, `add_to_cart`, `begin_checkout`, `purchase` *(chưa có `zalo_click`)*. Chờ 24–48h để event hiện ở *Admin → Sự kiện gần đây* rồi bật **Mark as key event**.
+- [x] **1.5. Bing Webmaster Tools & IndexNow:** Đã import `https://www.khdst.io.vn/` từ GSC (`sitemap.xml` **Success**, 23 URLs); đã submit `/`, `/tu-do-be`, `/cam-nang` qua **URL Submission**; đã sinh **IndexNow API Key** và tạo file `1a9fcfa1210149058d7f4749700415b2.txt` tại root *(chờ commit/push lên `origin/main` để Vercel deploy live)*.
 
 ## GIAI ĐOẠN 2: Local SEO & Google Business Profile (Tuần 1–2 | SOP 09)
 - [ ] **2.1. Tạo & Xác minh Google Business Profile (GBP):** Địa chỉ tại *Thị trấn Yên Định, Hải Hậu, Nam Định*, đồng bộ 100% **NAP** (`Kh_DTS Kids Studio` | `Thị trấn Yên Định, Hải Hậu, Nam Định` | `0397.221.170` | `https://www.khdst.io.vn/`).
@@ -28,7 +28,7 @@
 - [ ] **2.3. Tối ưu GBP & Review:** Đăng ảnh thật cửa hàng/giá treo, cập nhật GBP Post hàng tuần; xin đánh giá Google Maps từ khách mua tại shop và phản hồi có lồng từ khóa tự nhiên (*quần áo trẻ em Hải Hậu*, *thử đồ 3D*).
 
 ## GIAI ĐOẠN 3: Kiểm định Technical, Rich Results & Pre-Publish Gate (Tuần 2 | SOP 04, 06)
-- [ ] **3.1. Test Rich Results & PageSpeed:** Kiểm tra `/`, `/cam-nang/...`, `/san-pham/...` qua **Google Rich Results Test** (0 lỗi Schema) và **PageSpeed Insights Mobile** (vùng xanh ≥ 90, LCP ≤ 2.5s, CLS < 0.1).
+- [x] **3.1. Test Rich Results & PageSpeed:** Đã kiểm tra `/` (`2026-12-16`): **Google Rich Results Test** (**15 mục hợp lệ, 0 lỗi nghiêm trọng**, 37 cảnh báo không nghiêm trọng); **PageSpeed Insights Mobile 99/100** (LCP **2.1s**, CLS **0.002**, FCP **0.9s**, TBT **70ms**), **Desktop 100/100**. *(Tiếp tục test thêm mẫu `/cam-nang/...` và `/san-pham/...` khi rà soát Giai đoạn 3.2).*
 - [ ] **3.2. Rà soát 15 Tiêu chí Vàng cho 4 bài `/cam-nang` & 13 trang `/san-pham`:**
   - [ ] H1 duy nhất < 65 ký tự, chứa từ khóa chính ngay đầu.
   - [ ] Sapo nằm trong 150 từ đầu; có khối trả lời AEO 45–55 từ hoặc bảng `<table>` tóm tắt (giật Top 0).
@@ -68,10 +68,13 @@
 | `2026-12-16` | Hoàn thiện nền tảng SSG 23 URLs, Schema, GA4 `trackGA4()`, khởi tạo skill `khdst-seo` & lộ trình 6 giai đoạn | Commit `23bab3a` lên `origin/main` |
 | `2026-12-16` | Tích hợp `buildLlmsTxt()` vào `scripts/build-seo.cjs` & chạy `npm run build` xuất `/llms.txt` (mục 1.2) | File `llms.txt` (47 dòng) sẵn sàng cho AI Search Crawlers |
 | `2026-12-16` | Tối ưu `vercel.json` (`trailingSlash: false`, cache immutable `/dist/`, headers `/llms.txt` & security), thêm `.vercelignore`, `.gitattributes`, `scripts/verify-seo.cjs` & GitHub Actions CI | Pass kiểm định 23/23 trang SEO |
+| `2026-12-16` | Thực thi trình duyệt: kiểm tra `/llms.txt` & `sitemap.xml` (200 OK), Rich Results Test, PageSpeed Insights, submit GSC `sitemap.xml` (23 URLs) + Request Indexing, kiểm tra GA4 & GSC link | Rich Results **0 lỗi** (15 mục hợp lệ); PSI Mobile **99/100** (LCP 2.1s, CLS 0.002), Desktop **100/100**; GSC↔GA4 đã liên kết |
+| `2026-12-16` | Request Indexing **4/4 bài `/cam-nang/*`** trên GSC; xác minh **GA4 Realtime** nhận đủ `size_calculate`, `add_to_cart`, `begin_checkout`, `purchase`; mở Bing Import GSC | Cả 4 bài cẩm nang vào hàng đợi index; Bing đang chờ user xác nhận Google OAuth |
+| `2026-12-16` | Hoàn tất **Bing Webmaster Tools** (import GSC, `sitemap.xml` Success 23 URLs, submit 3 URLs chính) & tạo file IndexNow key `1a9fcfa1210149058d7f4749700415b2.txt` | Bing quota còn 97/100; chờ push file IndexNow key lên `origin/main` |
 
 ---
 
 ## ĐỀ XUẤT KHUYẾN NGHỊ BƯỚC TIẾP THEO
-1. **Ưu tiên 1 (Ngoại sàn - 10 phút):** Vào Google Search Console submit `sitemap.xml` (23 URLs) và Request Indexing trang chủ `/`, `/tu-do-be`, `/cam-nang`, kiểm tra `/llms.txt` live; đánh dấu Key Events trong GA4 và liên kết GSC ↔ GA4.
-2. **Ưu tiên 2 (Local SEO):** Tạo & xác minh Google Business Profile tại Thị trấn Yên Định, Hải Hậu, Nam Định đồng bộ 100% NAP với website, lấy tọa độ Maps & link thật.
-3. **Ưu tiên 3 (Bổ sung khi có link - Giai đoạn 1.1 & 2.2):** Gửi link TikTok, Shopee, Facebook, Google Maps + tọa độ GPS để cập nhật `data.js` (`socialLinks`) và `ClothingStore` (`sameAs`, `GeoCoordinates`) rồi `npm run build`.
+1. **Ưu tiên 1 (Deploy IndexNow Key & Bật Key Events GA4):** Commit & push `1a9fcfa1210149058d7f4749700415b2.txt` + `docs/SEO_ROADMAP_CHECKLIST.md` lên `origin/main` để kích hoạt IndexNow trên Vercel; sau 24–48h vào GA4 *Admin → Sự kiện gần đây* bật **Mark as key event** cho `size_calculate`, `add_to_cart`, `begin_checkout`, `zalo_click`.
+2. **Ưu tiên 2 (Local SEO & Entity - Mục 2.1, 2.2, 1.1):** Tạo & xác minh **Google Business Profile** tại Thị trấn Yên Định, Hải Hậu, Nam Định (NAP chuẩn), sau đó gửi link **TikTok, Shopee, Facebook, Google Maps + tọa độ GPS** để cập nhật `data.js` và `index.html`.
+3. **Ưu tiên 3 (On-page & Nội dung - Mục 3.2 & 4.2):** Rà soát 15 Tiêu chí Vàng cho 4 bài `/cam-nang` + 13 trang `/san-pham` và xuất bản Bài 5 AEO (*Bé 10kg, 12kg, 15kg, 18kg mặc size gì?*).

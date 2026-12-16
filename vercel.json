@@ -3,7 +3,11 @@
   "cleanUrls": true,
   "rewrites": [
     { "source": "/admin", "destination": "/admin.html" },
-    { "source": "/favicon.ico", "destination": "/assets/favicon.svg" }
+    { "source": "/favicon.ico", "destination": "/assets/favicon.svg" },
+    { "source": "/tu-do-be/:cat", "destination": "/index.html" },
+    { "source": "/gio-hang", "destination": "/index.html" },
+    { "source": "/thanh-toan", "destination": "/index.html" },
+    { "source": "/tra-cuu-don", "destination": "/index.html" }
   ],
   "headers": [
     {
@@ -15,7 +19,13 @@
     {
       "source": "/dist/(.*)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+        { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }
+      ]
+    },
+    {
+      "source": "/(admin|admin\\.html|gio-hang|thanh-toan|tra-cuu-don)",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
       ]
     },
     {

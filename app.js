@@ -102,23 +102,95 @@
         return `<svg class="icon${cls ? ' ' + cls : ''}" aria-hidden="true"><use href="#ic-${name}"/></svg>`;
     }
 
-    function updatePageMeta(title, description) {
+    const SITE_ORIGIN = 'https://www.khdst.io.vn';
+    const TRANSPARENT_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+
+    function toAssetUrl(url) {
+        if (!url || typeof url !== 'string') return url;
+        if (url.startsWith('http') || url.startsWith('data:') || url.startsWith('/')) return url;
+        return (global.location && global.location.protocol !== 'file:') ? '/' + url : url;
+    }
+
+    function toIsoDate(dateStr) {
+        if (!dateStr) return '2026-12-16';
+        const m = String(dateStr).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+        if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+        return String(dateStr);
+    }
+
+    function setMetaTag(selector, attrName, attrVal, content) {
+        let el = document.querySelector(selector);
+        if (!el) {
+            el = document.createElement('meta');
+            el.setAttribute(attrName, attrVal);
+            document.head.appendChild(el);
+        }
+        el.setAttribute('content', content);
+    }
+
+    function setLinkTag(rel, href, extraAttrs = {}) {
+        const selector = extraAttrs.hreflang
+            ? `link[rel="${rel}"][hreflang="${extraAttrs.hreflang}"]`
+            : `link[rel="${rel}"]`;
+        let el = document.querySelector(selector);
+        if (!el) {
+            el = document.createElement('link');
+            el.setAttribute('rel', rel);
+            Object.keys(extraAttrs).forEach(k => el.setAttribute(k, extraAttrs[k]));
+            document.head.appendChild(el);
+        }
+        el.setAttribute('href', href);
+    }
+
+    function updatePageMeta(title, description, options = {}) {
+        const canonicalPath = options.canonicalPath !== undefined ? options.canonicalPath : (window.location.pathname || '/');
+        const canonicalUrl = `${SITE_ORIGIN}${canonicalPath === '/' ? '/' : canonicalPath.replace(/\/+$/, '')}`;
+        const imageUrl = options.image
+            ? (options.image.startsWith('http') ? options.image : `${SITE_ORIGIN}${toAssetUrl(options.image)}`)
+            : `${SITE_ORIGIN}/assets/products/full-p1-sky.webp`;
+        const robotsVal = options.noindex
+            ? 'noindex, nofollow'
+            : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+
         if (title) {
             document.title = title;
-            const ogTitle = document.querySelector('meta[property="og:title"]');
-            if (ogTitle) ogTitle.content = title;
+            setMetaTag('meta[property="og:title"]', 'property', 'og:title', title);
+            setMetaTag('meta[name="twitter:title"]', 'name', 'twitter:title', title);
         }
         if (description) {
-            let meta = document.querySelector('meta[name="description"]');
-            if (!meta) {
-                meta = document.createElement('meta');
-                meta.name = 'description';
-                document.head.appendChild(meta);
-            }
-            meta.content = description;
-            const ogDesc = document.querySelector('meta[property="og:description"]');
-            if (ogDesc) ogDesc.content = description;
+            setMetaTag('meta[name="description"]', 'name', 'description', description);
+            setMetaTag('meta[property="og:description"]', 'property', 'og:description', description);
+            setMetaTag('meta[name="twitter:description"]', 'name', 'twitter:description', description);
         }
+        setMetaTag('meta[name="robots"]', 'name', 'robots', robotsVal);
+        setMetaTag('meta[property="og:type"]', 'property', 'og:type', options.ogType || 'website');
+        setMetaTag('meta[property="og:url"]', 'property', 'og:url', canonicalUrl);
+        setMetaTag('meta[property="og:image"]', 'property', 'og:image', imageUrl);
+        setMetaTag('meta[name="twitter:image"]', 'name', 'twitter:image', imageUrl);
+        setLinkTag('canonical', canonicalUrl);
+        setLinkTag('alternate', canonicalUrl, { hreflang: 'vi' });
+    }
+
+    function syncActiveViewH1(activeViewId) {
+        document.querySelectorAll('[data-view-h1]').forEach(el => {
+            const viewId = el.getAttribute('data-view-h1');
+            const shouldBeH1 = viewId === activeViewId;
+            const currentTag = el.tagName.toLowerCase();
+            if ((shouldBeH1 && currentTag === 'h1') || (!shouldBeH1 && currentTag === 'div')) return;
+
+            const replacement = document.createElement(shouldBeH1 ? 'h1' : 'div');
+            Array.from(el.attributes).forEach(attr => {
+                if (!shouldBeH1 && (attr.name === 'role' || attr.name === 'aria-level')) return;
+                if (shouldBeH1 && (attr.name === 'role' || attr.name === 'aria-level')) return;
+                replacement.setAttribute(attr.name, attr.value);
+            });
+            if (!shouldBeH1) {
+                replacement.setAttribute('role', 'heading');
+                replacement.setAttribute('aria-level', '1');
+            }
+            replacement.innerHTML = el.innerHTML;
+            el.replaceWith(replacement);
+        });
     }
 
     function updateDynamicSchema(schemaObj) {
@@ -167,7 +239,38 @@
 
         window.removeEventListener('hashchange', handleRoute);
         window.addEventListener('hashchange', handleRoute);
+        window.removeEventListener('popstate', handleRoute);
+        window.addEventListener('popstate', handleRoute);
+        setupCleanLinkInterception();
         handleRoute();
+    }
+
+    function navigateTo(urlPath, replace = false) {
+        const cleanTarget = urlPath.startsWith('/') ? urlPath : '/' + urlPath;
+        if (global.location && global.location.protocol !== 'file:' && global.history && global.history.pushState) {
+            if (replace) global.history.replaceState(null, '', cleanTarget);
+            else global.history.pushState(null, '', cleanTarget);
+            handleRoute();
+            return;
+        }
+        window.location.hash = '#' + cleanTarget;
+    }
+
+    function setupCleanLinkInterception() {
+        if (document.body.dataset.cleanLinkBound === '1') return;
+        document.body.dataset.cleanLinkBound = '1';
+        document.addEventListener('click', (e) => {
+            if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+            const a = e.target.closest('a[href]');
+            if (!a) return;
+            const rawHref = a.getAttribute('href') || '';
+            if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('http') || rawHref.startsWith('mailto:') || rawHref.startsWith('tel:')) return;
+            if (a.target === '_blank' || rawHref.includes('admin')) return;
+            if (rawHref.startsWith('/')) {
+                e.preventDefault();
+                navigateTo(rawHref);
+            }
+        });
     }
 
     function loadCartFromSession() {
@@ -228,15 +331,15 @@
 
         if (s.storeVisual) {
             const img = document.getElementById('storeImgVisual');
-            if (img && s.storeVisual.image) img.src = s.storeVisual.image;
+            if (img && s.storeVisual.image) img.src = toAssetUrl(s.storeVisual.image);
         }
         if (s.socialLinks) {
             [['footerSocialTiktok', s.socialLinks.tiktok], ['footerSocialShopee', s.socialLinks.shopee], ['footerSocialFacebook', s.socialLinks.facebook], ['footerSocialZalo', s.socialLinks.zalo]].forEach(([id, url]) => {
                 const el = document.getElementById(id);
                 if (!el) return;
-                if (url && url.startsWith('http')) { el.href = url; el.target = '_blank'; }
-                else if (id === 'footerSocialZalo') { el.href = '#/'; el.removeAttribute('target'); el.onclick = (e) => { e.preventDefault(); openZaloModal(); }; }
-                else { el.href = '#/shop'; el.removeAttribute('target'); el.onclick = (e) => { e.preventDefault(); showToast('Bạn có thể thêm link kênh bán trong trang Quản Trị!'); }; }
+                if (url && url.startsWith('http')) { el.href = url; el.target = '_blank'; el.rel = 'noopener noreferrer'; }
+                else if (id === 'footerSocialZalo') { el.href = '/'; el.removeAttribute('target'); el.onclick = (e) => { e.preventDefault(); openZaloModal(); }; }
+                else { el.href = '/tu-do-be'; el.removeAttribute('target'); el.onclick = (e) => { e.preventDefault(); showToast('Bạn có thể thêm link kênh bán trong trang Quản Trị!'); }; }
             });
         }
     }
@@ -250,9 +353,10 @@
             return;
         }
         box.innerHTML = articles.map(a => {
-            const thumbSrc = a.thumb || a.image;
+            const thumbSrc = toAssetUrl(a.thumb || a.image);
+            const artUrl = StoreService.getArticleUrl(a);
             return `
-            <a href="#/blog/${a.id}" class="flex items-start gap-2.5 p-2 rounded-xl hover:bg-[#FAF6F0] transition-colors group">
+            <a href="${artUrl}" class="flex items-start gap-2.5 p-2 rounded-xl hover:bg-[#FAF6F0] transition-colors group">
                 ${thumbSrc ? `<img src="${thumbSrc}" alt="${a.title}" width="48" height="48" loading="lazy" decoding="async" class="w-12 h-12 rounded-lg object-contain bg-[#FAF6F0] flex-shrink-0 border border-borderwarm p-0.5">` : `<span class="w-12 h-12 rounded-lg bg-[#F7F0E6] flex items-center justify-center text-[#7A5B3A] flex-shrink-0">${svgIcon('newspaper')}</span>`}
                 <div class="min-w-0 flex-1">
                     <div class="text-xs font-bold text-ink group-hover:text-[#7A5B3A] line-clamp-2 leading-snug">${a.title}</div>
@@ -274,8 +378,9 @@
     function scrollToSection(id) {
         ensureHomeInitialized();
         ensureBelowFoldInitialized();
-        if (window.location.hash && window.location.hash !== '#/' && window.location.hash !== '#') {
-            window.location.hash = '#/';
+        const isHome = !document.getElementById('view-home')?.classList.contains('hidden');
+        if (!isHome) {
+            navigateTo('/');
             setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }), 120);
         } else {
             document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
@@ -288,7 +393,7 @@
         if (q) trackGA4('search', { search_term: q });
         const shopSearch = document.getElementById('shopSearchInput');
         if (shopSearch) shopSearch.value = q;
-        window.location.hash = '#/shop';
+        navigateTo(q ? `/tu-do-be?q=${encodeURIComponent(q)}` : '/tu-do-be');
         setTimeout(() => applyShopFilters(), 80);
     }
 
@@ -306,7 +411,7 @@
 
     function quickJumpCategory(cat) {
         ensureHomeInitialized();
-        window.location.hash = '#/';
+        if (document.getElementById('view-home')?.classList.contains('hidden')) navigateTo('/');
         setStudioCategory(cat);
         setTimeout(() => document.getElementById('studio3dSection')?.scrollIntoView({ behavior: 'smooth' }), 80);
     }
@@ -427,11 +532,12 @@
         if (!el) return;
         if (!src) {
             el.classList.add('hidden');
-            el.removeAttribute('src');
+            el.src = TRANSPARENT_PIXEL;
             return;
         }
+        const resolved = toAssetUrl(src);
         el.classList.remove('hidden');
-        if (el.getAttribute('src') !== src) el.src = src;
+        if (el.getAttribute('src') !== resolved) el.src = resolved;
         if (extraStyleFn) extraStyleFn(el);
     }
 
@@ -457,7 +563,7 @@
         if (bgEl) {
             const fallbackStage = g === 'girl' ? 'assets/products/full-p2-pink.webp' : 'assets/products/full-p1-sky.webp';
             const topFitUrl = wornTop ? StoreService.getProductFitImage(wornTop, wornTopColor) : '';
-            const bgSrc = (topFitUrl && topFitUrl.includes('full-p')) ? topFitUrl : fallbackStage;
+            const bgSrc = toAssetUrl((topFitUrl && topFitUrl.includes('full-p')) ? topFitUrl : fallbackStage);
             if (bgEl.getAttribute('src') !== bgSrc) bgEl.src = bgSrc;
         }
 
@@ -529,7 +635,7 @@
             else { tx = 680; tz = -250; ry = -28; scale = 0.58; opacity = 0.4; }
 
             const colorIdx = (offset === 0) ? studioSelectedColorIndex : 0;
-            const imgSrc = StoreService.getProductImage(p, colorIdx);
+            const imgSrc = toAssetUrl(StoreService.getProductImage(p, colorIdx));
             const isActive = offset === 0;
 
             return `
@@ -572,7 +678,10 @@
         const activeColor = colors[studioSelectedColorIndex] || colors[0];
 
         const thumb = document.getElementById('studioDockThumb');
-        if (thumb) thumb.src = StoreService.getProductThumb(p, studioSelectedColorIndex);
+        if (thumb) {
+            thumb.src = toAssetUrl(StoreService.getProductThumb(p, studioSelectedColorIndex));
+            thumb.alt = `${p.name} - ${activeColor.name}`;
+        }
         if (document.getElementById('studioActiveName')) document.getElementById('studioActiveName').textContent = p.name;
         if (document.getElementById('studioActivePrice')) document.getElementById('studioActivePrice').textContent = formatCurrency(p.price);
         if (document.getElementById('studioActiveColorLabel')) document.getElementById('studioActiveColorLabel').textContent = `${activeColor.name} • ${p.ageLabel || getAgeText(p.ageGroup)}`;
@@ -615,7 +724,7 @@
         ensureHomeInitialized();
         const p = StoreService.getProductById(productId);
         if (!p) return;
-        window.location.hash = '#/';
+        if (document.getElementById('view-home')?.classList.contains('hidden')) navigateTo('/');
         studioAge = 'all';
         studioCategory = 'all';
         studioGender = 'all';
@@ -653,7 +762,9 @@
 
         track.innerHTML = products.map((p, idx) => {
             const cIdx = (p.id === rackActiveProductId) ? rackActiveColorIndex : 0;
-            const imgSrc = StoreService.getProductImage(p, cIdx);
+            const cObj = (p.colors && p.colors[cIdx]) || null;
+            const imgSrc = toAssetUrl(StoreService.getProductImage(p, cIdx));
+            const altText = cObj ? `${p.name} - ${cObj.name}` : p.name;
             const isFocused = p.id === rackActiveProductId;
             const needsHookCord = p.category === 'shoes' || p.category === 'accessory';
 
@@ -663,7 +774,7 @@
                      class="rack-hanger-item flex-shrink-0 w-44 sm:w-52 cursor-pointer select-none pt-0 pb-2 flex flex-col items-center group"
                      style="transform-origin: 50% 4px;">
                     ${needsHookCord ? `<div class="w-[2px] h-10 bg-zinc-400 rounded-full relative flex items-end justify-center"><span class="w-2.5 h-2.5 rounded-full border-2 border-zinc-500 bg-white translate-y-1"></span></div>` : ''}
-                    <img id="rackImg-${p.id}" src="${imgSrc}" alt="${p.name}" width="480" height="593" loading="lazy" decoding="async"
+                    <img id="rackImg-${p.id}" src="${imgSrc}" alt="${altText}" width="480" height="593" loading="lazy" decoding="async"
                          class="w-full ${needsHookCord ? 'h-48 sm:h-56 p-3' : 'h-60 sm:h-68'} object-contain object-top transition-transform duration-300 ${isFocused ? 'scale-105 drop-shadow-[0_22px_28px_rgba(0,0,0,0.18)]' : 'opacity-85 group-hover:scale-105 drop-shadow-[0_12px_18px_rgba(0,0,0,0.12)]'}"
                          draggable="false">
                 </div>
@@ -731,7 +842,9 @@
         const p = StoreService.getProductById(productId);
         const imgEl = document.getElementById(`rackImg-${productId}`);
         if (p && imgEl) {
-            imgEl.src = StoreService.getProductImage(p, colorIdx);
+            const cObj = (p.colors && p.colors[colorIdx]) || null;
+            imgEl.src = toAssetUrl(StoreService.getProductImage(p, colorIdx));
+            imgEl.alt = cObj ? `${p.name} - ${cObj.name}` : p.name;
         }
         const all = (storeData.products || []).filter(x => x.inStock !== false);
         const idx = all.findIndex(x => x.id === productId);
@@ -850,7 +963,9 @@
     function buildProductCardHTML(p) {
         const colors = p.colors || [{ name: 'Mặc định', hex: '#F4E8C9', image: p.image }];
         const cIdx = cardColorSelection[p.id] || 0;
-        const imgSrc = StoreService.getProductImage(p, cIdx);
+        const activeColor = colors[cIdx] || colors[0];
+        const imgSrc = toAssetUrl(StoreService.getProductImage(p, cIdx));
+        const prodUrl = StoreService.getProductUrl(p);
         const discount = p.originalPrice && p.originalPrice > p.price ? Math.round((1 - p.price / p.originalPrice) * 100) : 0;
         const defaultSize = p.selectedSize || (p.sizes && p.sizes[0]) || '100';
 
@@ -866,7 +981,7 @@
             <div class="product-card bg-white border border-[#EAEAEA] rounded-2xl p-3 flex flex-col justify-between hover:border-[#B8966E]">
                 <div>
                     <div onclick="openGarmentInspectorModal(${p.id}, cardColorSelection[${p.id}] || 0)" class="relative rounded-xl overflow-hidden bg-[#FAF6F0] aspect-[4/4.2] mb-2.5 cursor-pointer group border border-[#F0F0F0]">
-                        <img id="cardImg-${p.id}" src="${imgSrc}" alt="${p.name}" width="480" height="593" loading="lazy" decoding="async" class="w-full h-full object-contain p-1.5 transition-transform duration-300 group-hover:scale-105">
+                        <img id="cardImg-${p.id}" src="${imgSrc}" alt="${p.name} - ${activeColor.name}" width="480" height="593" loading="lazy" decoding="async" class="w-full h-full object-contain p-1.5 transition-transform duration-300 group-hover:scale-105">
                         <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-white/95 border border-[#E5E5E5] text-[10px] font-extrabold text-[#7A5B3A]">${getAgeShortTag(p.ageGroup)}</span>
                         ${discount > 0 ? `<span class="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-[#C81144] text-white text-[10px] font-extrabold shadow-sm">-${discount}%</span>` : ''}
                     </div>
@@ -874,7 +989,7 @@
                         <span>${getGenderBadge(p.gender)}</span>
                         <div class="flex items-center gap-0.5">${swatchesHtml}</div>
                     </div>
-                    <a href="#/product/${p.id}" class="font-bold text-xs sm:text-[13px] text-ink hover:text-[#7A5B3A] line-clamp-2 title-safe block leading-snug min-h-[2.4em]">${p.name}</a>
+                    <a href="${prodUrl}" class="font-bold text-xs sm:text-[13px] text-ink hover:text-[#7A5B3A] line-clamp-2 title-safe block leading-snug min-h-[2.4em]">${p.name}</a>
                 </div>
 
                 <div class="pt-2.5 mt-2 border-t border-[#F2F2F2] space-y-2">
@@ -977,7 +1092,7 @@
             scrollToSection('studio3dSection');
         } else if (action === 'scrollSize') {
             scrollToSection('size-guide');
-        } else window.location.hash = '#/shop';
+        } else navigateTo('/tu-do-be');
     }
 
     function scrollToSizeWithPreset(h, w) {
@@ -1015,74 +1130,172 @@
     // =========================================================================
     // 6. ROUTING SPA & SHOP (LỌC ĐỘ TUỔI) & PDP & BLOG
     // =========================================================================
+    function parseCurrentRoute() {
+        const rawHash = window.location.hash || '';
+        const params = new URLSearchParams(window.location.search || '');
+        if (rawHash.startsWith('#/')) {
+            const parts = rawHash.replace(/^#/, '').split('?')[0].split('/').filter(Boolean);
+            const hashQuery = rawHash.includes('?') ? new URLSearchParams(rawHash.split('?')[1]) : params;
+            return { mainRoute: parts[0] || '', subParam: parts[1] || '', params: hashQuery, fromHash: true };
+        }
+        const pathParts = (window.location.pathname || '/').replace(/\.html$/i, '').split('/').filter(Boolean);
+        const seg0 = pathParts[0] || '';
+        const seg1 = pathParts[1] || '';
+        if (!seg0 || seg0 === 'index') return { mainRoute: 'home', subParam: '', params, fromHash: false };
+        if (seg0 === 'tu-do-be' || seg0 === 'shop') return { mainRoute: 'shop', subParam: seg1, params, fromHash: false };
+        if (seg0 === 'do-be-1-2-tuoi') return { mainRoute: 'shop', subParam: 'age:1-2', params, fromHash: false };
+        if (seg0 === 'do-be-3-4-tuoi') return { mainRoute: 'shop', subParam: 'age:3-4', params, fromHash: false };
+        if (seg0 === 'do-be-5-6-tuoi') return { mainRoute: 'shop', subParam: 'age:5-6', params, fromHash: false };
+        if (seg0 === 'san-pham' || seg0 === 'product') return { mainRoute: 'product', subParam: seg1, params, fromHash: false };
+        if (seg0 === 'cam-nang' || seg0 === 'blog') return { mainRoute: 'blog', subParam: seg1, params, fromHash: false };
+        if (seg0 === 'gio-hang' || seg0 === 'cart') return { mainRoute: 'cart', subParam: '', params, fromHash: false };
+        if (seg0 === 'thanh-toan' || seg0 === 'checkout') return { mainRoute: 'checkout', subParam: '', params, fromHash: false };
+        if (seg0 === 'tra-cuu-don' || seg0 === 'tracking') return { mainRoute: 'tracking', subParam: '', params, fromHash: false };
+        return { mainRoute: 'home', subParam: '', params, fromHash: false };
+    }
+
     function handleRoute() {
-        const rawHash = window.location.hash || '#/';
-        const parts = rawHash.replace(/^#/, '').split('/').filter(Boolean);
-        const mainRoute = parts[0] || '';
+        const { mainRoute, subParam, params, fromHash } = parseCurrentRoute();
+        if (fromHash && global.location && global.location.protocol !== 'file:' && global.history && global.history.replaceState) {
+            const mapped = mainRoute === 'shop' ? (subParam ? `/tu-do-be/${subParam}` : '/tu-do-be')
+                : mainRoute === 'product' ? `/san-pham/${subParam}`
+                : mainRoute === 'blog' ? (subParam ? `/cam-nang/${subParam}` : '/cam-nang')
+                : mainRoute === 'cart' ? '/gio-hang'
+                : mainRoute === 'checkout' ? '/thanh-toan'
+                : mainRoute === 'tracking' ? '/tra-cuu-don'
+                : '/';
+            global.history.replaceState(null, '', mapped);
+        }
 
         document.querySelectorAll('.page-view').forEach(v => v.classList.add('hidden'));
-        document.querySelectorAll('.nav-link').forEach(link => {
-            const href = link.getAttribute('href');
-            const active = ((rawHash === '#/' || rawHash === '' || rawHash === '#') && href === '#/') || (href && href !== '#/' && rawHash.startsWith(href));
-            link.classList.toggle('text-[#B8966E]', active);
-        });
+        if (mainRoute !== 'blog' || !subParam) {
+            const artBox = document.getElementById('articleDetailBody');
+            if (artBox) artBox.innerHTML = '';
+        }
 
+        let activeViewId = 'view-home';
         if (!mainRoute || mainRoute === 'home') {
+            activeViewId = 'view-home';
             document.getElementById('view-home')?.classList.remove('hidden');
             ensureHomeInitialized();
+            const tryonId = params.get('tryon');
+            if (tryonId) {
+                setTimeout(() => applyProductToStudioAndScroll(Number(tryonId), 0), 60);
+            }
             updateDynamicSchema(null);
             updatePageMeta(
                 'Kh_DTS Kids | Thời Trang Trẻ Em 1–6 Tuổi & Thử Đồ 3D',
-                'Thời trang trẻ em 1–6 tuổi tại Hải Hậu, Nam Định. Thử đồ 3D trực tiếp theo độ tuổi 1–2T, 3–4T, 5–6T, cotton an toàn, đổi size 7 ngày, ship nhanh toàn quốc.'
+                'Thời trang trẻ em 1–6 tuổi tại Hải Hậu, Nam Định. Thử đồ 3D trực tiếp theo độ tuổi 1–2T, 3–4T, 5–6T, cotton an toàn, đổi size 7 ngày, ship nhanh toàn quốc.',
+                { canonicalPath: '/' }
             );
         } else if (mainRoute === 'shop') {
+            activeViewId = 'view-shop';
             document.getElementById('view-shop')?.classList.remove('hidden');
-            updateDynamicSchema(null);
-            setShopCategory(parts[1] || 'all', false);
+            const qParam = params.get('q');
+            if (qParam !== null && document.getElementById('shopSearchInput')) {
+                document.getElementById('shopSearchInput').value = qParam;
+            }
+            let catArg = subParam || 'all';
+            let canonicalShopPath = '/tu-do-be';
+            if (subParam && subParam.startsWith('age:')) {
+                const ageVal = subParam.split(':')[1];
+                const ageSel = document.getElementById('shopAgeFilter');
+                if (ageSel) ageSel.value = ageVal;
+                catArg = 'all';
+                canonicalShopPath = `/do-be-${ageVal}-tuoi`;
+            } else if (subParam && subParam !== 'all') {
+                canonicalShopPath = `/tu-do-be/${subParam}`;
+            }
+            setShopCategory(catArg, false);
             updatePageMeta(
-                'Tủ Đồ Trẻ Em 1–6 Tuổi | Kh_DTS Kids',
-                'Xem tất cả quần áo, giày dép, phụ kiện cho bé 1–6 tuổi (73–120) tại Kh_DTS Kids. Lọc theo độ tuổi, kích cỡ, giới tính và thử đồ trực tiếp.'
+                'Tủ Đồ Trẻ Em 1–6 Tuổi (Size 73–120) | Kh_DTS Kids',
+                'Xem tất cả quần áo, giày dép, phụ kiện cho bé 1–6 tuổi (73–120) tại Kh_DTS Kids. Lọc theo độ tuổi, kích cỡ, giới tính và thử đồ trực tiếp.',
+                { canonicalPath: canonicalShopPath }
             );
+            updateDynamicSchema({
+                "@context": "https://schema.org",
+                "@graph": [
+                    {
+                        "@type": "BreadcrumbList",
+                        "itemListElement": [
+                            { "@type": "ListItem", "position": 1, "name": "Trang chủ", "item": `${SITE_ORIGIN}/` },
+                            { "@type": "ListItem", "position": 2, "name": "Tủ Đồ Bé 1–6 Tuổi", "item": `${SITE_ORIGIN}${canonicalShopPath}` }
+                        ]
+                    },
+                    {
+                        "@type": "CollectionPage",
+                        "name": "Tủ Đồ Trẻ Em 1–6 Tuổi Kh_DTS Kids",
+                        "url": `${SITE_ORIGIN}${canonicalShopPath}`
+                    }
+                ]
+            });
         } else if (mainRoute === 'product') {
+            activeViewId = 'view-product-detail';
             document.getElementById('view-product-detail')?.classList.remove('hidden');
-            if (parts[1]) renderProductDetailPage(parts[1]);
-            else window.location.hash = '#/shop';
+            if (subParam) renderProductDetailPage(subParam);
+            else navigateTo('/tu-do-be', true);
         } else if (mainRoute === 'blog') {
-            if (parts[1]) {
+            if (subParam) {
+                activeViewId = 'view-article-detail';
                 document.getElementById('view-article-detail')?.classList.remove('hidden');
-                renderArticleDetailPage(parts[1]);
+                renderArticleDetailPage(subParam);
             } else {
+                activeViewId = 'view-blog';
                 document.getElementById('view-blog')?.classList.remove('hidden');
-                updateDynamicSchema(null);
                 renderBlogPage('all');
                 updatePageMeta(
-                    'Cẩm Nang Mẹ & Bé 1–6 Tuổi | Kh_DTS Kids',
-                    'Hướng dẫn chọn size quần áo trẻ em 1–6 tuổi, cách phối đồ cotton, chọn giày và bảo quản trang phục bé bền đẹp.'
+                    'Cẩm Nang Mẹ & Bé 1–6 Tuổi | Kh_DTS Kids Studio',
+                    'Hướng dẫn chọn size quần áo trẻ em 1–6 tuổi, cách phối đồ cotton, chọn giày và bảo quản trang phục bé bền đẹp.',
+                    { canonicalPath: '/cam-nang', image: 'assets/products/full-p2-pink.webp' }
                 );
+                updateDynamicSchema({
+                    "@context": "https://schema.org",
+                    "@graph": [
+                        {
+                            "@type": "BreadcrumbList",
+                            "itemListElement": [
+                                { "@type": "ListItem", "position": 1, "name": "Trang chủ", "item": `${SITE_ORIGIN}/` },
+                                { "@type": "ListItem", "position": 2, "name": "Cẩm Nang Mẹ & Bé", "item": `${SITE_ORIGIN}/cam-nang` }
+                            ]
+                        },
+                        {
+                            "@type": "Blog",
+                            "name": "Cẩm Nang Chọn Size & Phối Đồ Bé 1–6 Tuổi",
+                            "url": `${SITE_ORIGIN}/cam-nang`,
+                            "publisher": { "@type": "Organization", "name": "Kh_DTS Kids Studio" }
+                        }
+                    ]
+                });
             }
         } else if (mainRoute === 'cart') {
+            activeViewId = 'view-cart';
             document.getElementById('view-cart')?.classList.remove('hidden');
             updateDynamicSchema(null);
             updateFullCartUI();
-            updatePageMeta('Giỏ Hàng Của Bé | Kh_DTS Kids');
+            updatePageMeta('Giỏ Hàng Của Bé | Kh_DTS Kids', 'Giỏ hàng quần áo và phụ kiện trẻ em 1–6 tuổi tại Kh_DTS Kids.', { canonicalPath: '/gio-hang', noindex: true });
         } else if (mainRoute === 'checkout') {
+            activeViewId = 'view-checkout';
             document.getElementById('view-checkout')?.classList.remove('hidden');
             updateDynamicSchema(null);
             renderFullCheckoutUI();
-            updatePageMeta('Thanh Toán Đơn Hàng | Kh_DTS Kids');
+            updatePageMeta('Thanh Toán Đơn Hàng | Kh_DTS Kids', 'Thanh toán đơn hàng thời trang trẻ em Kh_DTS Kids.', { canonicalPath: '/thanh-toan', noindex: true });
         } else if (mainRoute === 'tracking') {
+            activeViewId = 'view-tracking';
             document.getElementById('view-tracking')?.classList.remove('hidden');
             updateDynamicSchema(null);
-            updatePageMeta('Tra Cứu Đơn Hàng | Kh_DTS Kids');
+            updatePageMeta('Tra Cứu Đơn Hàng | Kh_DTS Kids', 'Tra cứu trạng thái đơn hàng thời trang trẻ em Kh_DTS Kids.', { canonicalPath: '/tra-cuu-don', noindex: true });
         } else {
+            activeViewId = 'view-home';
             document.getElementById('view-home')?.classList.remove('hidden');
             ensureHomeInitialized();
             updateDynamicSchema(null);
         }
 
+        syncActiveViewH1(activeViewId);
+
         trackGA4('page_view', {
             page_title: document.title,
-            page_path: '/' + rawHash.replace(/^#\/?/, ''),
+            page_path: window.location.pathname || '/',
             page_location: window.location.href
         });
 
@@ -1093,7 +1306,7 @@
         hasRoutedOnce = true;
     }
 
-    function setShopCategory(cat, updateHash = true) {
+    function setShopCategory(cat, updateUrl = true) {
         currentShopCategory = cat || 'all';
         document.querySelectorAll('.shop-cat-btn').forEach(btn => {
             const active = btn.getAttribute('data-category') === currentShopCategory;
@@ -1101,7 +1314,15 @@
                 ? 'shop-cat-btn w-full text-left px-3 py-2 rounded-xl border border-[#8C6B47] bg-[#8C6B47] text-white font-bold'
                 : 'shop-cat-btn w-full text-left px-3 py-2 rounded-xl border border-[#EAEAEA] bg-[#FAF6F0] text-ink font-semibold';
         });
-        if (updateHash) window.location.hash = `#/shop/${currentShopCategory}`;
+        if (updateUrl && global.location && global.location.protocol !== 'file:' && global.history && global.history.pushState) {
+            const nextPath = currentShopCategory === 'all' ? '/tu-do-be' : `/tu-do-be/${currentShopCategory}`;
+            global.history.pushState(null, '', nextPath);
+            updatePageMeta(
+                'Tủ Đồ Trẻ Em 1–6 Tuổi (Size 73–120) | Kh_DTS Kids',
+                'Xem tất cả quần áo, giày dép, phụ kiện cho bé 1–6 tuổi (73–120) tại Kh_DTS Kids. Lọc theo độ tuổi, kích cỡ, giới tính và thử đồ trực tiếp.',
+                { canonicalPath: nextPath }
+            );
+        }
         applyShopFilters();
     }
 
@@ -1140,29 +1361,63 @@
         setShopCategory('all', false);
     }
 
-    function renderProductDetailPage(pid) {
-        const p = StoreService.getProductById(pid);
-        if (!p) { window.location.hash = '#/shop'; return; }
+    function renderProductDetailPage(pidOrSlug) {
+        const p = StoreService.getProductByIdOrSlug(pidOrSlug);
+        if (!p) { navigateTo('/tu-do-be', true); return; }
+
+        const prodPath = StoreService.getProductUrl(p);
+        const prodFullUrl = `${SITE_ORIGIN}${prodPath}`;
+        if (global.location && global.location.protocol !== 'file:' && global.history && global.history.replaceState && window.location.pathname !== prodPath) {
+            global.history.replaceState(null, '', prodPath);
+        }
 
         currentPdpProduct = p;
         currentPdpColorIndex = cardColorSelection[p.id] || 0;
         currentPdpSelectedSize = p.selectedSize || (p.sizes && p.sizes[0]) || '100';
         currentPdpQuantity = 1;
-        updatePageMeta(`${p.name} | Kh_DTS Kids`, p.desc || `${p.name} - Thời trang trẻ em Kh_DTS Kids`);
+        const prodImgRel = StoreService.getProductImage(p, currentPdpColorIndex);
+        updatePageMeta(`${p.name} | Kh_DTS Kids`, p.desc || `${p.name} - Thời trang trẻ em Kh_DTS Kids`, {
+            ogType: 'product',
+            canonicalPath: prodPath,
+            image: prodImgRel
+        });
         updateDynamicSchema({
             "@context": "https://schema.org",
-            "@type": "Product",
-            "name": p.name,
-            "image": `https://www.khdst.io.vn/${StoreService.getProductImage(p, currentPdpColorIndex)}`,
-            "description": p.desc || p.name,
-            "brand": { "@type": "Brand", "name": "Kh_DTS Kids" },
-            "offers": {
-                "@type": "Offer",
-                "price": String(p.price),
-                "priceCurrency": "VND",
-                "availability": p.inStock !== false ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-                "url": `https://www.khdst.io.vn/#/product/${p.id}`
-            }
+            "@graph": [
+                {
+                    "@type": "BreadcrumbList",
+                    "itemListElement": [
+                        { "@type": "ListItem", "position": 1, "name": "Trang chủ", "item": `${SITE_ORIGIN}/` },
+                        { "@type": "ListItem", "position": 2, "name": "Tủ Đồ Bé", "item": `${SITE_ORIGIN}/tu-do-be` },
+                        { "@type": "ListItem", "position": 3, "name": p.name, "item": prodFullUrl }
+                    ]
+                },
+                {
+                    "@type": "Product",
+                    "name": p.name,
+                    "sku": `KHDTS-${p.id}`,
+                    "category": p.category,
+                    "image": `${SITE_ORIGIN}${toAssetUrl(prodImgRel)}`,
+                    "description": p.desc || p.name,
+                    "brand": { "@type": "Brand", "name": "Kh_DTS Kids" },
+                    "offers": {
+                        "@type": "Offer",
+                        "price": String(p.price),
+                        "priceCurrency": "VND",
+                        "priceValidUntil": "2027-12-31",
+                        "availability": p.inStock !== false ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+                        "url": prodFullUrl,
+                        "hasMerchantReturnPolicy": {
+                            "@type": "MerchantReturnPolicy",
+                            "applicableCountry": "VN",
+                            "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
+                            "merchantReturnDays": 7,
+                            "returnMethod": "https://schema.org/ReturnByMail",
+                            "returnFees": "https://schema.org/FreeReturn"
+                        }
+                    }
+                }
+            ]
         });
         trackGA4('view_item', {
             currency: 'VND',
@@ -1203,13 +1458,13 @@
         const p = currentPdpProduct;
         const sw = document.getElementById('pdpPhotoSwitchers');
         if (!p || !sw) return;
-        const frontSrc = StoreService.getProductThumb(p, currentPdpColorIndex);
+        const frontSrc = toAssetUrl(StoreService.getProductThumb(p, currentPdpColorIndex));
         const backRaw = StoreService.getProductBackImage(p, currentPdpColorIndex);
-        const backThumb = backRaw && /^assets\/products\/p\d+-[^/]+\.webp$/i.test(backRaw) ? backRaw.replace(/\.webp$/i, '-thumb.webp') : backRaw;
+        const backThumb = toAssetUrl(backRaw && /^assets\/products\/p\d+-[^/]+\.webp$/i.test(backRaw) ? backRaw.replace(/\.webp$/i, '-thumb.webp') : backRaw);
         const thumbs = [
             { label: 'Mặt trước', src: frontSrc, side: 'front' },
             backRaw ? { label: 'Mặt sau', src: backThumb, side: 'back' } : null,
-            p.modelImage ? { label: 'Bé mẫu mặc', src: p.modelImage, isModel: true } : null
+            p.modelImage ? { label: 'Bé mẫu mặc', src: toAssetUrl(p.modelImage), isModel: true } : null
         ].filter(Boolean);
         sw.innerHTML = thumbs.map(t => `
             <button onclick="${t.isModel ? `showPdpModelPhoto('${t.src}')` : `showPdpGarmentSide('${t.side}')`}"
@@ -1257,7 +1512,7 @@
     function showPdpModelPhoto(src) {
         if (!pdpFlip3D || !pdpFlip3D.frontImg) return;
         pdpFlip3D.showSide('front');
-        pdpFlip3D.frontImg.src = src;
+        pdpFlip3D.frontImg.src = toAssetUrl(src);
         updatePdpSideButtons('front');
     }
 
@@ -1287,8 +1542,8 @@
         if (!grid) return;
         const articles = (storeData.articles || []).filter(a => catId === 'all' || a.category === catId);
         grid.innerHTML = articles.map((a, idx) => `
-            <a href="#/blog/${a.id}" class="bg-white border border-[#EAEAEA] rounded-2xl overflow-hidden hover:border-[#B8966E] flex flex-col justify-between">
-                ${a.image ? `<img src="${a.image}" alt="${a.title}" width="480" height="304" ${idx > 2 ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async" class="w-full h-48 object-cover object-top">` : ''}
+            <a href="${StoreService.getArticleUrl(a)}" class="bg-white border border-[#EAEAEA] rounded-2xl overflow-hidden hover:border-[#B8966E] flex flex-col justify-between">
+                ${a.image ? `<img src="${toAssetUrl(a.image)}" alt="${a.title}" width="480" height="304" ${idx > 2 ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async" class="w-full h-48 object-cover object-top">` : ''}
                 <div class="p-5 flex-1 flex flex-col justify-between space-y-3">
                     <div>
                         <span class="text-[10px] font-extrabold uppercase tracking-widest text-[#7A5B3A]">${a.categoryLabel || a.categoryName || 'Cẩm nang'}</span>
@@ -1303,16 +1558,41 @@
     function renderArticleDetailPage(idOrSlug) {
         const article = StoreService.getArticleById(idOrSlug) || StoreService.getArticleBySlug(idOrSlug);
         const box = document.getElementById('articleDetailBody');
-        if (!article || !box) return;
-        updatePageMeta(`${article.title} | Kh_DTS Kids`, article.excerpt);
+        if (!article || !box) { navigateTo('/cam-nang', true); return; }
+        const artPath = StoreService.getArticleUrl(article);
+        const artFullUrl = `${SITE_ORIGIN}${artPath}`;
+        if (global.location && global.location.protocol !== 'file:' && global.history && global.history.replaceState && window.location.pathname !== artPath) {
+            global.history.replaceState(null, '', artPath);
+        }
+        const isoDate = toIsoDate(article.date);
+        updatePageMeta(`${article.title} | Kh_DTS Kids`, article.excerpt, {
+            ogType: 'article',
+            canonicalPath: artPath,
+            image: article.image || 'assets/logo.webp'
+        });
         updateDynamicSchema({
             "@context": "https://schema.org",
-            "@type": "Article",
-            "headline": article.title,
-            "description": article.excerpt,
-            "image": article.image ? `https://www.khdst.io.vn/${article.image}` : "https://www.khdst.io.vn/assets/logo.webp",
-            "author": { "@type": "Organization", "name": article.author || "Kh_DTS Kids Studio" },
-            "publisher": { "@type": "Organization", "name": "Kh_DTS Kids Studio", "logo": { "@type": "ImageObject", "url": "https://www.khdst.io.vn/assets/logo.webp" } }
+            "@graph": [
+                {
+                    "@type": "BreadcrumbList",
+                    "itemListElement": [
+                        { "@type": "ListItem", "position": 1, "name": "Trang chủ", "item": `${SITE_ORIGIN}/` },
+                        { "@type": "ListItem", "position": 2, "name": "Cẩm Nang", "item": `${SITE_ORIGIN}/cam-nang` },
+                        { "@type": "ListItem", "position": 3, "name": article.title, "item": artFullUrl }
+                    ]
+                },
+                {
+                    "@type": "Article",
+                    "headline": article.title,
+                    "description": article.excerpt,
+                    "image": article.image ? `${SITE_ORIGIN}${toAssetUrl(article.image)}` : `${SITE_ORIGIN}/assets/logo.webp`,
+                    "datePublished": isoDate,
+                    "dateModified": isoDate,
+                    "mainEntityOfPage": { "@type": "WebPage", "@id": artFullUrl },
+                    "author": { "@type": "Organization", "name": article.author || "Kh_DTS Kids Studio" },
+                    "publisher": { "@type": "Organization", "name": "Kh_DTS Kids Studio", "logo": { "@type": "ImageObject", "url": `${SITE_ORIGIN}/assets/logo.webp` } }
+                }
+            ]
         });
 
         const tmp = document.createElement('div');
@@ -1322,7 +1602,7 @@
             <nav aria-label="Mục lục bài viết" class="mb-6 p-4 rounded-2xl bg-[#FAF6F0] border border-[#E6D5BF]">
                 <div class="text-xs font-extrabold uppercase tracking-wider text-[#7A5B3A] mb-2">Mục lục bài viết</div>
                 <ul class="space-y-1 text-xs">
-                    ${headings.map(h => `<li><button type="button" onclick="document.getElementById('${h.id}')?.scrollIntoView({behavior:'smooth'})" class="text-left font-semibold text-[#1B050B] hover:text-[#C81144] hover:underline">${h.textContent}</button></li>`).join('')}
+                    ${headings.map(h => `<li><a href="#${h.id}" onclick="document.getElementById('${h.id}')?.scrollIntoView({behavior:'smooth'}); return false;" class="font-semibold text-[#1B050B] hover:text-[#C81144] hover:underline">${h.textContent}</a></li>`).join('')}
                 </ul>
             </nav>` : '';
 
@@ -1376,7 +1656,7 @@
         if (list) {
             list.innerHTML = cart.length === 0 ? '<div class="text-center py-12 text-xs text-muted">Giỏ hàng của bé đang trống.</div>' : cart.map((i, idx) => `
                 <div class="flex items-center gap-3 p-3 rounded-2xl bg-[#FAF6F0] border border-[#EAEAEA] text-xs">
-                    <img src="${i.image}" alt="${i.name}" width="56" height="64" loading="lazy" decoding="async" class="w-14 h-16 object-contain bg-white rounded-xl p-0.5">
+                    <img src="${toAssetUrl(i.image)}" alt="${i.name}" width="56" height="64" loading="lazy" decoding="async" class="w-14 h-16 object-contain bg-white rounded-xl p-0.5">
                     <div class="flex-1 min-w-0">
                         <strong class="block text-ink line-clamp-1">${i.name}</strong>
                         <span class="text-muted text-[11px]">Size ${i.size}${i.colorName ? ' • ' + i.colorName : ''}</span>
@@ -1411,9 +1691,9 @@
         if (!list) return;
         const { subtotal, totalQty, shippingFee, discount, finalTotal } = calculateTotals();
         if (bar) bar.innerHTML = totalQty >= 2 ? 'Bạn đã được <strong>MIỄN PHÍ VẬN CHUYỂN</strong> toàn quốc!' : `Mua thêm <strong>${2 - totalQty} sản phẩm</strong> nữa để được Freeship toàn quốc!`;
-        list.innerHTML = cart.length === 0 ? `<div class="text-center py-10 text-xs text-muted space-y-3"><p>Giỏ hàng trống.</p><a href="#/" class="inline-block px-5 py-2.5 rounded-full bg-[#8C6B47] text-white font-bold uppercase">Quay về Trang Chủ</a></div>` : cart.map((i, idx) => `
+        list.innerHTML = cart.length === 0 ? `<div class="text-center py-10 text-xs text-muted space-y-3"><p>Giỏ hàng trống.</p><a href="/" class="inline-block px-5 py-2.5 rounded-full bg-[#8C6B47] text-white font-bold uppercase">Quay về Trang Chủ</a></div>` : cart.map((i, idx) => `
             <div class="flex items-center gap-4 p-3 rounded-2xl bg-[#FAF6F0] border border-[#EAEAEA] text-xs">
-                <img src="${i.image}" alt="${i.name}" width="64" height="72" loading="lazy" decoding="async" class="w-16 h-18 object-contain bg-white rounded-xl p-0.5">
+                <img src="${toAssetUrl(i.image)}" alt="${i.name}" width="64" height="72" loading="lazy" decoding="async" class="w-16 h-18 object-contain bg-white rounded-xl p-0.5">
                 <div class="flex-1 min-w-0">
                     <strong class="block text-sm text-ink line-clamp-1">${i.name}</strong>
                     <span class="text-muted">Size ${i.size}${i.colorName ? ' • ' + i.colorName : ''}</span>
@@ -1444,8 +1724,8 @@
     }
 
     function renderFullCheckoutUI() {
-        if (cart.length === 0) { showToast('Giỏ hàng đang trống!'); window.location.hash = '#/shop'; return; }
-        document.getElementById('chkItemsSummaryList').innerHTML = cart.map(i => `<div class="flex items-center gap-3 p-2.5 rounded-xl bg-[#FAF6F0] text-xs"><img src="${i.image}" alt="${i.name}" width="44" height="48" loading="lazy" decoding="async" class="w-11 h-12 object-contain bg-white rounded-lg p-0.5"><div class="flex-1 min-w-0"><strong class="block text-ink line-clamp-1">${i.name}</strong><span class="text-muted text-[11px]">Size ${i.size}${i.colorName ? ' • ' + i.colorName : ''} • SL: ${i.quantity}</span></div><strong class="text-ink">${formatCurrency(i.price * i.quantity)}</strong></div>`).join('');
+        if (cart.length === 0) { showToast('Giỏ hàng đang trống!'); navigateTo('/tu-do-be', true); return; }
+        document.getElementById('chkItemsSummaryList').innerHTML = cart.map(i => `<div class="flex items-center gap-3 p-2.5 rounded-xl bg-[#FAF6F0] text-xs"><img src="${toAssetUrl(i.image)}" alt="${i.name}" width="44" height="48" loading="lazy" decoding="async" class="w-11 h-12 object-contain bg-white rounded-lg p-0.5"><div class="flex-1 min-w-0"><strong class="block text-ink line-clamp-1">${i.name}</strong><span class="text-muted text-[11px]">Size ${i.size}${i.colorName ? ' • ' + i.colorName : ''} • SL: ${i.quantity}</span></div><strong class="text-ink">${formatCurrency(i.price * i.quantity)}</strong></div>`).join('');
         const { subtotal, shippingFee, discount, finalTotal } = calculateTotals();
         document.getElementById('chkSubtotalText').textContent = formatCurrency(subtotal);
         document.getElementById('chkShippingText').textContent = shippingFee === 0 ? 'MIỄN PHÍ' : formatCurrency(shippingFee);
@@ -1494,7 +1774,7 @@
         document.getElementById('orderSuccessModal').classList.remove('hidden');
     }
 
-    function closeSuccessModal() { document.getElementById('orderSuccessModal').classList.add('hidden'); window.location.hash = '#/tracking'; }
+    function closeSuccessModal() { document.getElementById('orderSuccessModal').classList.add('hidden'); navigateTo('/tra-cuu-don'); }
     function searchOrderTracking(e) {
         if (e) e.preventDefault();
         const q = document.getElementById('trackingSearchInput')?.value || '';
@@ -1617,7 +1897,7 @@
     }
 
     Object.assign(global, {
-        handleHeaderSearch, scrollToSection, filterAgeEverywhere, quickJumpCategory,
+        handleHeaderSearch, scrollToSection, filterAgeEverywhere, quickJumpCategory, navigateTo,
         setStudioAgeFilter, setStudioCategory, setStudioGenderFilter, resetLiveTryOnOutfit,
         shiftStudioCarousel, selectStudioProductIndex, selectStudioSize, selectStudioColor,
         openInspectorForActiveStudio, addActiveStudioToCart, applyProductToStudioAndScroll,

@@ -2,6 +2,13 @@
 (function (global) {
     'use strict';
 
+    const TRANSPARENT_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+    function resolveAssetUrl(url) {
+        if (!url || typeof url !== 'string') return url;
+        if (url.startsWith('http') || url.startsWith('data:') || url.startsWith('/')) return url;
+        return (global.location && global.location.protocol !== 'file:') ? '/' + url : url;
+    }
+
     // 1. PARALLAX 3D CHO KHÔNG GIAN THỐNG NHẤT (BÉ & PHÒNG STUDIO CÙNG 1 KHÔNG GIAN)
     class StudioParallaxEngine {
         constructor(stageId, sceneLayerId) {
@@ -78,10 +85,10 @@
                     <div class="absolute inset-x-0 top-[18px] h-[2px] bg-zinc-900 z-0"></div>
                     <div class="flip3d-card relative w-full h-full z-10">
                         <div class="flip3d-face flip3d-front absolute inset-0 flex items-start justify-center px-4 pb-3 pt-0 bg-transparent">
-                            <img width="480" height="593" fetchpriority="high" decoding="async" class="flip3d-front-img max-h-full max-w-full w-auto h-full object-contain object-top drop-shadow-[0_14px_22px_rgba(0,0,0,0.14)] pointer-events-none transition-transform duration-300" src="" alt="Mặt trước">
+                            <img width="480" height="593" fetchpriority="high" decoding="async" class="flip3d-front-img max-h-full max-w-full w-auto h-full object-contain object-top drop-shadow-[0_14px_22px_rgba(0,0,0,0.14)] pointer-events-none transition-transform duration-300" src="${TRANSPARENT_PIXEL}" alt="Mặt trước">
                         </div>
                         <div class="flip3d-face flip3d-back absolute inset-0 flex items-start justify-center px-4 pb-3 pt-0 bg-transparent">
-                            <img width="480" height="593" decoding="async" class="flip3d-back-img max-h-full max-w-full w-auto h-full object-contain object-top drop-shadow-[0_14px_22px_rgba(0,0,0,0.14)] pointer-events-none hidden transition-transform duration-300" src="" alt="Mặt sau">
+                            <img width="480" height="593" decoding="async" class="flip3d-back-img max-h-full max-w-full w-auto h-full object-contain object-top drop-shadow-[0_14px_22px_rgba(0,0,0,0.14)] pointer-events-none hidden transition-transform duration-300" src="${TRANSPARENT_PIXEL}" alt="Mặt sau">
                             <div class="flip3d-back-specs hidden max-w-xs w-full mt-8 p-5 rounded-3xl bg-[#FAF7F2] border-2 border-[#E5DEC9] text-left space-y-2.5 shadow-inner">
                                 <div class="text-[10px] font-extrabold uppercase tracking-widest text-[#D95D39]">✨ THÔNG SỐ & CHẤT LIỆU</div>
                                 <h4 class="flip3d-spec-title font-display font-extrabold text-sm text-[#111318]"></h4>
@@ -110,20 +117,21 @@
         setColorVariant(product, colorIdx = 0) {
             if (!product || !this.frontImg) return;
             const cObj = (product.colors && product.colors[colorIdx]) || null;
-            const frontSrc = (cObj && cObj.image) || product.image || product.modelImage || '';
-            const backSrc = (cObj && cObj.backImage !== undefined) ? cObj.backImage : (product.backImage || '');
+            const frontSrc = resolveAssetUrl((cObj && cObj.image) || product.image || product.modelImage || '');
+            const backSrc = resolveAssetUrl((cObj && cObj.backImage !== undefined) ? cObj.backImage : (product.backImage || ''));
+            const colorLabel = (cObj && cObj.name) ? ` (${cObj.name})` : '';
 
             // Đung đưa nhẹ trên móc khi đổi màu giống Video 2
             this.frontImg.style.transformOrigin = '50% 4px';
             this.frontImg.style.transform = 'rotate(4deg)';
             setTimeout(() => { if (this.frontImg) this.frontImg.style.transform = 'rotate(0deg)'; }, 180);
 
-            this.frontImg.src = frontSrc;
-            this.frontImg.alt = product.name + ' - Mặt trước';
+            this.frontImg.src = frontSrc || TRANSPARENT_PIXEL;
+            this.frontImg.alt = product.name + colorLabel + ' - Mặt trước';
 
             if (backSrc) {
                 this.backImg.src = backSrc;
-                this.backImg.alt = product.name + ' - Mặt sau';
+                this.backImg.alt = product.name + colorLabel + ' - Mặt sau';
                 this.backImg.classList.remove('hidden');
                 this.backSpecs.classList.add('hidden');
             } else {

@@ -3,7 +3,9 @@ module.exports = {
   content: [
     "./index.html",
     "./tu-do-be.html",
+    "./do-be-*.html",
     "./cam-nang/**/*.html",
+    "./san-pham/**/*.html",
     "./app.js",
     "./studio3d.js",
     "./data.js"

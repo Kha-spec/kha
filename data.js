@@ -6,10 +6,21 @@
     const ADMIN_AUTH_KEY = 'kh_dts_admin_pass_hash_v1';
     const DEFAULT_ADMIN_HASH = '8d493b7e061f47c187d56a360341a03283155246f504a062332c20a372a61d90';
 
-    function makeAgeProduct(id, name, ageGroup, ageLabel, category, gender, fitType, price, originalPrice, tag, sizes, colors, modelInfo, measurements, desc) {
+    function slugify(text) {
+        return String(text || '')
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/[đĐ]/g, 'd')
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-+|-+$/g, '');
+    }
+
+    function makeAgeProduct(id, name, ageGroup, ageLabel, category, gender, fitType, price, originalPrice, tag, sizes, colors, modelInfo, measurements, desc, customSlug) {
         const first = colors[0];
         return {
             id,
+            slug: customSlug || slugify(name),
             name,
             ageGroup,
             ageLabel,
@@ -101,7 +112,10 @@
             logoUrl: "assets/logo.webp",
             studioBg: "assets/products/full-p1-sky.webp",
             hotline: "0397.221.170",
+            phone: "+84397221170",
             address: "Thị trấn Yên Định, huyện Hải Hậu, tỉnh Nam Định",
+            mapUrl: "",
+            geo: null,
             openHours: "08:30 – 21:30 (Mở cửa tất cả các ngày trong tuần)",
             topBanner: {
                 enabled: true,
@@ -178,7 +192,7 @@
         articles: [
             {
                 id: 1,
-                slug: "cach-chon-size-quan-ao-cho-be-1-6-tuoi-chuan-nhat",
+                slug: "cach-chon-size-quan-ao-cho-be-1-6-tuoi",
                 title: "Cách Chọn Size Quần Áo Cho Bé 1–6 Tuổi Chuẩn Theo Cân Nặng & Độ Tuổi",
                 category: "tips",
                 categoryLabel: "Chọn Size",
@@ -199,9 +213,9 @@
       <tr><th class="p-2.5 text-left">Size</th><th class="p-2.5 text-left">Độ tuổi</th><th class="p-2.5 text-left">Chiều cao</th><th class="p-2.5 text-left">Cân nặng</th><th class="p-2.5 text-left">Sản phẩm gợi ý</th></tr>
     </thead>
     <tbody class="divide-y divide-gray-100">
-      <tr><td class="p-2.5 font-bold">73 – 80</td><td class="p-2.5">1–2 Tuổi</td><td class="p-2.5">73–85 cm</td><td class="p-2.5">7,5–11,5 kg</td><td class="p-2.5"><a href="#/product/101" class="text-[#8C6B47] font-bold underline">Áo Sunny Bear Baby</a>, <a href="#/product/103" class="text-[#8C6B47] font-bold underline">Short Tiny Play</a></td></tr>
-      <tr class="bg-[#FAFAFA]"><td class="p-2.5 font-bold">90 – 100</td><td class="p-2.5">3–4 Tuổi</td><td class="p-2.5">86–105 cm</td><td class="p-2.5">11–17 kg</td><td class="p-2.5"><a href="#/product/1" class="text-[#8C6B47] font-bold underline">Áo Sunny Bear 26</a>, <a href="#/product/5" class="text-[#8C6B47] font-bold underline">Chân Váy Little Star</a></td></tr>
-      <tr><td class="p-2.5 font-bold">110 – 120</td><td class="p-2.5">5–6 Tuổi</td><td class="p-2.5">106–125 cm</td><td class="p-2.5">17–24 kg</td><td class="p-2.5"><a href="#/product/3" class="text-[#8C6B47] font-bold underline">Polo Junior Club 26</a>, <a href="#/product/6" class="text-[#8C6B47] font-bold underline">Hoodie Bear Hug</a></td></tr>
+      <tr><td class="p-2.5 font-bold">73 – 80</td><td class="p-2.5">1–2 Tuổi</td><td class="p-2.5">73–85 cm</td><td class="p-2.5">7,5–11,5 kg</td><td class="p-2.5"><a href="/san-pham/ao-thun-cotton-mem-sunny-bear-baby-1-2t" class="text-[#8C6B47] font-bold underline">Áo Sunny Bear Baby</a>, <a href="/san-pham/quan-short-chun-sieu-mem-tiny-play-1-2t" class="text-[#8C6B47] font-bold underline">Short Tiny Play</a></td></tr>
+      <tr class="bg-[#FAFAFA]"><td class="p-2.5 font-bold">90 – 100</td><td class="p-2.5">3–4 Tuổi</td><td class="p-2.5">86–105 cm</td><td class="p-2.5">11–17 kg</td><td class="p-2.5"><a href="/san-pham/ao-thun-cotton-be-trai-sunny-bear-26-3-4t" class="text-[#8C6B47] font-bold underline">Áo Sunny Bear 26</a>, <a href="/san-pham/chan-vay-xep-ly-be-gai-little-star-3-4t" class="text-[#8C6B47] font-bold underline">Chân Váy Little Star</a></td></tr>
+      <tr><td class="p-2.5 font-bold">110 – 120</td><td class="p-2.5">5–6 Tuổi</td><td class="p-2.5">106–125 cm</td><td class="p-2.5">17–24 kg</td><td class="p-2.5"><a href="/san-pham/ao-polo-be-trai-junior-club-26-5-6t" class="text-[#8C6B47] font-bold underline">Polo Junior Club 26</a>, <a href="/san-pham/hoodie-ni-bong-tai-gau-bear-hug-5-6t" class="text-[#8C6B47] font-bold underline">Hoodie Bear Hug</a></td></tr>
     </tbody>
   </table>
 </div>
@@ -209,7 +223,7 @@
 <ol class="list-decimal pl-5 space-y-1.5 mb-4">
   <li><strong>Bước 1 — Đo chiều cao đứng:</strong> Cho bé đứng thẳng sát tường, đo từ gót chân đến đỉnh đầu (hoặc đo nằm với bé 12–18 tháng).</li>
   <li><strong>Bước 2 — Cân nặng buổi sáng:</strong> Ghi nhận cân nặng khi bé mặc đồ mỏng, không tính áo khoác dày.</li>
-  <li><strong>Bước 3 — Kiểm tra nhanh bằng công cụ:</strong> Nhập số đo vào <a href="#/" onclick="scrollToSection('size-guide')" class="text-[#C81144] font-bold underline">Máy tính Size Kh_DTS Kids</a> để hệ thống đề xuất size chính xác kèm sản phẩm phù hợp và đổi size miễn phí trong 7 ngày.</li>
+  <li><strong>Bước 3 — Kiểm tra nhanh bằng công cụ:</strong> Nhập số đo vào <a href="/#size-guide" onclick="scrollToSection('size-guide'); return false;" class="text-[#C81144] font-bold underline">Máy tính Size Kh_DTS Kids</a> để hệ thống đề xuất size chính xác kèm sản phẩm phù hợp và đổi size miễn phí trong 7 ngày.</li>
 </ol>
 <p class="text-xs text-[#595959]">Tham khảo thêm tiêu chuẩn an toàn trang phục trẻ nhỏ từ <a href="https://www.healthychildren.org/" target="_blank" rel="noopener noreferrer" class="underline text-[#7A5B3A]">Học viện Nhi khoa Hoa Kỳ (HealthyChildren.org)</a> để chọn quần áo thoáng khí, không chi tiết rườm rà gây vướng cho bé.</p>
                 `,
@@ -217,7 +231,7 @@
             },
             {
                 id: 2,
-                slug: "goi-y-phoi-do-cotton-di-hoc-cho-be-trai-be-gai",
+                slug: "phoi-do-cotton-di-hoc-cho-be-trai-be-gai",
                 title: "Gợi Ý Phối Set Áo, Quần, Giày & Balo Cho Bé Trai & Bé Gái 1–6 Tuổi",
                 category: "mix-match",
                 categoryLabel: "Phối Đồ",
@@ -233,18 +247,18 @@
 <p class="mb-4">Trang phục đi học mầm non cho bé 1–6 tuổi nên ưu tiên chất liệu cotton 100% thấm hút mồ hôi, cạp quần chun dây rút dễ kéo khi đi vệ sinh và giày hai quai dán để bé tự mang. Chân váy bé gái nên có sẵn quần bảo hộ cotton bên trong giúp bé chạy nhảy tự tin.</p>
 <h2 id="combo-phoi-do-theo-do-tuoi" class="font-display text-lg font-extrabold text-[#1B050B] mt-5 mb-2">2. 3 Combo phối đồ chuẩn form theo từng độ tuổi</h2>
 <ul class="list-disc pl-5 space-y-2 mb-4">
-  <li><strong>Bé Tập Đi (1–2 Tuổi):</strong> Kết hợp <a href="#/product/101" class="text-[#8C6B47] font-bold underline">Áo Thun Sunny Bear Baby</a> + <a href="#/product/103" class="text-[#8C6B47] font-bold underline">Quần Short Chun Đũng Rộng</a> + <a href="#/product/104" class="text-[#8C6B47] font-bold underline">Giày Tập Đi First Step</a> (tổng chỉ từ 357.000đ, được Freeship toàn quốc từ 2 món).</li>
-  <li><strong>Bé Gái Mầm Non (3–4 Tuổi):</strong> Phối <a href="#/product/2" class="text-[#8C6B47] font-bold underline">Áo Tay Bồng Daisy Pastel</a> + <a href="#/product/5" class="text-[#8C6B47] font-bold underline">Chân Váy Xếp Ly Little Star</a> + <a href="#/product/9" class="text-[#8C6B47] font-bold underline">Balo Mini Pocket Bear 220g</a> đựng vừa 2 bộ đồ thay và bình sữa.</li>
-  <li><strong>Bé Trai Mẫu Giáo Lớn (5–6 Tuổi):</strong> Mix <a href="#/product/3" class="text-[#8C6B47] font-bold underline">Áo Polo Junior Club 26</a> + <a href="#/product/4" class="text-[#8C6B47] font-bold underline">Short Kaki Dây Rút</a> + <a href="#/product/7" class="text-[#8C6B47] font-bold underline">Sneaker Explorer Run</a> và <a href="#/product/8" class="text-[#8C6B47] font-bold underline">Mũ Lưỡi Trai Gấu</a> khi đi dã ngoại.</li>
+  <li><strong>Bé Tập Đi (1–2 Tuổi):</strong> Kết hợp <a href="/san-pham/ao-thun-cotton-mem-sunny-bear-baby-1-2t" class="text-[#8C6B47] font-bold underline">Áo Thun Sunny Bear Baby</a> + <a href="/san-pham/quan-short-chun-sieu-mem-tiny-play-1-2t" class="text-[#8C6B47] font-bold underline">Quần Short Chun Đũng Rộng</a> + <a href="/san-pham/giay-tap-di-de-mem-first-step-baby-1-2t" class="text-[#8C6B47] font-bold underline">Giày Tập Đi First Step</a> (tổng chỉ từ 357.000đ, được Freeship toàn quốc từ 2 món).</li>
+  <li><strong>Bé Gái Mầm Non (3–4 Tuổi):</strong> Phối <a href="/san-pham/ao-thun-be-gai-daisy-pastel-3-4t" class="text-[#8C6B47] font-bold underline">Áo Tay Bồng Daisy Pastel</a> + <a href="/san-pham/chan-vay-xep-ly-be-gai-little-star-3-4t" class="text-[#8C6B47] font-bold underline">Chân Váy Xếp Ly Little Star</a> + <a href="/san-pham/balo-mini-mam-non-pocket-bear-3-4t" class="text-[#8C6B47] font-bold underline">Balo Mini Pocket Bear 220g</a> đựng vừa 2 bộ đồ thay và bình sữa.</li>
+  <li><strong>Bé Trai Mẫu Giáo Lớn (5–6 Tuổi):</strong> Mix <a href="/san-pham/ao-polo-be-trai-junior-club-26-5-6t" class="text-[#8C6B47] font-bold underline">Áo Polo Junior Club 26</a> + <a href="/san-pham/quan-short-kaki-day-rut-active-play-3-4t" class="text-[#8C6B47] font-bold underline">Short Kaki Dây Rút</a> + <a href="/san-pham/giay-sneaker-the-thao-explorer-run-5-6t" class="text-[#8C6B47] font-bold underline">Sneaker Explorer Run</a> và <a href="/san-pham/mu-luoi-trai-gau-explorer-cap-5-6t" class="text-[#8C6B47] font-bold underline">Mũ Lưỡi Trai Gấu</a> khi đi dã ngoại.</li>
 </ul>
 <h2 id="thu-do-3d-khdts" class="font-display text-lg font-extrabold text-[#1B050B] mt-5 mb-2">3. Cách thử đồ 3D trực tiếp tại Kh_DTS Kids</h2>
-<p class="mb-4">Ba mẹ vào <a href="#/" class="text-[#C81144] font-bold underline">Phòng Thử Đồ 3D Trang Chủ</a>, chọn độ tuổi 1–2T, 3–4T hoặc 5–6T, bấm đổi màu quần/váy/giày/balo để xem tổng thể màu sắc hài hòa trước khi thêm vào giỏ hàng.</p>
+<p class="mb-4">Ba mẹ vào <a href="/" class="text-[#C81144] font-bold underline">Phòng Thử Đồ 3D Trang Chủ</a>, chọn độ tuổi 1–2T, 3–4T hoặc 5–6T, bấm đổi màu quần/váy/giày/balo để xem tổng thể màu sắc hài hòa trước khi thêm vào giỏ hàng.</p>
                 `,
                 relatedProductIds: [2, 4, 5, 9]
             },
             {
                 id: 3,
-                slug: "chon-giay-tap-di-va-sneaker-sieu-nhe-cho-be",
+                slug: "chon-giay-tap-di-va-sneaker-cho-be",
                 title: "Bí Quyết Chọn Giày Quai Dán Siêu Nhẹ Chống Trượt Cho Bé Tập Đi & Mầm Non",
                 category: "tips",
                 categoryLabel: "Giày & Phụ Kiện",
@@ -265,10 +279,10 @@
       <tr><th class="p-2.5 text-left">Size giày</th><th class="p-2.5 text-left">Lòng giày (cm)</th><th class="p-2.5 text-left">Độ tuổi &amp; Cân nặng</th><th class="p-2.5 text-left">Dòng giày Kh_DTS</th></tr>
     </thead>
     <tbody class="divide-y divide-gray-100">
-      <tr><td class="p-2.5 font-bold">19 – 20</td><td class="p-2.5">11,5 – 12,2 cm</td><td class="p-2.5">12–16 tháng (8–10kg)</td><td class="p-2.5"><a href="#/product/104" class="text-[#8C6B47] font-bold underline">Giày Tập Đi First Step Baby</a></td></tr>
-      <tr class="bg-[#FAFAFA]"><td class="p-2.5 font-bold">21 – 22</td><td class="p-2.5">12,8 – 13,5 cm</td><td class="p-2.5">16–24 tháng (10–12kg)</td><td class="p-2.5"><a href="#/product/104" class="text-[#8C6B47] font-bold underline">Giày Tập Đi First Step Baby</a></td></tr>
-      <tr><td class="p-2.5 font-bold">25 – 26</td><td class="p-2.5">15,2 – 15,8 cm</td><td class="p-2.5">4,5–5 tuổi (16–19kg)</td><td class="p-2.5"><a href="#/product/7" class="text-[#8C6B47] font-bold underline">Sneaker Explorer Run</a></td></tr>
-      <tr class="bg-[#FAFAFA]"><td class="p-2.5 font-bold">27 – 28</td><td class="p-2.5">16,4 – 17,0 cm</td><td class="p-2.5">5–6 tuổi (19–24kg)</td><td class="p-2.5"><a href="#/product/7" class="text-[#8C6B47] font-bold underline">Sneaker Explorer Run</a></td></tr>
+      <tr><td class="p-2.5 font-bold">19 – 20</td><td class="p-2.5">11,5 – 12,2 cm</td><td class="p-2.5">12–16 tháng (8–10kg)</td><td class="p-2.5"><a href="/san-pham/giay-tap-di-de-mem-first-step-baby-1-2t" class="text-[#8C6B47] font-bold underline">Giày Tập Đi First Step Baby</a></td></tr>
+      <tr class="bg-[#FAFAFA]"><td class="p-2.5 font-bold">21 – 22</td><td class="p-2.5">12,8 – 13,5 cm</td><td class="p-2.5">16–24 tháng (10–12kg)</td><td class="p-2.5"><a href="/san-pham/giay-tap-di-de-mem-first-step-baby-1-2t" class="text-[#8C6B47] font-bold underline">Giày Tập Đi First Step Baby</a></td></tr>
+      <tr><td class="p-2.5 font-bold">25 – 26</td><td class="p-2.5">15,2 – 15,8 cm</td><td class="p-2.5">4,5–5 tuổi (16–19kg)</td><td class="p-2.5"><a href="/san-pham/giay-sneaker-the-thao-explorer-run-5-6t" class="text-[#8C6B47] font-bold underline">Sneaker Explorer Run</a></td></tr>
+      <tr class="bg-[#FAFAFA]"><td class="p-2.5 font-bold">27 – 28</td><td class="p-2.5">16,4 – 17,0 cm</td><td class="p-2.5">5–6 tuổi (19–24kg)</td><td class="p-2.5"><a href="/san-pham/giay-sneaker-the-thao-explorer-run-5-6t" class="text-[#8C6B47] font-bold underline">Sneaker Explorer Run</a></td></tr>
     </tbody>
   </table>
 </div>
@@ -279,7 +293,7 @@
             },
             {
                 id: 4,
-                slug: "bao-quan-do-cotton-va-ni-bong-tai-gau-luon-mem",
+                slug: "bao-quan-do-cotton-va-hoodie-ni-bong",
                 title: "Mẹo Giặt Ủi Áo Cotton Hữu Cơ & Hoodie Nỉ Bông Tai Gấu Không Xù Lông",
                 category: "trends",
                 categoryLabel: "Chăm Sóc",
@@ -295,12 +309,12 @@
 <p class="mb-4">Sợi <a href="https://en.wikipedia.org/wiki/Cotton" target="_blank" rel="noopener noreferrer" class="underline text-[#7A5B3A]">cotton tự nhiên (bông)</a> có cấu trúc rỗng thoáng khí, thấm hút mồ hôi nhanh và ít tích điện hơn sợi tổng hợp. Nhờ đó, áo thun cotton interlock và pique giúp bé 1–6 tuổi giảm nguy cơ rôm sảy khi vận động nhiều.</p>
 <h2 id="4-buoc-giat-do-cotton-va-ni-bong" class="font-display text-lg font-extrabold text-[#1B050B] mt-5 mb-2">2. 4 Bước giặt áo cotton và hoodie nỉ bông không xù lông</h2>
 <ol class="list-decimal pl-5 space-y-1.5 mb-4">
-  <li><strong>Lộn trái trang phục trước khi giặt:</strong> Bảo vệ hình thêu gấu SUNNY 26, họa tiết hoa cúc trên <a href="#/product/2" class="text-[#8C6B47] font-bold underline">Áo Daisy Pastel</a> và phần mũ tai gấu 3D của <a href="#/product/6" class="text-[#8C6B47] font-bold underline">Hoodie Bear Hug</a>.</li>
+  <li><strong>Lộn trái trang phục trước khi giặt:</strong> Bảo vệ hình thêu gấu SUNNY 26, họa tiết hoa cúc trên <a href="/san-pham/ao-thun-be-gai-daisy-pastel-3-4t" class="text-[#8C6B47] font-bold underline">Áo Daisy Pastel</a> và phần mũ tai gấu 3D của <a href="/san-pham/hoodie-ni-bong-tai-gau-bear-hug-5-6t" class="text-[#8C6B47] font-bold underline">Hoodie Bear Hug</a>.</li>
   <li><strong>Giặt nước mát dưới 30°C với túi giặt:</strong> Tránh giặt nước nóng khiến cotton tự nhiên co rút và làm chai sợi nỉ lông.</li>
   <li><strong>Dùng nước giặt dịu nhẹ cho trẻ nhỏ:</strong> Hạn chế chất tẩy mạnh chứa clo; ưu tiên nước giặt trung tính không hương liệu nồng.</li>
   <li><strong>Phơi râm thoáng gió, tránh nắng gắt trực tiếp:</strong> Giữ màu pastel (hồng phấn, xanh mint, vàng bơ) bền lâu nhiều tháng.</li>
 </ol>
-<p class="mb-4">Xem toàn bộ các mẫu áo cotton và hoodie tai gấu đang có sẵn tại <a href="#/shop" class="text-[#C81144] font-bold underline">Tủ Đồ Bé Kh_DTS Kids</a>.</p>
+<p class="mb-4">Xem toàn bộ các mẫu áo cotton và hoodie tai gấu đang có sẵn tại <a href="/tu-do-be" class="text-[#C81144] font-bold underline">Tủ Đồ Bé Kh_DTS Kids</a>.</p>
                 `,
                 relatedProductIds: [6, 101, 2]
             }
@@ -435,6 +449,7 @@
         }
         if (Array.isArray(data.products)) {
             data.products.forEach(p => {
+                if (!p.slug && p.name) p.slug = slugify(p.name);
                 p.image = normalizeLocalAsset(p.image);
                 p.backImage = normalizeLocalAsset(p.backImage);
                 p.fitUrl = normalizeLocalAsset(p.fitUrl);
@@ -454,6 +469,7 @@
                 a.image = normalizeLocalAsset(a.image);
                 const defArt = defaultData.articles.find(d => d.id === a.id);
                 if (defArt) {
+                    a.slug = defArt.slug;
                     if (!a.thumb && defArt.thumb) a.thumb = defArt.thumb;
                     if (!a.content || a.content.length < 300) {
                         a.content = defArt.content;
@@ -510,8 +526,24 @@
             return data.settings;
         },
 
+        slugify,
         getProducts() { return this.loadData().products; },
         getProductById(id) { return this.getProducts().find(p => p.id === Number(id)) || null; },
+        getProductBySlug(slug) { return this.getProducts().find(p => (p.slug || slugify(p.name)) === slug) || null; },
+        getProductByIdOrSlug(idOrSlug) {
+            if (!idOrSlug) return null;
+            const s = String(idOrSlug).trim();
+            if (/^\d+$/.test(s)) return this.getProductById(Number(s));
+            return this.getProductBySlug(s);
+        },
+        getProductUrl(product) {
+            if (!product) return '/tu-do-be';
+            return `/san-pham/${product.slug || slugify(product.name)}`;
+        },
+        getArticleUrl(article) {
+            if (!article) return '/cam-nang';
+            return `/cam-nang/${article.slug || slugify(article.title) || article.id}`;
+        },
 
         getProductImage(product, colorIdx = 0) {
             if (!product) return 'assets/products/p1-front-sky.webp';
@@ -553,6 +585,7 @@
 
             const newProduct = {
                 id: newId,
+                slug: product.slug || slugify(product.name),
                 inStock: true,
                 gender: product.gender || 'unisex',
                 ageGroup: product.ageGroup || '3-4',
